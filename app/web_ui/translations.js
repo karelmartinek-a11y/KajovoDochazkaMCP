@@ -4,1542 +4,1102 @@ export const translations={
     " for ",
     " pre deň ",
     " für ",
-    " इस दिन के लिए ",
-    " തീയതിക്ക് "
-  ],
+    " इस दिन के लिए ", " для ", " വേണ്ടി "],
   "Datum": [
     "Date",
     "Dátum",
     "Datum",
-    "तारीख",
-    "തീയതി"
-  ],
+    "तारीख", "Дата", "തീയതി"],
   "Den": [
     "Day",
     "Deň",
     "Tag",
-    "दिन",
-    "ദിവസം"
-  ],
+    "दिन", "День", "ദിവസം"],
   "Akce": [
     "Actions",
     "Akcie",
     "Aktionen",
-    "कार्रवाइयाँ",
-    "നടപടികൾ"
-  ],
+    "कार्रवाइयाँ", "Акції", "നടപടികൾ"],
   "Obnovit": [
     "Refresh",
     "Obnoviť",
     "Aktualisieren",
-    "रीफ़्रेश करें",
-    "പുതുക്കുക"
-  ],
+    "रीफ़्रेश करें", "Оновлення", "പുതുക്കുക"],
   "Potvrdit": [
     "Confirm",
     "Potvrdiť",
     "Bestätigen",
-    "पुष्टि करें",
-    "സ്ഥിരീകരിക്കുക"
-  ],
+    "पुष्टि करें", "Підтвердження", "സ്ഥിരീകരിക്കുക"],
   "Upravit": [
     "Edit",
     "Upraviť",
     "Bearbeiten",
-    "बदलें",
-    "തിരുത്തുക"
-  ],
+    "बदलें", "Редагуйте", "എഡിറ്റുചെയ്യുക"],
   "Odstranit": [
     "Delete",
     "Odstrániť",
     "Löschen",
-    "हटाएँ",
-    "നീക്കം ചെയ്യുക"
-  ],
+    "हटाएँ", "Збийте", "ഇല്ലാതാക്കുക"],
   "Noc": [
     "Night",
     "Noc",
     "Nacht",
-    "रात",
-    "രാത്രി"
-  ],
+    "रात", "Ночі", "രാത്രി"],
   "Nemoc": [
     "Sickness",
     "Choroba",
     "Krankheit",
-    "बीमारी",
-    "രോഗാവധി"
-  ],
+    "बीमारी", "Хвороба", "രോഗം"],
   "Paragraf": [
     "Statutory leave",
     "Paragraf",
     "Gesetzliche Freistellung",
-    "वैधानिक अवकाश",
-    "നിയമപ്രകാരമുള്ള അവധി"
-  ],
+    "वैधानिक अवकाश", "Законний відпуск", "നിയമപരമായ അവധി"],
   "Volno": [
     "Day off",
     "Voľno",
     "Frei",
-    "छुट्टी",
-    "ഒഴിവുദിവസം"
-  ],
+    "छुट्टी", "День відпустки", "അവധി ദിവസം"],
   "Odpoledne": [
     "Afternoon",
     "Popoludnie",
     "Nachmittag",
-    "दोपहर",
-    "ഉച്ചയ്ക്കുശേഷം"
-  ],
+    "दोपहर", "Добрий день.", "ഉച്ചതിരിഞ്ഞ്"],
   "Průchod": [
     "Time entry",
     "Priechod",
     "Zeitbuchung",
-    "समय प्रविष्टि",
-    "സമയരേഖ"
-  ],
+    "समय प्रविष्टि", "Введення часу", "സമയ രേഖ"],
   "Úvazek": [
     "Employment",
     "Úväzok",
     "Arbeitsverhältnis",
-    "नियोजन",
-    "തൊഴിൽ കരാർ"
-  ],
+    "नियोजन", "За зайнятості", "തൊഴിൽ കരാർ"],
   "Členové": [
     "Members",
     "Členovia",
     "Mitglieder",
-    "सदस्य",
-    "അംഗങ്ങൾ"
-  ],
+    "सदस्य", "Члени", "അംഗങ്ങള്"],
   "Skupiny": [
     "Groups",
     "Skupiny",
     "Gruppen",
-    "समूह",
-    "ഗ്രൂപ്പുകൾ"
-  ],
+    "समूह", "Групи", "ഗ്രൂപ്പുകൾ"],
   "Dovolená": [
     "Annual leave",
     "Dovolenka",
     "Urlaub",
-    "वार्षिक अवकाश",
-    "വാർഷിക അവധി"
-  ],
+    "वार्षिक अवकाश", "Щорічна відпустка", "വാർഷിക അവധി"],
   "Odpracováno": [
     "Worked",
     "Odpracované",
     "Gearbeitet",
-    "काम के घंटे",
-    "ജോലി ചെയ്ത സമയം"
-  ],
+    "काम के घंटे", "Працював", "ജോലി ചെയ്ത സമയം"],
   "Svátek": [
     "Public holiday",
     "Sviatok",
     "Feiertag",
-    "सार्वजनिक अवकाश",
-    "പൊതു അവധി"
-  ],
+    "सार्वजनिक अवकाश", "Публічні свята", "പൊതു അവധി"],
   "Víkend": [
     "Weekend",
     "Víkend",
     "Wochenende",
-    "सप्ताहांत",
-    "വാരാന്ത്യം"
-  ],
+    "सप्ताहांत", "У вихідні", "വാരാന്ത്യം"],
   "Název": [
     "Name",
     "Názov",
     "Name",
-    "नाम",
-    "പേര്"
-  ],
+    "नाम", "Ім'я", "പേര്"],
   "Kód": [
     "Code",
     "Kód",
     "Code",
-    "कोड",
-    "കോഡ്"
-  ],
+    "कोड", "Код", "കോഡ്"],
   "Význam": [
     "Meaning",
     "Význam",
     "Bedeutung",
-    "अर्थ",
-    "അർത്ഥം"
-  ],
+    "अर्थ", "Значення", "അർഥം"],
   "Kódování": [
     "Encoding",
     "Kódovanie",
     "Zeichenkodierung",
-    "एन्कोडिंग",
-    "എൻകോഡിങ്"
-  ],
+    "एन्कोडिंग", "Кодування", "കോഡിംഗ്"],
   "Období": [
     "Period",
     "Obdobie",
     "Zeitraum",
-    "अवधि",
-    "കാലയളവ്"
-  ],
+    "अवधि", "Период", "കാലാവധി"],
   "Prostředí": [
     "Environment",
     "Prostredie",
     "Umgebung",
-    "परिवेश",
-    "സിസ്റ്റം പരിസരം"
-  ],
+    "परिवेश", "Навколишнє середовище", "പരിസ്ഥിതി"],
   "Detailní": [
     "Detailed",
     "Podrobná",
     "Detailliert",
-    "विस्तृत",
-    "വിശദമായത്"
-  ],
+    "विस्तृत", "Подробно", "വിശദാംശങ്ങള്"],
   "Souhrnná": [
     "Summary",
     "Súhrnná",
     "Zusammenfassung",
-    "सारांश",
-    "സംഗ്രഹം"
-  ],
+    "सारांश", "Підсумок", "സംഗ്രഹം"],
   "Docházka": [
     "Attendance",
     "Dochádzka",
     "Zeiterfassung",
-    "उपस्थिति",
-    "ഹാജർ"
-  ],
+    "उपस्थिति", "Наступність", "ഹാജർ"],
   "Docházkové listy": [
     "Attendance sheets",
     "Dochádzkové listy",
     "Stundenzettel",
-    "उपस्थिति पत्रक",
-    "ഹാജർ പട്ടികകൾ"
-  ],
+    "उपस्थिति पत्रक", "Документи про відвідування", "ഹാജർ പട്ടികകൾ"],
   "Moje docházka": [
     "My attendance",
     "Moja dochádzka",
     "Meine Zeiterfassung",
-    "मेरी उपस्थिति",
-    "എന്റെ ഹാജർ"
-  ],
+    "मेरी उपस्थिति", "Моє відвідування", "എന്റെ ഹാജർ"],
   "Detailní docházka": [
     "Detailed attendance",
     "Podrobná dochádzka",
     "Detaillierte Zeiterfassung",
-    "विस्तृत उपस्थिति",
-    "വിശദമായ ഹാജർ"
-  ],
+    "विस्तृत उपस्थिति", "Подробної присутності", "വിശദമായ ഹാജർ"],
   "Souhrnná docházka": [
     "Attendance summary",
     "Súhrnná dochádzka",
     "Monatsübersicht",
-    "उपस्थिति सारांश",
-    "ഹാജർ സംഗ്രഹം"
-  ],
+    "उपस्थिति सारांश", "Підсумок присутності", "ഹാജർ സംഗ്രഹം"],
   "Plán": [
     "Schedule",
     "Plán",
     "Plan",
-    "योजना",
-    "ഷിഫ്റ്റ് പദ്ധതി"
-  ],
+    "योजना", "Графік", "ഷെഡ്യൂൾ"],
   "Plán (h)": [
     "Scheduled (h)",
     "Plán (h)",
     "Geplant (h)",
-    "निर्धारित (घं.)",
-    "പദ്ധതി (മണിക്കൂർ)"
-  ],
+    "निर्धारित (घं.)", "Планується (h)", "ഷെഡ്യൂൾ ചെയ്ത (h)"],
   "Plán služeb": [
     "Shift schedule",
     "Plán služieb",
     "Dienstplan",
-    "पाली योजना",
-    "ഷിഫ്റ്റ് പട്ടിക"
-  ],
+    "पाली योजना", "Графік змін", "ഷിഫ്റ്റ് പട്ടിക"],
   "Skupinový plán služeb": [
     "Group shift schedule",
     "Skupinový plán služieb",
     "Gruppendienstplan",
-    "समूह पाली योजना",
-    "ഗ്രൂപ്പിന്റെ ഷിഫ്റ്റ് പട്ടിക"
-  ],
+    "समूह पाली योजना", "Графік групових змін", "ഗ്രൂപ്പിന്റെ ഷിഫ്റ്റ് പട്ടിക"],
   "Skupiny úvazků": [
     "Employment groups",
     "Skupiny úväzkov",
     "Beschäftigungsgruppen",
-    "नियोजन समूह",
-    "തൊഴിൽ കരാർ ഗ്രൂപ്പുകൾ"
-  ],
+    "नियोजन समूह", "Групи зайнятості", "തൊഴില് ഗ്രൂപ്പുകള്"],
   "Vyberte skupinu a měsíc pro zobrazení členů a jejich plánu služeb.": [
     "Choose a group and month to see its members and their shift schedule.",
     "Vyberte skupinu a mesiac na zobrazenie členov a ich plánu služieb.",
     "Wählen Sie eine Gruppe und einen Monat, um die Mitglieder und ihren Dienstplan zu sehen.",
-    "सदस्यों और उनकी पाली योजना को देखने के लिए समूह और महीना चुनें।",
-    "അംഗങ്ങളെയും അവരുടെ ഷിഫ്റ്റ് പട്ടികയെയും കാണാൻ ഗ്രൂപ്പും മാസവും തിരഞ്ഞെടുക്കുക."
-  ],
+    "सदस्यों और उनकी पाली योजना को देखने के लिए समूह और महीना चुनें।", "Виберіть групу та місяць, щоб побачити її членів і їх графік змін.", "ഒരു ഗ്രൂപ്പും മാസവും തെരഞ്ഞെടുത്ത് അതിന്റെ അംഗങ്ങളെയും അവരുടെ ഷിഫ്റ്റ് ഷെഡ്യൂളിനെയും കാണുക."],
   "V tomto měsíci nejste členem žádné skupiny.": [
     "You do not belong to any group this month.",
     "V tomto mesiaci nie ste členom žiadnej skupiny.",
     "In diesem Monat gehören Sie keiner Gruppe an.",
-    "इस महीने आप किसी समूह के सदस्य नहीं हैं।",
-    "ഈ മാസം നിങ്ങൾ ഒരു ഗ്രൂപ്പിലും അംഗമല്ല."
-  ],
+    "इस महीने आप किसी समूह के सदस्य नहीं हैं।", "Ти не належаш до жодної групи цього місяця.", "ഈ മാസം നിങ്ങള് ഏതെങ്കിലും ഗ്രൂപ്പില് പെടുന്നില്ല."],
   "Předchozí měsíc": [
     "Previous month",
     "Predchádzajúci mesiac",
     "Vorheriger Monat",
-    "पिछला महीना",
-    "മുൻ മാസം"
-  ],
+    "पिछला महीना", "попередній місяць", "മുമ്പത്തെ മാസം"],
   "Další měsíc": [
     "Next month",
     "Nasledujúci mesiac",
     "Nächster Monat",
-    "अगला महीना",
-    "അടുത്ത മാസം"
-  ],
+    "अगला महीना", "Наступний місяць", "അടുത്ത മാസം"],
   "Plánované hodiny": [
     "Scheduled hours",
     "Plánované hodiny",
     "Geplante Stunden",
-    "निर्धारित घंटे",
-    "ആസൂത്രണം ചെയ്ത മണിക്കൂറുകൾ"
-  ],
+    "निर्धारित घंटे", "Плановані години", "ഷെഡ്യൂൾ ചെയ്ത സമയം"],
   "Skutečná docházka": [
     "Actual attendance",
     "Skutočná dochádzka",
     "Tatsächliche Zeiterfassung",
-    "वास्तविक उपस्थिति",
-    "യഥാർത്ഥ ഹാജർ"
-  ],
+    "वास्तविक उपस्थिति", "Фактична відвідуваність", "യഥാർഥ ഹാജർ"],
   "Měsíční součet": [
     "Monthly total",
     "Mesačný súčet",
     "Monatssumme",
-    "मासिक योग",
-    "മാസത്തെ ആകെ"
-  ],
+    "मासिक योग", "Загальний місячний обсяг", "മൊത്തം പ്രതിമാസം"],
   "Součet hodin": [
     "Total hours",
     "Súčet hodín",
     "Stundensumme",
-    "कुल घंटे",
-    "ആകെ മണിക്കൂറുകൾ"
-  ],
+    "कुल घंटे", "Загальна кількість годин", "മൊത്തം മണിക്കൂറുകൾ"],
   "Měsíční zámky": [
     "Monthly locks",
     "Mesačné zámky",
     "Monatssperren",
-    "मासिक लॉक",
-    "മാസത്തെ ലോക്കുകൾ"
-  ],
+    "मासिक लॉक", "Місячні замки", "പ്രതിമാസ ലോക്കുകൾ"],
   "Otevřeno": [
     "Open",
     "Otvorené",
     "Offen",
-    "खुला",
-    "തുറന്നിരിക്കുന്നു"
-  ],
+    "खुला", "Відкрито", "തുറക്കുക"],
   "Uzamčeno": [
     "Locked",
     "Zamknuté",
     "Gesperrt",
-    "लॉक किया गया",
-    "പൂട്ടിയിരിക്കുന്നു"
-  ],
+    "लॉक किया गया", "Заключена", "പൂട്ടിയിട്ട്"],
   "Uzamknout měsíc": [
     "Lock month",
     "Zamknúť mesiac",
     "Monat sperren",
-    "महीना लॉक करें",
-    "മാസം പൂട്ടുക"
-  ],
+    "महीना लॉक करें", "Місяць замкнення", "ലോക്ക് ചെയ്ത മാസം"],
   "Odemknout měsíc": [
     "Unlock month",
     "Odomknúť mesiac",
     "Monat entsperren",
-    "महीना अनलॉक करें",
-    "മാസം തുറക്കുക"
-  ],
+    "महीना अनलॉक करें", "Місяць розблокування", "അൺലോക്ക് മാസം"],
   "Zamknout plán": [
     "Lock schedule",
     "Zamknúť plán",
     "Plan sperren",
-    "योजना लॉक करें",
-    "ഷിഫ്റ്റ് പദ്ധതി പൂട്ടുക"
-  ],
+    "योजना लॉक करें", "Графік замкування", "ലോക്ക് ഷെഡ്യൂൾ"],
   "Odemknout plán": [
     "Unlock schedule",
     "Odomknúť plán",
     "Plan entsperren",
-    "योजना अनलॉक करें",
-    "ഷിഫ്റ്റ് പദ്ധതി തുറക്കുക"
-  ],
+    "योजना अनलॉक करें", "Графік розблокування", "അൺലോക്ക് ഷെഡ്യൂൾ"],
   "Zamčené období": [
     "Locked period",
     "Zamknuté obdobie",
     "Gesperrter Zeitraum",
-    "लॉक की गई अवधि",
-    "പൂട്ടിയ കാലയളവ്"
-  ],
+    "लॉक की गई अवधि", "Период закриття", "ലോക്ക് ചെയ്ത കാലയളവ്"],
   "Pracovní smlouva": [
     "Employment contract",
     "Pracovná zmluva",
     "Arbeitsvertrag",
-    "रोज़गार अनुबंध",
-    "തൊഴിൽ ഉടമ്പടി"
-  ],
+    "रोज़गार अनुबंध", "Контракт праці", "തൊഴിൽ കരാർ"],
   "DPP / DPČ": [
     "Work agreement (DPP / DPČ)",
     "DPP / DPČ",
     "Arbeitsvereinbarung (DPP / DPČ)",
-    "कार्य समझौता (DPP / DPČ)",
-    "DPP / DPČ"
-  ],
+    "कार्य समझौता (DPP / DPČ)", "Трудова угода (DPP / DPČ)", "തൊഴില് കരാര് (ഡിപിപി / ഡിപിസി)"],
   "Úkolová / směnová odměna": [
     "Task / shift-based pay",
     "Úkolová / zmenová odmena",
     "Aufgaben- / Schichtvergütung",
-    "कार्य / पाली आधारित भुगतान",
-    "ജോലി / ഷിഫ്റ്റ് അടിസ്ഥാനത്തിലുള്ള പ്രതിഫലം"
-  ],
+    "कार्य / पाली आधारित भुगतान", "Оплата на основі завдань / змін", "ജോലി / ഷിഫ്റ്റ് അടിസ്ഥാനമാക്കിയുള്ള ശമ്പളം"],
   "Externí hodinová fakturace": [
     "External hourly billing",
     "Externá hodinová fakturácia",
     "Externe Stundenabrechnung",
-    "बाहरी प्रति घंटा बिलिंग",
-    "മണിക്കൂർ അടിസ്ഥാനത്തിലുള്ള ബാഹ്യ ബില്ലിങ്"
-  ],
+    "बाहरी प्रति घंटा बिलिंग", "Внешне почасове розрахунки", "ബാഹ്യ മണിക്കൂർ ബില്ലിംഗ്"],
   "Přidělené úvazky": [
     "Assigned employments",
     "Pridelené úväzky",
     "Zugewiesene Arbeitsverhältnisse",
-    "सौंपे गए नियोजन",
-    "അനുവദിച്ച തൊഴിൽ കരാറുകൾ"
-  ],
+    "सौंपे गए नियोजन", "Назначені робочі місця", "നിയുക്ത ജോലികൾ"],
   "Zobrazené úvazky": [
     "Displayed employments",
     "Zobrazené úväzky",
     "Angezeigte Arbeitsverhältnisse",
-    "दिखाए गए नियोजन",
-    "പ്രദർശിപ്പിച്ച തൊഴിൽ കരാറുകൾ"
-  ],
+    "दिखाए गए नियोजन", "З'ясовані зайнятості", "പ്രദർശിപ്പിച്ച തൊഴിലവസരങ്ങൾ"],
   "Vybrat úvazky": [
     "Select employments",
     "Vybrať úväzky",
     "Arbeitsverhältnisse auswählen",
-    "नियोजन चुनें",
-    "തൊഴിൽ കരാറുകൾ തിരഞ്ഞെടുക്കുക"
-  ],
+    "नियोजन चुनें", "Вибір занять", "തിരഞ്ഞെടുത്ത തൊഴിൽ മേഖലകൾ"],
   "Výběr úvazků pro zobrazení": [
     "Select employments to display",
     "Výber úväzkov na zobrazenie",
     "Arbeitsverhältnisse für die Anzeige wählen",
-    "दिखाने के लिए नियोजन चुनें",
-    "പ്രദർശനത്തിനുള്ള തൊഴിൽ കരാറുകൾ തിരഞ്ഞെടുക്കൽ"
-  ],
+    "दिखाने के लिए नियोजन चुनें", "Виберіть заняття для відображення", "പ്രദർശിപ്പിയ്ക്കുന്ന ജോലികൾ തിരഞ്ഞെടുക്കുക"],
   "Vybrat všechny úvazky": [
     "Select all employments",
     "Vybrať všetky úväzky",
     "Alle Arbeitsverhältnisse auswählen",
-    "सभी नियोजन चुनें",
-    "എല്ലാ തൊഴിൽ കരാറുകളും തിരഞ്ഞെടുക്കുക"
-  ],
+    "सभी नियोजन चुनें", "Виберіть всі заняття", "എല്ലാ ജോലികളും തെരഞ്ഞെടുക്കുക"],
   "VYBERTE ÚVAZKY": [
     "SELECT EMPLOYMENTS",
     "VYBERTE ÚVÄZKY",
     "ARBEITSVERHÄLTNISSE AUSWÄHLEN",
-    "नियोजन चुनें",
-    "തൊഴിൽ കരാറുകൾ തിരഞ്ഞെടുക്കുക"
-  ],
+    "नियोजन चुनें", "ОБРАЖНІ МЕЙСТВИ", "തെരഞ്ഞെടുക്കപ്പെട്ട ജോലികൾ"],
   "Všechny úvazky (ZIP)": [
     "All employments (ZIP)",
     "Všetky úväzky (ZIP)",
     "Alle Arbeitsverhältnisse (ZIP)",
-    "सभी नियोजन (ZIP)",
-    "എല്ലാ തൊഴിൽ കരാറുകളും (ZIP)"
-  ],
+    "सभी नियोजन (ZIP)", "Всі заняті місця (ZIP)", "എല്ലാ തൊഴിലവസരങ്ങളും (ZIP)"],
   "Mimo vybraný měsíc": [
     "Outside selected month",
     "Mimo vybraného mesiaca",
     "Außerhalb des gewählten Monats",
-    "चुने गए महीने से बाहर",
-    "തിരഞ്ഞെടുത്ത മാസത്തിനു പുറത്ത്"
-  ],
+    "चुने गए महीने से बाहर", "За межами обраного місяця", "തിരഞ്ഞെടുത്ത മാസത്തിന് പുറത്ത്"],
   "Použít výběr": [
     "Apply selection",
     "Použiť výber",
     "Auswahl übernehmen",
-    "चयन लागू करें",
-    "തിരഞ്ഞെടുപ്പ് പ്രയോഗിക്കുക"
-  ],
+    "चयन लागू करें", "Вибирати", "തെരഞ്ഞെടുപ്പ് പ്രയോഗിക്കുക"],
   "Zrušit výběr": [
     "Clear selection",
     "Zrušiť výber",
     "Auswahl aufheben",
-    "चयन हटाएँ",
-    "തിരഞ്ഞെടുപ്പ് റദ്ദാക്കുക"
-  ],
+    "चयन हटाएँ", "Чистий вибір", "വ്യക്തമായ തെരഞ്ഞെടുപ്പ്"],
   "Nová skupina": [
     "New group",
     "Nová skupina",
     "Neue Gruppe",
-    "नया समूह",
-    "പുതിയ ഗ്രൂപ്പ്"
-  ],
+    "नया समूह", "Нова група", "പുതിയ ഗ്രൂപ്പ്"],
   "Upravit skupinu": [
     "Edit group",
     "Upraviť skupinu",
     "Gruppe bearbeiten",
-    "समूह बदलें",
-    "ഗ്രൂപ്പ് തിരുത്തുക"
-  ],
+    "समूह बदलें", "Група редагування", "എഡിറ്റ് ഗ്രൂപ്പ്"],
   "Odstranit skupinu": [
     "Delete group",
     "Odstrániť skupinu",
     "Gruppe löschen",
-    "समूह हटाएँ",
-    "ഗ്രൂപ്പ് നീക്കം ചെയ്യുക"
-  ],
+    "समूह हटाएँ", "Знести групу", "ഗ്രൂപ്പ് ഇല്ലാതാക്കുക"],
   "Zrušit celodenní stav": [
     "Clear full-day status",
     "Zrušiť celodenný stav",
     "Ganztägigen Status entfernen",
-    "पूरे दिन की स्थिति हटाएँ",
-    "മുഴുവൻ ദിവസത്തേക്കുള്ള നില റദ്ദാക്കുക"
-  ],
+    "पूरे दिन की स्थिति हटाएँ", "Чистий статус повного дня", "ദിവസം മുഴുവനും കൃത്യമായ നില"],
   "Přidej pauzy": [
     "Add breaks",
     "Pridať prestávky",
     "Pausen ergänzen",
-    "विराम जोड़ें",
-    "ഇടവേളകൾ ചേർക്കുക"
-  ],
+    "विराम जोड़ें", "Додавати перерви", "ഇടവേളകൾ ചേർക്കുക"],
   "Doplnit zákonné přestávky": [
     "Add statutory breaks",
     "Doplniť zákonné prestávky",
     "Gesetzliche Pausen ergänzen",
-    "वैधानिक विराम जोड़ें",
-    "നിയമപ്രകാരമുള്ള ഇടവേളകൾ ചേർക്കുക"
-  ],
+    "वैधानिक विराम जोड़ें", "Додавати законні перерви", "നിയമപരമായ ഇടവേളകൾ ചേർക്കുക"],
   "Chronologické průchody": [
     "Chronological time entries",
     "Chronologické priechody",
     "Chronologische Zeitbuchungen",
-    "समयक्रम में प्रविष्टियाँ",
-    "സമയക്രമത്തിലുള്ള രേഖകൾ"
-  ],
+    "समयक्रम में प्रविष्टियाँ", "Хронологічні записи часу", "കാലാനുസൃത സമയ രേഖകൾ"],
   "Plánování směn a nepřítomností": [
     "Shift and absence planning",
     "Plánovanie zmien a neprítomností",
     "Schicht- und Abwesenheitsplanung",
-    "पाली और अनुपस्थिति की योजना",
-    "ഷിഫ്റ്റുകളും അസാന്നിധ്യവും ആസൂത്രണം ചെയ്യൽ"
-  ],
+    "पाली और अनुपस्थिति की योजना", "Планування змін і відсутності", "ഷിഫ്റ്റ് ആൻഡ് അസ്തിത്വം പ്ലാനിംഗ്"],
   "Skutečné průchody a měsíční zámky": [
     "Actual time entries and monthly locks",
     "Skutočné priechody a mesačné zámky",
     "Zeitbuchungen und Monatssperren",
-    "वास्तविक प्रविष्टियाँ और मासिक लॉक",
-    "യഥാർത്ഥ സമയരേഖകളും മാസത്തെ ലോക്കുകളും"
-  ],
+    "वास्तविक प्रविष्टियाँ और मासिक लॉक", "Фактичні записи часу та щомісячні замки", "റിയൽ ടൈം എൻട്രികളും പ്രതിമാസ ലോക്കുകളും"],
   "Tiskové sestavy": [
     "Print reports",
     "Tlačové zostavy",
     "Druckberichte",
-    "प्रिंट रिपोर्ट",
-    "അച്ചടി റിപ്പോർട്ടുകൾ"
-  ],
+    "प्रिंट रिपोर्ट", "Печатні звіти", "അച്ചടിച്ച റിപ്പോർട്ടുകൾ"],
   "Tisk / PDF": [
     "Print / PDF",
     "Tlač / PDF",
     "Drucken / PDF",
-    "प्रिंट / PDF",
-    "അച്ചടി / PDF"
-  ],
+    "प्रिंट / PDF", "Печать / PDF", "അച്ചടി / പിഡിഎഫ്"],
   "Typ dokumentu": [
     "Document type",
     "Typ dokumentu",
     "Dokumenttyp",
-    "दस्तावेज़ का प्रकार",
-    "രേഖയുടെ തരം"
-  ],
+    "दस्तावेज़ का प्रकार", "Тип документа", "രേഖയുടെ തരം"],
   "Varianta docházky": [
     "Attendance variant",
     "Variant dochádzky",
     "Berichtsart",
-    "उपस्थिति का प्रकार",
-    "ഹാജർ റിപ്പോർട്ടിന്റെ തരം"
-  ],
+    "उपस्थिति का प्रकार", "Вариант відвідування", "പങ്കാളിത്ത വേരിയന്റ്"],
   "Měsíc *": [
     "Month *",
     "Mesiac *",
     "Monat *",
-    "महीना *",
-    "മാസം *"
-  ],
+    "महीना *", "Місяць *", "മാസം *"],
   "Měsíc exportu *": [
     "Export month *",
     "Mesiac exportu *",
     "Exportmonat *",
-    "निर्यात का महीना *",
-    "കയറ്റുമതിക്കുള്ള മാസം *"
-  ],
+    "निर्यात का महीना *", "місяць експорту *", "കയറ്റുമതി മാസം *"],
   "Náhled dokumentu": [
     "Document preview",
     "Náhľad dokumentu",
     "Dokumentvorschau",
-    "दस्तावेज़ पूर्वावलोकन",
-    "രേഖയുടെ പ്രിവ്യൂ"
-  ],
+    "दस्तावेज़ पूर्वावलोकन", "Передбачення документа", "ഡോക്യുമെന്റ് പ്രിവ്യൂ"],
   "Otevřít náhled": [
     "Open preview",
     "Otvoriť náhľad",
     "Vorschau öffnen",
-    "पूर्वावलोकन खोलें",
-    "പ്രിവ്യൂ തുറക്കുക"
-  ],
+    "पूर्वावलोकन खोलें", "Відкритий попередній огляд", "തുറന്ന പ്രിവ്യൂ"],
   "Zpět na výběr": [
     "Back to selection",
     "Späť na výber",
     "Zurück zur Auswahl",
-    "चयन पर वापस जाएँ",
-    "തിരഞ്ഞെടുപ്പിലേക്ക് മടങ്ങുക"
-  ],
+    "चयन पर वापस जाएँ", "Повернутися до вибору", "തിരഞ്ഞെടുപ്പിന് മടങ്ങുക"],
   "Kompletní export": [
     "Full export",
     "Úplný export",
     "Vollständiger Export",
-    "पूरा निर्यात",
-    "പൂർണ്ണ കയറ്റുമതി"
-  ],
+    "पूरा निर्यात", "Повний експорт", "പൂർണ്ണ കയറ്റുമതി"],
   "Export docházky": [
     "Attendance export",
     "Export dochádzky",
     "Zeiterfassung exportieren",
-    "उपस्थिति निर्यात",
-    "ഹാജർ കയറ്റുമതി"
-  ],
+    "उपस्थिति निर्यात", "Вивезення участі", "പങ്കാളിത്ത കയറ്റുമതി"],
   "Export skutečné docházky": [
     "Actual attendance export",
     "Export skutočnej dochádzky",
     "Tatsächliche Zeiterfassung exportieren",
-    "वास्तविक उपस्थिति निर्यात",
-    "യഥാർത്ഥ ഹാജർ കയറ്റുമതി"
-  ],
+    "वास्तविक उपस्थिति निर्यात", "Фактичний обсяг експорту", "യഥാർഥ പങ്കാളിത്ത കയറ്റുമതി"],
   "Export a uzávěrka": [
     "Export and closing",
     "Export a uzávierka",
     "Export und Abschluss",
-    "निर्यात और समापन",
-    "കയറ്റുമതിയും മാസാവസാന നടപടികളും"
-  ],
+    "निर्यात और समापन", "Експорт та закриття", "കയറ്റുമതിയും അടയ്ക്കലും"],
   "Rozsah exportu": [
     "Export scope",
     "Rozsah exportu",
     "Exportumfang",
-    "निर्यात का दायरा",
-    "കയറ്റുമതിയുടെ പരിധി"
-  ],
+    "निर्यात का दायरा", "Об'єкт експорту", "കയറ്റുമതി വ്യാപ്തി"],
   "Stáhnout CSV": [
     "Download CSV",
     "Stiahnuť CSV",
     "CSV herunterladen",
-    "CSV डाउनलोड करें",
-    "CSV ഡൗൺലോഡ് ചെയ്യുക"
-  ],
+    "CSV डाउनलोड करें", "Скачать CSV", "CSV ഡൗൺലോഡ് ചെയ്യുക"],
   "Stáhnout CSV / ZIP": [
     "Download CSV / ZIP",
     "Stiahnuť CSV / ZIP",
     "CSV / ZIP herunterladen",
-    "CSV / ZIP डाउनलोड करें",
-    "CSV / ZIP ഡൗൺലോഡ് ചെയ്യുക"
-  ],
+    "CSV / ZIP डाउनलोड करें", "Скачать CSV / ZIP", "CSV / ZIP ഡൗൺലോഡ് ചെയ്യുക"],
   "Stáhnout PDF": [
     "Download PDF",
     "Stiahnuť PDF",
     "PDF herunterladen",
-    "PDF डाउनलोड करें",
-    "PDF ഡൗൺലോഡ് ചെയ്യുക"
-  ],
+    "PDF डाउनलोड करें", "Завантажити PDF", "PDF ഡൗൺലോഡ് ചെയ്യുക"],
   "Uložit": [
     "Save",
     "Uložiť",
     "Speichern",
-    "सहेजें",
-    "സംരക്ഷിക്കുക"
-  ],
+    "सहेजें", "Зберігайте", "സംരക്ഷിക്കുക"],
   "Zavřít": [
     "Close",
     "Zavrieť",
     "Schließen",
-    "बंद करें",
-    "അടയ്ക്കുക"
-  ],
+    "बंद करें", "Близько", "അടുത്ത്"],
   "Obnovit přehled": [
     "Refresh overview",
     "Obnoviť prehľad",
     "Übersicht aktualisieren",
-    "सूची रीफ़्रेश करें",
-    "അവലോകനം പുതുക്കുക"
-  ],
+    "सूची रीफ़्रेश करें", "Оновлення обгляду", "അവലോകനം പുതുക്കുക"],
   "Načítání": [
     "Loading",
     "Načítavanie",
     "Wird geladen",
-    "लोड हो रहा है",
-    "ലോഡ് ചെയ്യുന്നു"
-  ],
+    "लोड हो रहा है", "Завантаження", "ലോഡിംഗ്"],
   "Načítání dokumentu…": [
     "Loading document…",
     "Načítavanie dokumentu…",
     "Dokument wird geladen…",
-    "दस्तावेज़ लोड हो रहा है…",
-    "രേഖ ലോഡ് ചെയ്യുന്നു…"
-  ],
+    "दस्तावेज़ लोड हो रहा है…", "Документ завантаження...", "ലോഡിംഗ് രേഖ."],
   "Načítání úvazků…": [
     "Loading employments…",
     "Načítavanie úväzkov…",
     "Arbeitsverhältnisse werden geladen…",
-    "नियोजन लोड हो रहे हैं…",
-    "തൊഴിൽ കരാറുകൾ ലോഡ് ചെയ്യുന്നു…"
-  ],
+    "नियोजन लोड हो रहे हैं…", "Завантаження робочих місць...", "ജോലികൾ ലോഡുചെയ്യുന്നു."],
   "Načítání informací o prostředí…": [
     "Loading environment information…",
     "Načítavanie informácií o prostredí…",
     "Umgebungsinformationen werden geladen…",
-    "परिवेश की जानकारी लोड हो रही है…",
-    "സിസ്റ്റം വിവരങ്ങൾ ലോഡ് ചെയ്യുന്നു…"
-  ],
+    "परिवेश की जानकारी लोड हो रही है…", "Завантажуємо інформацію про навколишнє середовище...", "പരിസ്ഥിതി വിവരങ്ങള് ലോഡുചെയ്യുന്നു..."],
   "Nedostupné": [
     "Unavailable",
     "Nedostupné",
     "Nicht verfügbar",
-    "उपलब्ध नहीं",
-    "ലഭ്യമല്ല"
-  ],
+    "उपलब्ध नहीं", "Недоступна", "ലഭ്യമല്ല"],
   "Nedostatečná oprávnění": [
     "Insufficient permissions",
     "Nedostatočné oprávnenia",
     "Unzureichende Berechtigungen",
-    "अपर्याप्त अनुमतियाँ",
-    "ആവശ്യമായ അനുമതിയില്ല"
-  ],
+    "अपर्याप्त अनुमतियाँ", "Недостаткові дозволи", "അനുമതികളുടെ അഭാവം"],
   "Konflikt změny": [
     "Change conflict",
     "Konflikt zmeny",
     "Änderungskonflikt",
-    "बदलाव का टकराव",
-    "മാറ്റങ്ങൾ തമ്മിൽ പൊരുത്തക്കേട്"
-  ],
+    "बदलाव का टकराव", "Зміна конфлікту", "മാറ്റങ്ങൾ തമ്മിൽ പൊരുത്തക്കേട്"],
   "Neplatný vstup": [
     "Invalid input",
     "Neplatný vstup",
     "Ungültige Eingabe",
-    "अमान्य प्रविष्टि",
-    "അസാധുവായ ഇൻപുട്ട്"
-  ],
+    "अमान्य प्रविष्टि", "Недійний вхід", "അസാധുവായ ഇൻപുട്ട്"],
   "Neplatný nebo chybějící token": [
     "Invalid or missing token",
     "Neplatný alebo chýbajúci token",
     "Ungültiges oder fehlendes Token",
-    "अमान्य या अनुपस्थित टोकन",
-    "ടോക്കൺ അസാധുവാണ് അല്ലെങ്കിൽ ലഭ്യമല്ല"
-  ],
+    "अमान्य या अनुपस्थित टोकन", "Недійсний або відсутній знак", "അസാധുവായതോ കാണാതായതോ ആയ അടയാളം"],
   "Překročený limit": [
     "Limit exceeded",
     "Prekročený limit",
     "Grenzwert überschritten",
-    "सीमा पार हो गई",
-    "പരിധി കവിഞ്ഞു"
-  ],
+    "सीमा पार हो गई", "Перевершено обмеження", "പരിധി കവിഞ്ഞു"],
   "Systém odpovídá": [
     "System responding",
     "Systém odpovedá",
     "System antwortet",
-    "सिस्टम जवाब दे रहा है",
-    "സിസ്റ്റം പ്രതികരിക്കുന്നു"
-  ],
+    "सिस्टम जवाब दे रहा है", "Система реагує", "സിസ്റ്റം പ്രതികരിക്കുക"],
   "Časové pásmo": [
     "Time zone",
     "Časové pásmo",
     "Zeitzone",
-    "समय क्षेत्र",
-    "സമയമേഖല"
-  ],
+    "समय क्षेत्र", "Часна зона", "സമയ മേഖല"],
   "Verze backendu": [
     "Backend version",
     "Verzia backendu",
     "Backendversion",
-    "बैकएंड संस्करण",
-    "ബാക്കെൻഡ് പതിപ്പ്"
-  ],
+    "बैकएंड संस्करण", "Версія задньої версії", "ബാക്ക് എൻഡ് പതിപ്പ്"],
   "Verze kontraktu": [
     "Contract version",
     "Verzia kontraktu",
     "Vertragsversion",
-    "अनुबंध संस्करण",
-    "കരാർ പതിപ്പ്"
-  ],
+    "अनुबंध संस्करण", "Версія договору", "കരാർ പതിപ്പ്"],
   "Docházková služba": [
     "Attendance service",
     "Dochádzková služba",
     "Zeiterfassungsdienst",
-    "उपस्थिति सेवा",
-    "ഹാജർ സേവനം"
-  ],
+    "उपस्थिति सेवा", "Служба відвідування", "ഹാജർ സേവനം"],
   "Datová autorita": [
     "Data authority",
     "Dátová autorita",
     "Datenführender Dienst",
-    "डेटा प्राधिकरण",
-    "ആധികാരിക ഡാറ്റാ ഉറവിടം"
-  ],
+    "डेटा प्राधिकरण", "Організація даних", "ഡാറ്റാ അതോറിറ്റി"],
   "Informace o prostředí": [
     "Environment information",
     "Informácie o prostredí",
     "Umgebungsinformationen",
-    "परिवेश की जानकारी",
-    "സിസ്റ്റം വിവരങ്ങൾ"
-  ],
+    "परिवेश की जानकारी", "Інформація про довкілля", "പരിസ്ഥിതി വിവരങ്ങള്"],
   "Provozní agendy": [
     "Operations",
     "Prevádzkové agendy",
     "Betriebsbereiche",
-    "संचालन कार्य",
-    "പ്രവർത്തന വിഭാഗങ്ങൾ"
-  ],
+    "संचालन कार्य", "Операції", "പ്രവർത്തനങ്ങൾ"],
   "Portál zaměstnance": [
     "Employee portal",
     "Portál zamestnanca",
     "Mitarbeiterportal",
-    "कर्मचारी पोर्टल",
-    "ജീവനക്കാരുടെ പോർട്ടൽ"
-  ],
+    "कर्मचारी पोर्टल", "Портал працівників", "ജീവനക്കാരുടെ പോർട്ടല്"],
   "Správa účtů a úvazků": [
     "Account and employment management",
     "Správa účtov a úväzkov",
     "Konten und Arbeitsverhältnisse verwalten",
-    "खातों और नियोजन का प्रबंधन",
-    "അക്കൗണ്ടുകളും തൊഴിൽ കരാറുകളും കൈകാര്യം ചെയ്യൽ"
-  ],
+    "खातों और नियोजन का प्रबंधन", "Управління рахунками та зайнятості", "അക്കൌണ്ട്, തൊഴിൽ മാനേജ്മെന്റ്"],
   "Centrální Správa uživatelů": [
     "Central user management",
     "Centrálna správa používateľov",
     "Zentrale Benutzerverwaltung",
-    "केंद्रीय उपयोगकर्ता प्रबंधन",
-    "കേന്ദ്രീകൃത ഉപയോക്തൃ മാനേജ്മെന്റ്"
-  ],
+    "केंद्रीय उपयोगकर्ता प्रबंधन", "Центральне управління користувачами", "കേന്ദ്രീകൃത ഉപയോക്തൃ മാനേജ്മെന്റ്"],
   "Integrační klienti": [
     "Integration clients",
     "Integrační klienti",
     "Integrationsclients",
-    "एकीकरण क्लाइंट",
-    "ഇന്റഗ്രേഷൻ ക്ലയന്റുകൾ"
-  ],
+    "एकीकरण क्लाइंट", "Інтеграційні клієнти", "ഇന്റഗ്രേഷൻ ക്ലയന്റുകൾ"],
   "Integrace docházky": [
     "Attendance integration",
     "Integrácia dochádzky",
     "Zeiterfassungsintegration",
-    "उपस्थिति एकीकरण",
-    "ഹാജർ സംവിധാന സംയോജനം"
-  ],
+    "उपस्थिति एकीकरण", "Інтеграція відвідувачів", "ഹാജർ സംയോജനം"],
   "Chráněný kontrakt API": [
     "Protected API contract",
     "Chránený kontrakt API",
     "Geschützter API-Vertrag",
-    "सुरक्षित API अनुबंध",
-    "സംരക്ഷിത API കരാർ"
-  ],
+    "सुरक्षित API अनुबंध", "Захищений контракт з API", "പരിരക്ഷിത എപിഐ കരാർ"],
   "Stav integračního klienta": [
     "Integration client status",
     "Stav integračného klienta",
     "Status des Integrationsclients",
-    "एकीकरण क्लाइंट की स्थिति",
-    "ഇന്റഗ്രേഷൻ ക്ലയന്റിന്റെ നില"
-  ],
+    "एकीकरण क्लाइंट की स्थिति", "Статус клієнта інтеграції", "ഇന്റഗ്രേഷൻ ക്ലയന്റിന്റെ നില"],
   "Dokumentace integračního API": [
     "Integration API documentation",
     "Dokumentácia integračného API",
     "Dokumentation der Integrations-API",
-    "एकीकरण API दस्तावेज़",
-    "ഇന്റഗ്രേഷൻ API രേഖകൾ"
-  ],
+    "एकीकरण API दस्तावेज़", "Інтеграційна документація API", "ഇന്റഗ്രേഷൻ എപിഐ രേഖകൾ"],
   "Podle aktuálního OpenAPI": [
     "According to current OpenAPI",
     "Podľa aktuálneho OpenAPI",
     "Gemäß aktueller OpenAPI",
-    "वर्तमान OpenAPI के अनुसार",
-    "നിലവിലെ OpenAPI പ്രകാരം"
-  ],
+    "वर्तमान OpenAPI के अनुसार", "Згідно з поточним OpenAPI", "നിലവിലെ OpenAPI പ്രകാരം"],
   "Samostatný token s vymezenými právy": [
     "Separate token with scoped permissions",
     "Samostatný token s vymedzenými právami",
     "Separates Token mit begrenzten Rechten",
-    "सीमित अनुमतियों वाला अलग टोकन",
-    "പരിമിത അനുമതികളുള്ള പ്രത്യേക ടോക്കൺ"
-  ],
+    "सीमित अनुमतियों वाला अलग टोकन", "Роздільний токен з обмеженими дозволами", "സ്കോപ്പ് അനുമതികളുള്ള പ്രത്യേക ടോക്കൺ"],
   "Jazyk": [
     "Language",
     "Jazyk",
     "Sprache",
-    "भाषा",
-    "ഭാഷ"
-  ],
+    "भाषा", "Мова", "ഭാഷ"],
   "Data nejsou dostupná.": [
     "Data are unavailable.",
     "Údaje nie sú dostupné.",
     "Die Daten sind nicht verfügbar.",
-    "डेटा उपलब्ध नहीं है।",
-    "ഡാറ്റ ലഭ്യമല്ല."
-  ],
+    "डेटा उपलब्ध नहीं है।", "Дані недоступні.", "ഡാറ്റ ലഭ്യമല്ല."],
   "Backend nevrátil platný soubor exportu.": [
     "The backend did not return a valid export file.",
     "Backend nevrátil platný exportný súbor.",
     "Das Backend hat keine gültige Exportdatei geliefert.",
-    "बैकएंड ने वैध निर्यात फ़ाइल नहीं लौटाई।",
-    "സാധുവായ കയറ്റുമതി ഫയൽ സെർവർ നൽകിയില്ല."
-  ],
+    "बैकएंड ने वैध निर्यात फ़ाइल नहीं लौटाई।", "В задній версії не було повернено дійсне експортне файл.", "ബാക്കെൻഡ് ഒരു സാധുവായ കയറ്റുമതി ഫയൽ തിരികെ നൽകിയില്ല."],
   "CSV a ZIP za vybrané úvazky": [
     "CSV and ZIP for selected employments",
     "CSV a ZIP za vybrané úväzky",
     "CSV und ZIP für ausgewählte Arbeitsverhältnisse",
-    "चुने हुए नियोजन की CSV और ZIP",
-    "തിരഞ്ഞെടുത്ത തൊഴിൽ കരാറുകളുടെ CSV, ZIP"
-  ],
+    "चुने हुए नियोजन की CSV और ZIP", "CSV і ZIP для вибраних зайнятостей", "തിരഞ്ഞെടുത്ത ജോലികൾക്കുള്ള സി. എസ്. വി, സിപ്പ്"],
   "Datum, úvazek, skutečné průchody a hodinové metriky": [
     "Date, employment, actual time entries and hour metrics",
     "Dátum, úväzok, skutočné priechody a hodinové metriky",
     "Datum, Arbeitsverhältnis, tatsächliche Zeitbuchungen und Stundenwerte",
-    "तारीख, नियोजन, वास्तविक समय प्रविष्टियाँ और घंटों के आँकड़े",
-    "തീയതി, തൊഴിൽ കരാർ, യഥാർത്ഥ സമയരേഖകൾ, മണിക്കൂർ കണക്കുകൾ"
-  ],
+    "तारीख, नियोजन, वास्तविक समय प्रविष्टियाँ और घंटों के आँकड़े", "Дата, зайнятість, фактичні записи часу та годинні показники", "തീയതി, തൊഴിൽ, യഥാർഥ സമയ രേഖകൾ, മണിക്കൂറുകളുടെ അളവുകൾ"],
   "Detailní tisk podporuje nejvýše 8 průchodů za den. Náhled zachovává všechny průchody; pro úplná data použijte export CSV.": [
     "Detailed printing supports up to 8 time entries per day. The preview retains every entry; use CSV export for the complete data.",
     "Podrobná tlač podporuje najviac 8 priechodov denne. Náhľad zachováva všetky priechody; úplné údaje získate exportom CSV.",
     "Der Detaildruck unterstützt bis zu 8 Zeitbuchungen pro Tag. Die Vorschau enthält alle Buchungen; verwenden Sie für vollständige Daten den CSV-Export.",
-    "विस्तृत प्रिंट में प्रतिदिन अधिकतम 8 समय प्रविष्टियाँ हैं। पूर्वावलोकन में सभी प्रविष्टियाँ रहती हैं; पूरे डेटा के लिए CSV निर्यात करें।",
-    "വിശദമായ അച്ചടിയിൽ ഒരു ദിവസം പരമാവധി 8 സമയരേഖകൾ ഉൾപ്പെടും. പ്രിവ്യൂവിൽ എല്ലാ രേഖകളും കാണാം. പൂർണ്ണ ഡാറ്റയ്ക്ക് CSV കയറ്റുമതി ഉപയോഗിക്കുക."
-  ],
+    "विस्तृत प्रिंट में प्रतिदिन अधिकतम 8 समय प्रविष्टियाँ हैं। पूर्वावलोकन में सभी प्रविष्टियाँ रहती हैं; पूरे डेटा के लिए CSV निर्यात करें।", "Деталізований тиск підтримує до 8 записів на день.", "വിശദമായ അച്ചടി പ്രതിദിനം എട്ടു തവണ വരെ എൻട്രികൾ പിന്തുണയ്ക്കുന്നു. എല്ലാ എൻട്രികളും പ്രിവ്യൂ സൂക്ഷിക്കുന്നു; പൂർണ്ണ ഡാറ്റയ്ക്കായി CSV കയറ്റുമതി ഉപയോഗിക്കുക."],
   "Docházka obsahuje skutečné průchody a součty. Souhrnná varianta uvádí pouze měsíční metriky.": [
     "Attendance includes actual time entries and totals. The summary lists monthly metrics only.",
     "Dochádzka obsahuje skutočné priechody a súčty. Súhrnný variant uvádza iba mesačné metriky.",
     "Die Zeiterfassung enthält tatsächliche Buchungen und Summen. Die Zusammenfassung zeigt nur Monatswerte.",
-    "उपस्थिति में वास्तविक समय प्रविष्टियाँ और योग शामिल हैं। सारांश में केवल मासिक आँकड़े हैं।",
-    "ഹാജർ റിപ്പോർട്ടിൽ യഥാർത്ഥ സമയരേഖകളും ആകെ കണക്കുകളും ഉൾപ്പെടും. സംഗ്രഹത്തിൽ മാസക്കണക്കുകൾ മാത്രമാണ്."
-  ],
+    "उपस्थिति में वास्तविक समय प्रविष्टियाँ और योग शामिल हैं। सारांश में केवल मासिक आँकड़े हैं।", "У резюме є лише щомісячні показники.", "സാന്നിധ്യം യഥാര് ത്ഥ സമയ രേഖകളും മൊത്തം സംഖ്യകളും ഉൾക്കൊള്ളുന്നു. സമാഹാരത്തിൽ പ്രതിമാസ അളവുകൾ മാത്രം പട്ടികപ്പെടുത്തിയിരിക്കുന്നു."],
   "Docházka · přehled správce": [
     "Attendance · administrator overview",
     "Dochádzka · prehľad správcu",
     "Zeiterfassung · Verwaltungsübersicht",
-    "उपस्थिति · प्रशासक अवलोकन",
-    "ഹാജർ · അഡ്മിൻ അവലോകനം"
-  ],
+    "उपस्थिति · प्रशासक अवलोकन", "Наступність · огляд адміністратора", "ഹാജർ · അഡ്മിനിസ്ട്രേറ്ററുടെ അവലോകനം"],
   "Dostupnost služby ověřená požadavkem": [
     "Service availability checked by a request",
     "Dostupnosť služby overená požiadavkou",
     "Dienstverfügbarkeit durch Anfrage geprüft",
-    "अनुरोध से सेवा की उपलब्धता जाँची गई",
-    "അഭ്യർത്ഥനയിലൂടെ സേവന ലഭ്യത പരിശോധിച്ചു"
-  ],
+    "अनुरोध से सेवा की उपलब्धता जाँची गई", "Доступність послуг перевірена за запитом", "ഒരു അഭ്യർത്ഥനയിലൂടെ പരിശോധിച്ച സേവന ലഭ്യത"],
   "Export nemá deklarovaný formát souboru.": [
     "No file format is declared for this export.",
     "Export nemá deklarovaný formát súboru.",
     "Für diesen Export ist kein Dateiformat angegeben.",
-    "इस निर्यात के लिए फ़ाइल प्रारूप घोषित नहीं है।",
-    "കയറ്റുമതി ഫയലിന്റെ ഫോർമാറ്റ് വ്യക്തമാക്കിയിട്ടില്ല."
-  ],
+    "इस निर्यात के लिए फ़ाइल प्रारूप घोषित नहीं है।", "Для цього експорту не декларується формат файлу.", "ഈ കയറ്റുമതിക്ക് വേണ്ടി ഫയൽ ഫോർമാറ്റ് പ്രഖ്യാപിച്ചിട്ടില്ല."],
   "Export obsahuje skutečnou docházku vybraných úvazků. Plán směn má samostatné tiskové sestavy.": [
     "The export contains actual attendance for selected employments. Shift schedules have separate print reports.",
     "Export obsahuje skutočnú dochádzku vybraných úväzkov. Plán zmien má samostatné tlačové zostavy.",
     "Der Export enthält die tatsächliche Zeiterfassung ausgewählter Arbeitsverhältnisse. Dienstpläne haben eigene Druckberichte.",
-    "निर्यात में चुने हुए नियोजन की वास्तविक उपस्थिति है। पाली योजनाओं की अलग प्रिंट रिपोर्ट हैं।",
-    "തിരഞ്ഞെടുത്ത തൊഴിൽ കരാറുകളുടെ യഥാർത്ഥ ഹാജർ കയറ്റുമതിയിൽ ഉൾപ്പെടുന്നു. ഷിഫ്റ്റുകൾക്ക് പ്രത്യേക അച്ചടി റിപ്പോർട്ടുകളുണ്ട്."
-  ],
+    "निर्यात में चुने हुए नियोजन की वास्तविक उपस्थिति है। पाली योजनाओं की अलग प्रिंट रिपोर्ट हैं।", "Вивезення містить фактичну відвідуваність для вибраних занять.", "എക്സ്പോര് ട്ട് ചെയ്യുന്നതില് തിരഞ്ഞെടുത്ത ജോലികള് ക്ക് യഥാര് ത്ഥ സാന്നിധ്യം ഉണ്ട്. ഷിഫ്റ്റ് ഷെഡ്യൂളുകള്ക്ക് പ്രത്യേക പ്രിന്റു റെപോർട്ടുകളുണ്ട്."],
   "Export překračuje povolenou velikost souboru.": [
     "The export exceeds the allowed file size.",
     "Export prekračuje povolenú veľkosť súboru.",
     "Der Export überschreitet die zulässige Dateigröße.",
-    "निर्यात फ़ाइल की अनुमत आकार सीमा से बड़ा है।",
-    "കയറ്റുമതി ഫയൽ അനുവദിച്ച വലുപ്പം കവിയുന്നു."
-  ],
+    "निर्यात फ़ाइल की अनुमत आकार सीमा से बड़ा है।", "Експорт перевищує допустимий розмір файлу.", "കയറ്റുമതി അനുവദനീയമായ ഫയൽ വലുപ്പം കവിയുന്നു."],
   "Informace o samostatných integračních tokenech s vymezeným oprávněním.": [
     "Information about separate integration tokens with scoped permissions.",
     "Informácie o samostatných integračných tokenoch s vymedzeným oprávnením.",
     "Informationen zu separaten Integrationstokens mit begrenzten Berechtigungen.",
-    "सीमित अनुमतियों वाले अलग एकीकरण टोकन की जानकारी।",
-    "പരിമിത അനുമതികളുള്ള പ്രത്യേക ഇന്റഗ്രേഷൻ ടോക്കണുകളെക്കുറിച്ചുള്ള വിവരങ്ങൾ."
-  ],
+    "सीमित अनुमतियों वाले अलग एकीकरण टोकन की जानकारी।", "Інформація про окремі символи інтеграції з визначеними дозволами.", "സ്കോപ്പ് അനുമതികളുള്ള പ്രത്യേക സംയോജന ടോക്കണുകളെ കുറിച്ചുള്ള വിവരങ്ങൾ."],
   "Integrační přístup má vlastní vymezené oprávnění. Přihlašovací relace uživatele není integračním tokenem.": [
     "Integration access has its own scoped permissions. A user login session is not an integration token.",
     "Integračný prístup má vlastné vymedzené oprávnenie. Prihlasovacia relácia používateľa nie je integračný token.",
     "Der Integrationszugriff hat eigene begrenzte Berechtigungen. Eine Benutzeranmeldung ist kein Integrationstoken.",
-    "एकीकरण पहुँच की अपनी सीमित अनुमतियाँ हैं। उपयोगकर्ता का लॉगिन सत्र एकीकरण टोकन नहीं है।",
-    "ഇന്റഗ്രേഷൻ പ്രവേശനത്തിന് പ്രത്യേക അനുമതിയുണ്ട്. ഉപയോക്താവിന്റെ ലോഗിൻ സെഷൻ ഇന്റഗ്രേഷൻ ടോക്കണായി ഉപയോഗിക്കാനാവില്ല."
-  ],
+    "एकीकरण पहुँच की अपनी सीमित अनुमतियाँ हैं। उपयोगकर्ता का लॉगिन सत्र एकीकरण टोकन नहीं है।", "Доступ до інтеграції має свої власні дозволи. Сесія входу користувача не є токеном інтеграції.", "ഇന്റഗ്രേഷൻ ആക്സസിന് അതിന്റേതായ സ്കോപ്പ് അനുമതികളുണ്ട്. ഒരു ഉപയോക്തൃ ലോഗിൻ സെഷൻ ഒരു ഇന്റഗ്രേഷൻ ടോക്കൺ അല്ല."],
   "Načítání aktivních klientů": [
     "Loading active clients",
     "Načítavanie aktívnych klientov",
     "Aktive Clients werden geladen",
-    "सक्रिय क्लाइंट लोड हो रहे हैं",
-    "സജീവ ക്ലയന്റുകളെ ലോഡ് ചെയ്യുന്നു"
-  ],
+    "सक्रिय क्लाइंट लोड हो रहे हैं", "Завантаження активних клієнтів", "സജീവ ഉപഭോക്താക്കളെ ലോഡുചെയ്യുന്നു"],
   "Načítání aktivních uživatelů": [
     "Loading active users",
     "Načítavanie aktívnych používateľov",
     "Aktive Benutzer werden geladen",
-    "सक्रिय उपयोगकर्ता लोड हो रहे हैं",
-    "സജീവ ഉപയോക്താക്കളെ ലോഡ് ചെയ്യുന്നു"
-  ],
+    "सक्रिय उपयोगकर्ता लोड हो रहे हैं", "Завантаження активних користувачів", "സജീവ ഉപയോക്താക്കളെ ലോഡുചെയ്യുന്നു"],
   "Nejprve vyberte alespoň jeden úvazek.": [
     "Select at least one employment first.",
     "Najprv vyberte aspoň jeden úväzok.",
     "Wählen Sie zuerst mindestens ein Arbeitsverhältnis aus.",
-    "पहले कम से कम एक नियोजन चुनें।",
-    "ആദ്യം ഒരു തൊഴിൽ കരാറെങ്കിലും തിരഞ്ഞെടുക്കുക."
-  ],
+    "पहले कम से कम एक नियोजन चुनें।", "Найперш виберіть щонайменше одну роботу.", "ആദ്യം കുറഞ്ഞത് ഒരു ജോലി തെരഞ്ഞെടുക്കുക."],
   "Neplatná odpověď přehledu.": [
     "Invalid overview response.",
     "Neplatná odpoveď prehľadu.",
     "Ungültige Antwort für die Übersicht.",
-    "अवलोकन का उत्तर अमान्य है।",
-    "അവലോകനത്തിനുള്ള പ്രതികരണം അസാധുവാണ്."
-  ],
+    "अवलोकन का उत्तर अमान्य है।", "Недійний відповідь на огляд.", "അസാധുവായ അവലോകന പ്രതികരണം."],
   "Některý vybraný úvazek už není dostupný. Vraťte se na výběr a obnovte jej.": [
     "A selected employment is no longer available. Return to selection and refresh it.",
     "Niektorý vybraný úväzok už nie je dostupný. Vráťte sa na výber a obnovte ho.",
     "Ein ausgewähltes Arbeitsverhältnis ist nicht mehr verfügbar. Kehren Sie zur Auswahl zurück und aktualisieren Sie sie.",
-    "कोई चुना हुआ नियोजन अब उपलब्ध नहीं है। चयन पर वापस जाएँ और रीफ़्रेश करें।",
-    "തിരഞ്ഞെടുത്ത ഏതോ തൊഴിൽ കരാർ ഇപ്പോൾ ലഭ്യമല്ല. തിരഞ്ഞെടുപ്പിലേക്ക് മടങ്ങി പുതുക്കുക."
-  ],
+    "कोई चुना हुआ नियोजन अब उपलब्ध नहीं है। चयन पर वापस जाएँ और रीफ़्रेश करें।", "Вибрана робота більше не доступна.", "തെരഞ്ഞെടുക്കപ്പെട്ട ഒരു ജോലി ഇനി ലഭ്യമല്ല. തിരികെ തിരഞ്ഞെടുപ്പിന് ചെല്ലുകയും അത് പുതുക്കുകയും ചെയ്യുക."],
   "Odstranění průchodu": [
     "Delete time entry",
     "Odstránenie priechodu",
     "Zeitbuchung löschen",
-    "समय प्रविष्टि हटाएँ",
-    "സമയരേഖ നീക്കം ചെയ്യൽ"
-  ],
+    "समय प्रविष्टि हटाएँ", "Витримаємо запис часу", "സമയ രേഖകൾ ഇല്ലാതാക്കുക"],
   "Ověřování dostupnosti služby": [
     "Checking service availability",
     "Overovanie dostupnosti služby",
     "Dienstverfügbarkeit wird geprüft",
-    "सेवा की उपलब्धता जाँची जा रही है",
-    "സേവന ലഭ്യത പരിശോധിക്കുന്നു"
-  ],
+    "सेवा की उपलब्धता जाँची जा रही है", "Перевірка доступності послуги", "സേവനത്തിന്റെ ലഭ്യത പരിശോധന"],
   "Plán služeb obsahuje plánované průchody a měsíční součty.": [
     "The shift schedule includes planned time entries and monthly totals.",
     "Plán služieb obsahuje plánované priechody a mesačné súčty.",
     "Der Dienstplan enthält geplante Zeitbuchungen und Monatssummen.",
-    "पाली योजना में निर्धारित समय प्रविष्टियाँ और मासिक योग हैं।",
-    "ഷിഫ്റ്റ് പട്ടികയിൽ ആസൂത്രണം ചെയ്ത സമയരേഖകളും മാസത്തെ ആകെ കണക്കുകളും ഉൾപ്പെടുന്നു."
-  ],
+    "पाली योजना में निर्धारित समय प्रविष्टियाँ और मासिक योग हैं।", "Графік змін включає заплановані часові записи та щомісячні об'єкти.", "ഷിഫ്റ്റ് ഷെഡ്യൂളില് ആസൂത്രണം ചെയ്ത സമയ രേഖകളും പ്രതിമാസ മൊത്തം കണക്കുകളും അടങ്ങിയിരിക്കുന്നു."],
   "Plánované časy slouží jako nápověda. Hodiny a jejich součty dodává backend.": [
     "Planned times are guidance. Hours and their totals are supplied by the backend.",
     "Plánované časy slúžia ako pomôcka. Hodiny a ich súčty dodáva backend.",
     "Geplante Zeiten dienen als Orientierung. Stunden und Summen werden vom Backend geliefert.",
-    "निर्धारित समय मार्गदर्शन के लिए हैं। घंटे और उनका योग बैकएंड देता है।",
-    "ആസൂത്രണം ചെയ്ത സമയങ്ങൾ സൂചനയ്ക്കുള്ളതാണ്. മണിക്കൂറുകളും ആകെ കണക്കുകളും സെർവർ നൽകുന്നു."
-  ],
+    "निर्धारित समय मार्गदर्शन के लिए हैं। घंटे और उनका योग बैकएंड देता है।", "Плановані часи - це керівництво.", "ആസൂത്രിത സമയങ്ങള് വഴികാട്ടിയാണ്. മണിക്കൂറുകളും അവയുടെ സംഖ്യകളും ബാക്ക്-എൻഡ് നല് കുന്നു."],
   "Požadavek nebyl povolen nebo se nepodařil.": [
     "The request was not allowed or failed.",
     "Požiadavka nebola povolená alebo zlyhala.",
     "Die Anfrage wurde nicht erlaubt oder ist fehlgeschlagen.",
-    "अनुरोध की अनुमति नहीं मिली या वह विफल हुआ।",
-    "അഭ്യർത്ഥന അനുവദിച്ചില്ല അല്ലെങ്കിൽ പരാജയപ്പെട്ടു."
-  ],
+    "अनुरोध की अनुमति नहीं मिली या वह विफल हुआ।", "Запит не був прийнятий або відмовився.", "അപേക്ഷ അംഗീകരിക്കപ്പെട്ടില്ല, അല്ലെങ്കിൽ തള്ളിക്കളയപ്പെടുകയും ചെയ്തു."],
   "Požadovaný pohled neexistuje.": [
     "The requested view does not exist.",
     "Požadovaný pohľad neexistuje.",
     "Die angeforderte Ansicht existiert nicht.",
-    "माँगा गया दृश्य मौजूद नहीं है।",
-    "ആവശ്യപ്പെട്ട കാഴ്ച നിലവിലില്ല."
-  ],
+    "माँगा गया दृश्य मौजूद नहीं है।", "Запрошувана точка зору не існує.", "ആവശ്യപ്പെട്ട കാഴ്ചപ്പാട് നിലവിലില്ല."],
   "Rychlý provozní rozcestník a orientační souhrn počtů.": [
     "Quick navigation and an indicative summary of counts.",
     "Rýchly prevádzkový rozcestník a orientačný súhrn počtov.",
     "Schnelle Betriebsnavigation und orientierende Zahlenübersicht.",
-    "त्वरित संचालन नेविगेशन और संख्याओं का अनुमानित सारांश।",
-    "പ്രവർത്തന വിഭാഗങ്ങളിലേക്കുള്ള ലിങ്കുകളും ഏകദേശ കണക്കുകളും."
-  ],
+    "त्वरित संचालन नेविगेशन और संख्याओं का अनुमानित सारांश।", "Швидка навигація і показательний резюме розрахунків.", "ദ്രുതഗതിയിലുള്ള നാവിഗേഷനും എണ്ണങ്ങളുടെ സൂചനാ സംഗ്രഹവും."],
   "STRÁNKOVÁNÍ A CHYBY": [
     "PAGINATION AND ERRORS",
     "STRÁNKOVANIE A CHYBY",
     "SEITENAUFTEILUNG UND FEHLER",
-    "पृष्ठ विभाजन और त्रुटियाँ",
-    "പേജുകളായി വിഭജിക്കലും പിശകുകളും"
-  ],
+    "पृष्ठ विभाजन और त्रुटियाँ", "ПРЕДСІМЕНИЯ і помилки", "പിശകുകളും തെറ്റുകളും"],
   "Seznamy používají neprůhledný cursor. Každý požadavek podléhá oprávnění klienta, datovému rozsahu a limitům.": [
     "Lists use an opaque cursor. Every request is subject to client permissions, data scope and limits.",
     "Zoznamy používajú nepriehľadný kurzor. Každá požiadavka podlieha oprávneniam klienta, rozsahu údajov a limitom.",
     "Listen verwenden einen undurchsichtigen Cursor. Jede Anfrage unterliegt Clientberechtigungen, Datenumfang und Limits.",
-    "सूचियाँ अपारदर्शी कर्सर का उपयोग करती हैं। प्रत्येक अनुरोध पर क्लाइंट अनुमतियाँ, डेटा दायरा और सीमाएँ लागू हैं।",
-    "പട്ടികകൾ ഒരു കർസർ ഉപയോഗിക്കുന്നു. ഓരോ അഭ്യർത്ഥനയ്ക്കും ക്ലയന്റിന്റെ അനുമതികളും ഡാറ്റാ പരിധിയും ഉപയോഗപരിധികളും ബാധകമാണ്."
-  ],
+    "सूचियाँ अपारदर्शी कर्सर का उपयोग करती हैं। प्रत्येक अनुरोध पर क्लाइंट अनुमतियाँ, डेटा दायरा और सीमाएँ लागू हैं।", "Списки використовують непрозорний курсор. Кожна запит підлягає дозволам клієнта, обсягу даних і обмеженням.", "ലിസ്റ്റുകൾ ഒരു അദൃശ്യമായ കർസർ ഉപയോഗിക്കുന്നു. ഓരോ അഭ്യർത്ഥനയും ക്ലയന്റ് അനുമതികൾ, ഡാറ്റാ പരിധി, പരിമിതികൾ എന്നിവയ്ക്ക് വിധേയമാണ്."],
   "Skupiny sdílejí plán služeb. Docházka a přístupy k dalším úvazkům zůstávají oddělené.": [
     "Groups share a shift schedule. Attendance and access to other employments remain separate.",
     "Skupiny zdieľajú plán služieb. Dochádzka a prístupy k ďalším úväzkom zostávajú oddelené.",
     "Gruppen teilen einen Dienstplan. Zeiterfassung und Zugriff auf andere Arbeitsverhältnisse bleiben getrennt.",
-    "समूह पाली योजना साझा करते हैं। उपस्थिति और अन्य नियोजन की पहुँच अलग रहती है।",
-    "ഗ്രൂപ്പുകൾ ഷിഫ്റ്റ് പട്ടിക പങ്കിടുന്നു. ഹാജറും മറ്റു തൊഴിൽ കരാറുകളിലേക്കുള്ള പ്രവേശനവും വെവ്വേറെയാണ്."
-  ],
+    "समूह पाली योजना साझा करते हैं। उपस्थिति और अन्य नियोजन की पहुँच अलग रहती है।", "У групах є спільний графік змін; відвідування і доступ до інших занять залишається окремим.", "ഗ്രൂപ്പുകള് ഷിഫ്റ്റ് ഷെഡ്യൂൾ പങ്കുവയ്ക്കുന്നു. മറ്റ് ജോലികളില് പങ്കെടുക്കുന്നതും പ്രവേശിക്കുന്നതും വേറിട്ട നിലകൊള്ളുന്നു."],
   "Soubor je připravený. Pro stažení klikněte znovu na stejné tlačítko.": [
     "The file is ready. Click the same button again to download it.",
     "Súbor je pripravený. Na stiahnutie kliknite znova na rovnaké tlačidlo.",
     "Die Datei ist bereit. Klicken Sie zum Herunterladen erneut auf dieselbe Schaltfläche.",
-    "फ़ाइल तैयार है। डाउनलोड करने के लिए उसी बटन पर फिर क्लिक करें।",
-    "ഫയൽ തയ്യാറായി. ഡൗൺലോഡ് ചെയ്യാൻ അതേ ബട്ടൺ വീണ്ടും അമർത്തുക."
-  ],
+    "फ़ाइल तैयार है। डाउनलोड करने के लिए उसी बटन पर फिर क्लिक करें।", "Файл готовий. Знову натисніть ту ж кнопку, щоб завантажити його.", "ഫയല് റെഡി. ഡൌൺലോഡ് ചെയ്യാന് അതേ ബട്ടണില് വീണ്ടും ക്ലിക്ക് ചെയ്യുക."],
   "Soubor nelze připravit ke stažení.": [
     "The file cannot be prepared for download.",
     "Súbor sa nedá pripraviť na stiahnutie.",
     "Die Datei kann nicht zum Download vorbereitet werden.",
-    "फ़ाइल डाउनलोड के लिए तैयार नहीं हो सकी।",
-    "ഡൗൺലോഡിനായി ഫയൽ തയ്യാറാക്കാൻ കഴിഞ്ഞില്ല."
-  ],
+    "फ़ाइल डाउनलोड के लिए तैयार नहीं हो सकी।", "Файл не може бути підготовлений до завантаження.", "ഫയൽ ഡൌൺലോഡ് ചെയ്യാൻ തയ്യാറാക്കാനാവില്ല."],
   "Stažení OpenAPI vyžaduje vlastní integrační token s oprávněním pro čtení schématu. Použijte svůj integrační klient na GET /api/v1/integration/openapi.json; tato stránka token nesbírá ani nevydává.": [
     "Downloading OpenAPI requires your own integration token with schema-read permission. Use your integration client with GET /api/v1/integration/openapi.json; this page neither collects nor issues tokens.",
     "Stiahnutie OpenAPI vyžaduje vlastný integračný token s oprávnením na čítanie schémy. Použite integračný klient na GET /api/v1/integration/openapi.json; táto stránka tokeny nezbiera ani nevydáva.",
     "Für den OpenAPI-Download benötigen Sie ein eigenes Integrationstoken mit Leserecht für das Schema. Verwenden Sie Ihren Integrationsclient mit GET /api/v1/integration/openapi.json; diese Seite erfasst und erstellt keine Tokens.",
-    "OpenAPI डाउनलोड के लिए स्कीमा पढ़ने की अनुमति वाला अपना एकीकरण टोकन चाहिए। एकीकरण क्लाइंट से GET /api/v1/integration/openapi.json उपयोग करें; यह पृष्ठ टोकन न लेता है, न जारी करता है।",
-    "OpenAPI ഡൗൺലോഡ് ചെയ്യാൻ സ്കീമ വായിക്കാനുള്ള അനുമതിയുള്ള സ്വന്തം ഇന്റഗ്രേഷൻ ടോക്കൺ ആവശ്യമാണ്. നിങ്ങളുടെ ഇന്റഗ്രേഷൻ ക്ലയന്റിൽ GET /api/v1/integration/openapi.json ഉപയോഗിക്കുക. ഈ പേജ് ടോക്കൺ ശേഖരിക്കുകയോ നൽകുകയോ ചെയ്യുന്നില്ല."
-  ],
+    "OpenAPI डाउनलोड के लिए स्कीमा पढ़ने की अनुमति वाला अपना एकीकरण टोकन चाहिए। एकीकरण क्लाइंट से GET /api/v1/integration/openapi.json उपयोग करें; यह पृष्ठ टोकन न लेता है, न जारी करता है।", "Завантаження OpenAPI вимагає вашого власного інтеграційного токену з дозволом читання схеми. Використовуйте клієнта інтеграції з GET /api/v1/integration/openapi.json; ця сторінка не збирає і не видає токенів.", "OpenAPI ഡൌൺലോഡുചെയ്യുന്നതിന് സ്കീം-റീഡ് അനുമതിയോടെ നിങ്ങളുടെ സ്വന്തം സംയോജന ടോക്കൺ ആവശ്യമാണ്. GET /api/v1/integration/openapi.json ഉപയോഗിച്ച് നിങ്ങളുടെ സംയോജന ക്ലയന്റ് ഉപയോഗിക്കുക; ഈ പേജ് ടോക്കണുകൾ ശേഖരിക്കുകയോ പുറപ്പെടുവിക്കുകയോ ചെയ്യുന്നില്ല."],
   "Stáhněte skutečnou docházku do CSV nebo ZIP pro další zpracování.": [
     "Download actual attendance as CSV or ZIP for further processing.",
     "Stiahnite skutočnú dochádzku do CSV alebo ZIP na ďalšie spracovanie.",
     "Laden Sie die tatsächliche Zeiterfassung als CSV oder ZIP zur Weiterverarbeitung herunter.",
-    "आगे उपयोग के लिए वास्तविक उपस्थिति CSV या ZIP में डाउनलोड करें।",
-    "തുടർ ഉപയോഗത്തിനായി യഥാർത്ഥ ഹാജർ CSV അല്ലെങ്കിൽ ZIP ആയി ഡൗൺലോഡ് ചെയ്യുക."
-  ],
+    "आगे उपयोग के लिए वास्तविक उपस्थिति CSV या ZIP में डाउनलोड करें।", "Завантажити фактичну присутність як CSV або ZIP для подальшої обробки.", "കൂടുതൽ പ്രോസസ്സിംഗിനായി യഥാർത്ഥ പങ്കാളിത്തം CSV അല്ലെങ്കിൽ ZIP ആയി ഡൌൺലോഡ് ചെയ്യുക."],
   "Tato sestava vyžaduje přístup správce docházky.": [
     "This report requires attendance administrator access.",
     "Táto zostava vyžaduje prístup správcu dochádzky.",
     "Dieser Bericht erfordert Zugriff als Zeiterfassungsadministrator.",
-    "इस रिपोर्ट के लिए उपस्थिति प्रशासक की पहुँच चाहिए।",
-    "ഈ റിപ്പോർട്ട് കാണാൻ ഹാജർ അഡ്മിൻ അനുമതി വേണം."
-  ],
+    "इस रिपोर्ट के लिए उपस्थिति प्रशासक की पहुँच चाहिए।", "Цей звіт вимагає доступу адміністратора відвідування.", "ഈ റിപ്പോർട്ടിന് അഡ്മിനിസ്ട്രേറ്ററുടെ സാന്നിധ്യം ആവശ്യമാണ്."],
   "Tento přehled vyžaduje přístup správce docházky.": [
     "This overview requires attendance administrator access.",
     "Tento prehľad vyžaduje prístup správcu dochádzky.",
     "Diese Übersicht erfordert Zugriff als Zeiterfassungsadministrator.",
-    "इस अवलोकन के लिए उपस्थिति प्रशासक की पहुँच चाहिए।",
-    "ഈ അവലോകനം കാണാൻ ഹാജർ അഡ്മിൻ അനുമതി വേണം."
-  ],
+    "इस अवलोकन के लिए उपस्थिति प्रशासक की पहुँच चाहिए।", "Цей перегляд вимагає доступу адміністратора відвідуваності.", "ഈ അവലോകനത്തിന് സാന്നിധ്യം അഡ്മിനിസ്ട്രേറ്ററുടെ പ്രവേശനം ആവശ്യമാണ്."],
   "Upravujte plán přímo v časových buňkách. Uložení je potvrzeno až po načtení skutečného stavu.": [
     "Edit the schedule directly in the time cells. Saving is confirmed only after reading the actual state.",
     "Upravujte plán priamo v časových bunkách. Uloženie sa potvrdí až po načítaní skutočného stavu.",
     "Bearbeiten Sie den Plan direkt in den Zeitfeldern. Das Speichern wird erst nach dem erneuten Lesen des tatsächlichen Zustands bestätigt.",
-    "समय वाले खानों में सीधे योजना बदलें। वास्तविक स्थिति दोबारा पढ़ने के बाद ही सहेजने की पुष्टि होती है।",
-    "സമയ സെല്ലുകളിൽ നേരിട്ട് പദ്ധതി തിരുത്തുക. യഥാർത്ഥ നില വീണ്ടും ലോഡ് ചെയ്ത ശേഷമാണ് സംരക്ഷണം സ്ഥിരീകരിക്കുക."
-  ],
+    "समय वाले खानों में सीधे योजना बदलें। वास्तविक स्थिति दोबारा पढ़ने के बाद ही सहेजने की पुष्टि होती है।", "Редагуйте графік безпосередньо в клітинках часу. Збереження підтверджується лише після прочитання фактичного стану.", "ടൈം സെല്ലുകളിൽ നേരിട്ട് ഷെഡ്യൂൾ എഡിറ്റുചെയ്യുക. യഥാർത്ഥ അവസ്ഥ വായിച്ചതിനുശേഷം മാത്രമേ സേവിംഗ് സ്ഥിരീകരിക്കൂ."],
   "Uživatelé: celkem": [
     "Users: total",
     "Používatelia: spolu",
     "Benutzer: insgesamt",
-    "उपयोगकर्ता: कुल",
-    "ആകെ ഉപയോക്താക്കൾ"
-  ],
+    "उपयोगकर्ता: कुल", "Користувачі: загальний", "ഉപയോക്താക്കൾഃ ആകെ"],
   "V tomto měsíci nejsou dostupné žádné úvazky.": [
     "No employments are available for this month.",
     "V tomto mesiaci nie sú dostupné žiadne úväzky.",
     "Für diesen Monat sind keine Arbeitsverhältnisse verfügbar.",
-    "इस महीने कोई नियोजन उपलब्ध नहीं है।",
-    "ഈ മാസം തൊഴിൽ കരാറുകളൊന്നും ലഭ്യമല്ല."
-  ],
+    "इस महीने कोई नियोजन उपलब्ध नहीं है।", "На цей місяць немає робочих місць.", "ഈ മാസത്തെ തൊഴിലവസരങ്ങള് ലഭ്യമല്ല."],
   "V tomto měsíci není dostupný žádný úvazek.": [
     "No employment is available for this month.",
     "V tomto mesiaci nie je dostupný žiadny úväzok.",
     "Für diesen Monat ist kein Arbeitsverhältnis verfügbar.",
-    "इस महीने कोई नियोजन उपलब्ध नहीं है।",
-    "ഈ മാസം ഒരു തൊഴിൽ കരാറും ലഭ്യമല്ല."
-  ],
+    "इस महीने कोई नियोजन उपलब्ध नहीं है।", "За цей місяць немає робочих місць.", "ഈ മാസത്തില് ഒരു ജോലിയും ലഭ്യമല്ല."],
   "Ve výběru není žádný úvazek.": [
     "No employment is selected.",
     "Vo výbere nie je žiadny úväzok.",
     "Kein Arbeitsverhältnis ist ausgewählt.",
-    "कोई नियोजन नहीं चुना गया है।",
-    "തൊഴിൽ കരാറുകളൊന്നും തിരഞ്ഞെടുത്തിട്ടില്ല."
-  ],
+    "कोई नियोजन नहीं चुना गया है।", "Жодна робота не вибрана.", "ഒരു ജോലിയും തെരഞ്ഞെടുക്കപ്പെട്ടിട്ടില്ല."],
   "Vyberte dokument, měsíc a pracovní úvazky pro tiskový náhled.": [
     "Select a document, month and employments for print preview.",
     "Vyberte dokument, mesiac a pracovné úväzky pre náhľad tlače.",
     "Wählen Sie Dokument, Monat und Arbeitsverhältnisse für die Druckvorschau aus.",
-    "प्रिंट पूर्वावलोकन के लिए दस्तावेज़, महीना और नियोजन चुनें।",
-    "അച്ചടി പ്രിവ്യൂവിനായി രേഖയും മാസവും തൊഴിൽ കരാറുകളും തിരഞ്ഞെടുക്കുക."
-  ],
+    "प्रिंट पूर्वावलोकन के लिए दस्तावेज़, महीना और नियोजन चुनें।", "Виберіть документ, місяць і заняття для перегляду друку.", "പ്രിന്റ് പ്രിവ്യൂ ചെയ്യുന്നതിനായി ഒരു ഡോക്യുമെന്റും മാസവും തൊഴിൽ സ്ഥലങ്ങളും തിരഞ്ഞെടുക്കുക."],
   "Vyberte platný měsíc od roku 2000 do 2100.": [
     "Select a valid month from 2000 to 2100.",
     "Vyberte platný mesiac od roku 2000 do 2100.",
     "Wählen Sie einen gültigen Monat zwischen 2000 und 2100 aus.",
-    "वर्ष 2000 से 2100 के बीच वैध महीना चुनें।",
-    "2000 മുതൽ 2100 വരെയുള്ള സാധുവായ ഒരു മാസം തിരഞ്ഞെടുക്കുക."
-  ],
+    "वर्ष 2000 से 2100 के बीच वैध महीना चुनें।", "Виберіть чинний місяць з 2000 по 2100.", "2000 മുതൽ 2100 വരെയുള്ള ഒരു സാധുവായ മാസം തിരഞ്ഞെടുക്കുക."],
   "Vytvoření průchodu": [
     "Create time entry",
     "Vytvorenie priechodu",
     "Zeitbuchung erstellen",
-    "समय प्रविष्टि बनाएँ",
-    "സമയരേഖ സൃഷ്ടിക്കൽ"
-  ],
+    "समय प्रविष्टि बनाएँ", "Створюйте запис часу", "ടൈം എൻട്രി സൃഷ്ടിക്കുക"],
   "Výsledek zápisu není ověřený. Obnovte stav před dalším pokusem.": [
     "The write result is unverified. Refresh the state before another attempt.",
     "Výsledok zápisu nie je overený. Pred ďalším pokusom obnovte stav.",
     "Das Schreibergebnis ist nicht bestätigt. Aktualisieren Sie den Zustand vor einem weiteren Versuch.",
-    "लिखने का परिणाम सत्यापित नहीं है। दोबारा प्रयास से पहले स्थिति रीफ़्रेश करें।",
-    "മാറ്റം രേഖപ്പെടുത്തിയെന്ന് സ്ഥിരീകരിച്ചിട്ടില്ല. വീണ്ടും ശ്രമിക്കുന്നതിന് മുമ്പ് നില പുതുക്കുക."
-  ],
+    "लिखने का परिणाम सत्यापित नहीं है। दोबारा प्रयास से पहले स्थिति रीफ़्रेश करें।", "Результат запису не підтверджений.", "റെക്കോർഡ് ഫലം സ്ഥിരീകരിച്ചിട്ടില്ല. മറ്റൊരു ശ്രമം നടത്തുന്നതിന് മുമ്പ് സ്റ്റേറ്റ് പുതുക്കുക."],
   "Výsledek zápisu není ověřený. Stiskněte Escape a obnovte stav.": [
     "The write result is unverified. Press Escape and refresh the state.",
     "Výsledok zápisu nie je overený. Stlačte Escape a obnovte stav.",
     "Das Schreibergebnis ist nicht bestätigt. Drücken Sie Escape und aktualisieren Sie den Zustand.",
-    "लिखने का परिणाम सत्यापित नहीं है। Escape दबाएँ और स्थिति रीफ़्रेश करें।",
-    "മാറ്റം രേഖപ്പെടുത്തിയെന്ന് സ്ഥിരീകരിച്ചിട്ടില്ല. Escape അമർത്തി നില പുതുക്കുക."
-  ],
+    "लिखने का परिणाम सत्यापित नहीं है। Escape दबाएँ और स्थिति रीफ़्रेश करें।", "Результат запису не підтверджений.", "എഴുത്തിന്റെ ഫലം സ്ഥിരീകരിക്കപ്പെട്ടിട്ടില്ല. Escape അമർത്തി സ്റ്റേറ്റ് പുതുക്കുക."],
   "Zadejte platný čas od 0:00 do 23:59.": [
     "Enter a valid time from 0:00 to 23:59.",
     "Zadajte platný čas od 0:00 do 23:59.",
     "Geben Sie eine gültige Uhrzeit von 0:00 bis 23:59 ein.",
-    "0:00 से 23:59 के बीच वैध समय दर्ज करें।",
-    "0:00 മുതൽ 23:59 വരെയുള്ള സാധുവായ സമയം നൽകുക."
-  ],
+    "0:00 से 23:59 के बीच वैध समय दर्ज करें।", "Введіть дійсний час з 0:00 до 23:59.", "0:00 മുതൽ 23:59 വരെ സാധുവായ സമയം നൽകുക."],
   "Zkontrolujte skutečné průchody, hodinové metriky a zámek vybraného měsíce.": [
     "Check the actual time entries, hour metrics and lock for the selected month.",
     "Skontrolujte skutočné priechody, hodinové metriky a zámok vybraného mesiaca.",
     "Prüfen Sie Zeitbuchungen, Stundenwerte und Sperre des ausgewählten Monats.",
-    "चुने गए महीने की वास्तविक समय प्रविष्टियाँ, घंटों के आँकड़े और लॉक जाँचें।",
-    "തിരഞ്ഞെടുത്ത മാസത്തെ യഥാർത്ഥ സമയരേഖകൾ, മണിക്കൂർ കണക്കുകൾ, ലോക്ക് എന്നിവ പരിശോധിക്കുക."
-  ],
+    "चुने गए महीने की वास्तविक समय प्रविष्टियाँ, घंटों के आँकड़े और लॉक जाँचें।", "Перевірте фактичні записи часу, годинні показники і замок для обраного місяця.", "തിരഞ്ഞെടുത്ത മാസത്തിലെ യഥാര് ത്ഥ സമയം, മണിക്കൂർ അളവുകൾ, ലോക്ക് എന്നിവ പരിശോധിക്കുക."],
   "Zkontrolujte skutečné údaje před tiskem nebo uložením do PDF.": [
     "Check the actual data before printing or saving as PDF.",
     "Pred tlačou alebo uložením do PDF skontrolujte skutočné údaje.",
     "Prüfen Sie die tatsächlichen Daten vor dem Drucken oder Speichern als PDF.",
-    "प्रिंट करने या PDF सहेजने से पहले वास्तविक डेटा जाँचें।",
-    "അച്ചടിക്കുന്നതിനോ PDF ആയി സംരക്ഷിക്കുന്നതിനോ മുമ്പ് വിവരങ്ങൾ പരിശോധിക്കുക."
-  ],
+    "प्रिंट करने या PDF सहेजने से पहले वास्तविक डेटा जाँचें।", "Перевірте фактичні дані перед друкуванням або збереженням як PDF.", "PDF ആയി അച്ചടിക്കുന്നതിനോ സംരക്ഷിക്കുന്നതിനോ മുമ്പ് യഥാർത്ഥ ഡാറ്റ പരിശോധിക്കുക."],
   "Změna zámku byla přijata, ale stav se nepodařilo načíst. Obnovte přehled před další úpravou.": [
     "The lock change was accepted, but the state could not be read. Refresh the overview before another edit.",
     "Zmena zámku bola prijatá, ale stav sa nepodarilo načítať. Pred ďalšou úpravou obnovte prehľad.",
     "Die Sperränderung wurde angenommen, der Zustand konnte jedoch nicht gelesen werden. Aktualisieren Sie die Übersicht vor weiteren Änderungen.",
-    "लॉक का बदलाव स्वीकार हुआ, लेकिन स्थिति पढ़ी नहीं जा सकी। अगले बदलाव से पहले अवलोकन रीफ़्रेश करें।",
-    "ലോക്കിലെ മാറ്റം സ്വീകരിച്ചു, പക്ഷേ നില ലോഡ് ചെയ്യാൻ കഴിഞ്ഞില്ല. വീണ്ടും തിരുത്തുന്നതിന് മുമ്പ് അവലോകനം പുതുക്കുക."
-  ],
+    "लॉक का बदलाव स्वीकार हुआ, लेकिन स्थिति पढ़ी नहीं जा सकी। अगले बदलाव से पहले अवलोकन रीफ़्रेश करें।", "Зміна замку була прийнята, але стан не міг бути прочитаний. Обновляйте перегляд перед іншим редагуванням.", "ലോക്ക് മാറ്റം അംഗീകരിച്ചു, പക്ഷേ സ്റ്റേറ്റ് വായിക്കാൻ കഴിഞ്ഞില്ല. മറ്റൊരു എഡിറ്റിന് മുമ്പ് അവലോകനം പുതുക്കുക."],
   "Změnu se nepodařilo uložit.": [
     "The change could not be saved.",
     "Zmenu sa nepodarilo uložiť.",
     "Die Änderung konnte nicht gespeichert werden.",
-    "बदलाव सहेजा नहीं जा सका।",
-    "മാറ്റം സംരക്ഷിക്കാൻ കഴിഞ്ഞില്ല."
-  ],
+    "बदलाव सहेजा नहीं जा सका।", "Зміни не можна було зберегти.", "മാറ്റം സംരക്ഷിക്കാനായില്ല."],
   "Změní historické časy ve vybraném měsíci. Zápis se nevrací hromadným undo.": [
     "This changes historical times in the selected month. There is no bulk undo for this write.",
     "Zmení historické časy vo vybranom mesiaci. Tento zápis nemá hromadné vrátenie zmien.",
     "Dadurch werden historische Zeiten im ausgewählten Monat geändert. Dieser Schreibvorgang lässt sich nicht gesammelt rückgängig machen.",
-    "इससे चुने गए महीने के पुराने समय बदलेंगे। इस बदलाव को एक साथ वापस नहीं किया जा सकता।",
-    "തിരഞ്ഞെടുത്ത മാസത്തെ പഴയ സമയങ്ങൾ മാറും. എല്ലാ മാറ്റങ്ങളും ഒരുമിച്ച് പഴയപടിയാക്കാൻ കഴിയില്ല."
-  ],
+    "इससे चुने गए महीने के पुराने समय बदलेंगे। इस बदलाव को एक साथ वापस नहीं किया जा सकता।", "Це змінює історичні часи в обраному місяці.", "ഇത് തെരഞ്ഞെടുക്കപ്പെട്ട മാസത്തിലെ ചരിത്ര കാലയളവുകളെ മാറ്റുന്നു. ഈ രചനയ്ക്ക് വലിയ തോതിലുള്ള റദ്ദാക്കൽ ഇല്ല."],
   "Zápis byl přijat, ale následné načtení selhalo. Stiskněte Escape a obnovte přehled; zápis neopakujte.": [
     "The write was accepted, but the subsequent read failed. Press Escape and refresh the overview; do not repeat the write.",
     "Zápis bol prijatý, ale následné načítanie zlyhalo. Stlačte Escape a obnovte prehľad; zápis neopakujte.",
     "Der Schreibvorgang wurde angenommen, das anschließende Lesen schlug jedoch fehl. Drücken Sie Escape und aktualisieren Sie die Übersicht; wiederholen Sie den Schreibvorgang nicht.",
-    "बदलाव स्वीकार हुआ, लेकिन बाद में पढ़ना विफल हुआ। Escape दबाएँ और अवलोकन रीफ़्रेश करें; बदलाव दोबारा न भेजें।",
-    "മാറ്റം സ്വീകരിച്ചു, പക്ഷേ തുടർന്നുള്ള വായന പരാജയപ്പെട്ടു. Escape അമർത്തി അവലോകനം പുതുക്കുക. മാറ്റം വീണ്ടും സമർപ്പിക്കരുത്."
-  ],
+    "बदलाव स्वीकार हुआ, लेकिन बाद में पढ़ना विफल हुआ। Escape दबाएँ और अवलोकन रीफ़्रेश करें; बदलाव दोबारा न भेजें।", "Натисніть Escape і оновлюйте перегляд; не повторюйте написання.", "എഴുത്ത് സ്വീകരിച്ചു, പക്ഷേ തുടർന്നുള്ള വായന പരാജയപ്പെട്ടു. Escape അമർത്തി അവലോകനം പുതുക്കുക; എഴുത്ത് ആവർത്തിക്കരുത്."],
   "Zápis není povolen nebo jeho předchozí výsledek není ověřený. Obnovte stav.": [
     "Writing is not allowed or its previous result is unverified. Refresh the state.",
     "Zápis nie je povolený alebo jeho predchádzajúci výsledok nie je overený. Obnovte stav.",
     "Schreiben ist nicht erlaubt oder das vorherige Ergebnis ist unbestätigt. Aktualisieren Sie den Zustand.",
-    "लिखने की अनुमति नहीं है या पिछला परिणाम सत्यापित नहीं है। स्थिति रीफ़्रेश करें।",
-    "മാറ്റത്തിന് അനുമതിയില്ല അല്ലെങ്കിൽ മുൻ മാറ്റത്തിന്റെ ഫലം സ്ഥിരീകരിച്ചിട്ടില്ല. നില പുതുക്കുക."
-  ],
+    "लिखने की अनुमति नहीं है या पिछला परिणाम सत्यापित नहीं है। स्थिति रीफ़्रेश करें।", "Не дозволяється писати або його попередній результат не перевірен.", "എഴുത്ത് അനുവദനീയമല്ല അല്ലെങ്കിൽ അതിന്റെ മുമ്പത്തെ ഫലം സ്ഥിരീകരിക്കപ്പെട്ടിട്ടില്ല."],
   "Úprava průchodu": [
     "Edit time entry",
     "Úprava priechodu",
     "Zeitbuchung bearbeiten",
-    "समय प्रविष्टि बदलें",
-    "സമയരേഖ തിരുത്തൽ"
-  ],
+    "समय प्रविष्टि बदलें", "Редагування часу запису", "സമയ എൻട്രി തിരുത്തുക"],
   "Úvazky ani jejich data nebudou odstraněny.": [
     "Employments and their data will not be deleted.",
     "Úväzky ani ich údaje nebudú odstránené.",
     "Arbeitsverhältnisse und ihre Daten werden nicht gelöscht.",
-    "नियोजन और उनका डेटा नहीं हटाया जाएगा।",
-    "തൊഴിൽ കരാറുകളും അവയുടെ ഡാറ്റയും നീക്കം ചെയ്യപ്പെടില്ല."
-  ],
+    "नियोजन और उनका डेटा नहीं हटाया जाएगा।", "Зі занятості і їх дані не будуть видалені.", "ജോലിയും അവയുടെ വിവരങ്ങളും ഇല്ലാതാകില്ല."],
   "Část dat není dostupná nebo k ní nemáte oprávnění. Zobrazené počty nejsou počty přihlášených uživatelů. Obnovte přehled.": [
     "Some data are unavailable or not permitted. The displayed counts are not counts of logged-in users. Refresh the overview.",
     "Časť údajov nie je dostupná alebo k nej nemáte oprávnenie. Zobrazené počty nie sú počty prihlásených používateľov. Obnovte prehľad.",
     "Einige Daten sind nicht verfügbar oder nicht freigegeben. Die angezeigten Zahlen sind keine Anzahlen angemeldeter Benutzer. Aktualisieren Sie die Übersicht.",
-    "कुछ डेटा उपलब्ध नहीं है या उसकी अनुमति नहीं है। दिखाई गई संख्याएँ लॉगिन किए उपयोगकर्ताओं की संख्या नहीं हैं। अवलोकन रीफ़्रेश करें।",
-    "ചില ഡാറ്റ ലഭ്യമല്ല അല്ലെങ്കിൽ അത് കാണാൻ അനുമതിയില്ല. കാണിക്കുന്ന കണക്കുകൾ ലോഗിൻ ചെയ്തവരുടെ എണ്ണമല്ല. അവലോകനം പുതുക്കുക."
-  ],
+    "कुछ डेटा उपलब्ध नहीं है या उसकी अनुमति नहीं है। दिखाई गई संख्याएँ लॉगिन किए उपयोगकर्ताओं की संख्या नहीं हैं। अवलोकन रीफ़्रेश करें।", "Деякі дані недоступні або не дозволені. З'ясовані підрахунки не є підрахунками зареєстрованих користувачів.", "ചില ഡാറ്റ ലഭ്യമല്ല അല്ലെങ്കിൽ അനുവദനീയമല്ല. പ്രദർശിപ്പിച്ചിരിക്കുന്ന എണ്ണം ലോഗിൻ ചെയ്ത ഉപയോക്താക്കളുടെ എണ്ണമല്ല. അവലോകനം പുതുക്കുക."],
   "Šestimístný ověřovací kód": [
     "Six-digit verification code",
     "Šesťmiestny overovací kód",
     "Sechsstelliger Bestätigungscode",
-    "छह अंकों का सत्यापन कोड",
-    "ആറക്ക സ്ഥിരീകരണ കോഡ്"
-  ],
+    "छह अंकों का सत्यापन कोड", "Шестизначний код перевірки", "ആറ് അക്ക പരിശോധന കോഡ്"],
   "Žádné záznamy.": [
     "No records.",
     "Žiadne záznamy.",
     "Keine Einträge.",
-    "कोई रिकॉर्ड नहीं।",
-    "രേഖകളൊന്നുമില്ല."
-  ],
+    "कोई रिकॉर्ड नहीं।", "Ніяких записів.", "റെക്കോർഡില്ല."],
   " průchod ": [
     " Time entry ",
     " Priechod ",
     " Zeitbuchung ",
-    " समय प्रविष्टि ",
-    " സമയരേഖ "
-  ],
+    " समय प्रविष्टि ", " Введення часу ", " സമയ പ്രവേശനം "],
   "Průchod ": [
     "Time entry ",
     "Priechod ",
     "Zeitbuchung ",
-    "समय प्रविष्टि ",
-    "സമയരേഖ "
-  ],
+    "समय प्रविष्टि ", "Введення часу ", "സമയ പ്രവേശനം "],
   "PRŮCHOD ": [
     "Time entry ",
     "Priechod ",
     "Zeitbuchung ",
-    "समय प्रविष्टि ",
-    "സമയരേഖ "
-  ],
+    "समय प्रविष्टि ", "Введення часу ", "സമയ പ്രവേശനം "],
   " úvazek ": [
     " Employment ",
     " Úväzok ",
     " Arbeitsverhältnis ",
-    " नियोजन ",
-    " തൊഴിൽ കരാർ "
-  ],
+    " नियोजन ", " За зайнятості ", " തൊഴില് "],
   "Plánované hodiny: ": [
     "Scheduled hours: ",
     "Plánované hodiny: ",
     "Geplante Stunden: ",
-    "निर्धारित घंटे: ",
-    "ആസൂത്രണം ചെയ്ത മണിക്കൂറുകൾ: "
-  ],
+    "निर्धारित घंटे: ", "Плановані години: ", "ഷെഡ്യൂൾ ചെയ്ത സമയംഃ "],
   "Měsíční součet: ": [
     "Monthly total: ",
     "Mesačný súčet: ",
     "Monatssumme: ",
-    "मासिक योग: ",
-    "മാസത്തെ ആകെ: "
-  ],
+    "मासिक योग: ", "Общий місячний обсяг: ", "മൊത്തം പ്രതിമാസംഃ "],
   "API namespace": [
     "API namespace",
     "Priestor API",
     "API-Namensraum",
-    "API नेमस्पेस",
-    "API നെയിംസ്പേസ്"
-  ],
+    "API नेमस्पेस", "Простора ім'я API", "എപിഐ നാമസ്ഥലം"],
   "Aktivní klienti: ": [
     "Active clients: ",
     "Aktívni klienti: ",
     "Aktive Clients: ",
-    "सक्रिय क्लाइंट: ",
-    "സജീവ ക്ലയന്റുകൾ: "
-  ],
+    "सक्रिय क्लाइंट: ", "Активні клієнти: ", "സജീവ ഉപഭോക്താക്കൾഃ "],
   "Aktivní uživatelé: ": [
     "Active users: ",
     "Aktívni používatelia: ",
     "Aktive Benutzer: ",
-    "सक्रिय उपयोगकर्ता: ",
-    "സജീവ ഉപയോക്താക്കൾ: "
-  ],
+    "सक्रिय उपयोगकर्ता: ", "Активні користувачі: ", "സജീവ ഉപയോക്താക്കൾഃ "],
   "Celodenní stavy: ": [
     "Full-day statuses: ",
     "Celodenné stavy: ",
     "Ganztägige Status: ",
-    "पूरे दिन की स्थितियाँ: ",
-    "മുഴുവൻ ദിവസത്തേക്കുള്ള നിലകൾ: "
-  ],
+    "पूरे दिन की स्थितियाँ: ", "Статуси повного дня: ", "മുഴുവൻ ദിവസത്തെ സ്റ്റാറ്റസ്: "],
   "Dokument ": [
     "Document ",
     "Dokument ",
     "Dokument ",
-    "दस्तावेज़ ",
-    "രേഖ "
-  ],
+    "दस्तावेज़ ", "Документ ", "രേഖ "],
   "Nabídka dne ": [
     "Day options: ",
     "Možnosti dňa ",
     "Tagesoptionen: ",
-    "दिन के विकल्प: ",
-    "ദിവസത്തെ മെനു "
-  ],
+    "दिन के विकल्प: ", "Варианти дня: ", "പകല് ഓപ്ഷനുകള്: "],
   "Nastavit ": [
     "Set ",
     "Nastaviť ",
     "Festlegen: ",
-    "सेट करें ",
-    "ക്രമീകരിക്കുക "
-  ],
+    "सेट करें ", "Зборник ", "സെറ്റ് "],
   "Náhled ": [
     "Preview: ",
     "Náhľad ",
     "Vorschau: ",
-    "पूर्वावलोकन: ",
-    "പ്രിവ്യൂ "
-  ],
+    "पूर्वावलोकन: ", "Передбачення: ", "പ്രിവ്യൂ: "],
   "Průchod 1": [
     "Time entry 1",
     "Priechod 1",
     "Zeitbuchung 1",
-    "समय प्रविष्टि 1",
-    "സമയരേഖ 1"
-  ],
+    "समय प्रविष्टि 1", "Введення часу 1", "സമയ പ്രവേശനം 1"],
   "Průchod 2": [
     "Time entry 2",
     "Priechod 2",
     "Zeitbuchung 2",
-    "समय प्रविष्टि 2",
-    "സമയരേഖ 2"
-  ],
+    "समय प्रविष्टि 2", "Введення часу 2", "സമയ പ്രവേശനം 2"],
   "Součet za měsíc: ": [
     "Monthly total: ",
     "Súčet za mesiac: ",
     "Monatssumme: ",
-    "मासिक योग: ",
-    "മാസത്തെ ആകെ: "
-  ],
+    "मासिक योग: ", "Общий місячний обсяг: ", "മൊത്തം പ്രതിമാസംഃ "],
   "Vybráno úvazků: ": [
     "Selected employments: ",
     "Vybraných úväzkov: ",
     "Ausgewählte Arbeitsverhältnisse: ",
-    "चुने गए नियोजन: ",
-    "തിരഞ്ഞെടുത്ത തൊഴിൽ കരാറുകൾ: "
-  ],
+    "चुने गए नियोजन: ", "Вибрані заняття: ", "തെരഞ്ഞെടുക്കപ്പെട്ട ജോലികൾഃ "],
   "detailní docházky": [
     "detailed attendance",
     "podrobnej dochádzky",
     "detaillierte Zeiterfassung",
-    "विस्तृत उपस्थिति",
-    "വിശദമായ ഹാജർ"
-  ],
+    "विस्तृत उपस्थिति", "детальна відвідуваність", "വിശദമായ പങ്കാളിത്തം"],
   "plán ": [
     "planned ",
     "plán ",
     "geplant ",
-    "निर्धारित ",
-    "പദ്ധതി "
-  ],
+    "निर्धारित ", "планується ", "ആസൂത്രണം "],
   "plánu služeb": [
     "shift schedule",
     "plánu služieb",
     "Dienstplan",
-    "पाली योजना",
-    "ഷിഫ്റ്റ് പട്ടിക"
-  ],
+    "पाली योजना", "графік змін", "ഷിഫ്റ്റ് ഷെഡ്യൂൾ"],
   "souhrnné docházky": [
     "attendance summary",
     "súhrnnej dochádzky",
     "Monatsübersicht",
-    "उपस्थिति सारांश",
-    "ഹാജർ സംഗ്രഹം"
-  ],
+    "उपस्थिति सारांश", "резюме присутності", "പങ്കാളിത്ത സംഗ്രഹം"],
   "Číslice ": [
     "Digit ",
     "Číslica ",
     "Ziffer ",
-    "अंक ",
-    "അക്കം "
-  ],
+    "अंक ", "Цифровий ", "ഡിജിറ്റൽ "],
   "Administrace": [
     "Administration",
     "Administrácia",
     "Verwaltung",
-    "प्रशासन",
-    "ഭരണം"
-  ],
+    "प्रशासन", "Адміністрація", "ഭരണം"],
   "Ano": [
     "Yes",
     "Áno",
     "Ja",
-    "हाँ",
-    "അതെ"
-  ],
+    "हाँ", "Так.", "അതെ"],
   "Autentizace": [
     "Authentication",
     "Autentifikácia",
     "Authentifizierung",
-    "प्रमाणीकरण",
-    "പ്രാമാണീകരണം"
-  ],
+    "प्रमाणीकरण", "Автентичності", "ആധികാരികത"],
   "Hodnota": [
     "Value",
     "Hodnota",
     "Wert",
-    "मान",
-    "മൂല്യം"
-  ],
+    "मान", "Вартість", "മൂല്യം"],
   "Metrika": [
     "Metric",
     "Metrika",
     "Kennzahl",
-    "मापदंड",
-    "സൂചിക"
-  ],
+    "मापदंड", "Метрика", "മെട്രിക്"],
   "Skupina": [
     "Group",
     "Skupina",
     "Gruppe",
-    "समूह",
-    "ഗ്രൂപ്പ്"
-  ],
+    "समूह", "Група", "ഗ്രൂപ്പ്"],
   "Sloupce": [
     "Columns",
     "Stĺpce",
     "Spalten",
-    "स्तंभ",
-    "കോളങ്ങൾ"
-  ],
+    "स्तंभ", "Колонки", "നിരകൾ"],
   "Můj plán služeb": [
     "My shift plan",
     "Môj plán služieb",
     "Mein Dienstplan",
-    "मेरी शिफ्ट योजना",
-    "എന്റെ ഷിഫ്റ്റ് പട്ടിക"
-  ],
+    "मेरी शिफ्ट योजना", "Мій план змена", "എന്റെ ഷിഫ്റ്റ് പദ്ധതി"],
   "Přehled": [
     "Overview",
     "Prehľad",
     "Übersicht",
-    "अवलोकन",
-    "അവലോകനം"
-  ],
+    "अवलोकन", "Огляд", "അവലോകനം"],
   "Export": [
     "Export",
     "Export",
     "Export",
-    "निर्यात",
-    "കയറ്റുമതി"
-  ],
+    "निर्यात", "Експорт", "കയറ്റുമതി"],
   "Náhled plánu služeb": [
     "Shift plan preview",
     "Náhľad plánu služieb",
     "Dienstplanvorschau",
-    "शिफ्ट योजना पूर्वावलोकन",
-    "ഷിഫ്റ്റ് പട്ടികയുടെ പ്രിവ്യൂ"
-  ],
+    "शिफ्ट योजना पूर्वावलोकन", "Передбачення плану змін", "ഷിഫ്റ്റ് പ്ലാന്റിന്റെ മുൻകൂർ അവലോകനം"],
   "Náhled docházky": [
     "Attendance preview",
     "Náhľad dochádzky",
     "Anwesenheitsvorschau",
-    "उपस्थिति पूर्वावलोकन",
-    "ഹാജർ പ്രിവ്യൂ"
-  ],
+    "उपस्थिति पूर्वावलोकन", "Передбачення відвідуваності", "ഹാജർ പ്രിവ്യൂ"],
   "Integrace": [
     "Integrations",
     "Integrácie",
     "Integrationen",
-    "एकीकरण",
-    "ഇന്റഗ്രേഷൻ"
-  ]
+    "एकीकरण", "Інтеграції", "സംയോജനങ്ങൾ"]
 };
 
 export const malayalamErrors = {

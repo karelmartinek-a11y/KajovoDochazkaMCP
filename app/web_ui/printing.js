@@ -76,7 +76,7 @@ export async function printing({state,heading,error,render}){
  if(!options.ids?.length){main.append(notice(t('Nejprve vyberte alespoň jeden úvazek.')),back);return;}
  const selected=[...options.ids],year=state.year,month=state.month;
  const printAction=button(t('Tisk / PDF'),()=>window.print(),'primary');printAction.disabled=true;
- const actions=el('div',{class:'actions print-toolbar'},printAction,plan?button(locale==='ml'?'PDF ഡൗൺലോഡ് ചെയ്യുക (ചെക്ക് ഭാഷയിൽ)':t('Stáhnout PDF'),event=>run(event.currentTarget,()=>download('api/v1/admin/export/shift-plan/pdf',{method:'POST',body:{year,month,employment_ids:selected,locale:locale==='ml'?'cs':locale},filename:'plan.pdf',exportId:'attendance-plan-pdf'}))):null,button(t('Kompletní export'),showExport),back);
+ const actions=el('div',{class:'actions print-toolbar'},printAction,plan?button(locale==='ml'?'PDF ഡൗൺലോഡ് ചെയ്യുക (ഇംഗ്ലീഷിൽ)':t('Stáhnout PDF'),event=>run(event.currentTarget,()=>download('api/v1/admin/export/shift-plan/pdf',{method:'POST',body:{year,month,employment_ids:selected,locale:['cs','en','sk','de'].includes(locale)?locale:'en'},filename:'plan.pdf',exportId:'attendance-plan-pdf'}))):null,button(t('Kompletní export'),showExport),back);
  const documentHost=el('div',{class:'print-documents'},notice(t('Načítání dokumentu…')));main.append(panel(t('Náhled dokumentu'),[actions,documentHost],'print'));
  const {data}=await api('api/v1/admin/attendance/month?'+period(state));if(!current())return;
  const sheets=selected.map(id=>data.find(row=>row.employment_id===id));

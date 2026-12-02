@@ -261,6 +261,7 @@ input[type="date"],input[type="month"],input[type="time"]{color-scheme:dark}
   display: none;
 }
 
-@font-face{font-family:"Noto Sans Malayalam";src:url("./fonts/noto-sans-malayalam-malayalam-400-normal.woff2") format("woff2");font-weight:400;font-style:normal;font-display:swap}
-@font-face{font-family:"Noto Sans Malayalam";src:url("./fonts/noto-sans-malayalam-malayalam-700-normal.woff2") format("woff2");font-weight:700;font-style:normal;font-display:swap}
-html[lang=ml],html[lang=ml] :is(button,input,select,textarea,.print-paper){font-family:Montserrat,"Noto Sans Malayalam",sans-serif}
+@font-face{font-family:"Noto Sans Malayalam";src:url('./fonts/NotoSansMalayalam.ttf') format('truetype');font-weight:100 900;font-display:swap}
+html[lang=ml],html[lang=ml] .print-paper{font-family:Montserrat,"Noto Sans Malayalam",sans-serif;line-height:1.55}
+html[lang=ml] :is(button,.button,label,h1,h2,h3,th){overflow-wrap:anywhere}
+.native-language select{font-family:Montserrat,"Noto Sans Malayalam",sans-serif}

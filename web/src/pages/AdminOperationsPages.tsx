@@ -810,6 +810,7 @@ export function AdminPrintPreviewPage() {
           year,
           month: monthNumber,
           employment_ids: selectedIds,
+          ...(document.documentElement.lang === "ml" ? { locale: "en" } : {}),
         }),
       },
     );

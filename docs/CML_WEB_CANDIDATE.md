@@ -262,11 +262,11 @@ Tato kontrola není oprávněním k budoucím automatickým opravám dat.
 ## Lokalizace po prvním vydání (2. 11. 2026)
 
 Nové UI překládá vlastní texty podle podepsaného jazykového rozsahu: správce
-cs/en/sk/de, zaměstnanec navíc hi. Jména, uložená data, identifikátory a API
+cs/en/sk/de/uk/ml, zaměstnanec navíc hi. Jména, uložená data, identifikátory a API
 hodnoty se nepřekládají. Časové buňky používají vždy 24hodinový čas; výpočty
 nadále provádí původní backend. CML ukládá pouze deklarovanou jazykovou volbu
 odděleně pro účet a sekci. Nativní PDF přijímá volitelný locale cs/en/sk/de;
-bez parametru zůstává dosavadní český výstup. Stejné součty, stránkování,
+pro uk/ml použije tlačítko nativního PDF angličtinu. Náhled a tisk z prohlížeče používají zvolený jazyk. Bez parametru zůstává dosavadní český výstup. Stejné součty, stránkování,
 kapacitní odmítnutí a CSV alternativa platí ve všech jazycích.
 
 Regrese: `npm run test:cml-languages` a `npm run test:cml-print-backend` z web/.
