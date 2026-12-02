@@ -16,7 +16,7 @@ Výslovné zadání vlastníka nahrazuje omezení centrální správy jen na hla
 
 ## Rozsah
 
-Agent pracuje pouze v repozitáři `karelmartinek-a11y/dagmar-monorepo`.
+Agent pracuje pouze v repozitáři `karelmartinek-a11y/KajovoDochazkaMCP`.
 Tento monorepozitář je jediný pracovní cíl a produkční zdroj pravdy pro KájovoDagmar.
 
 ## Pořadí zdrojů pravdy
@@ -345,3 +345,5 @@ s původními routami a skutečným stažením běží v CML checkoutu.
   API kódy nebo uložená data. Časové buňky zůstávají 24hodinové ve všech jazycích.
   Parametr locale nativního PDF je omezen na cs/en/sk/de, výchozí cs. Jazyk ani
   překlad navigace nemění účet, rozsah oprávnění, výpočty nebo strukturu reportu.
+
+GitHub repozitář pro KájovoDocházkaMCP je [KajovoDochazkaMCP](https://github.com/karelmartinek-a11y/KajovoDochazkaMCP).

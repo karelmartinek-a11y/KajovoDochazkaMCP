@@ -81,3 +81,5 @@ npm run test:e2e
 git diff --exit-code
 git status --short
 ```
+
+GitHub repozitář pro KájovoDocházkaMCP je [KajovoDochazkaMCP](https://github.com/karelmartinek-a11y/KajovoDochazkaMCP).

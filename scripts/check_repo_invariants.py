@@ -98,7 +98,7 @@ KEY_DOCS = {
         "git status --short",
     ],
     Path("AGENTS.md"): [
-        "karelmartinek-a11y/dagmar-monorepo",
+        "karelmartinek-a11y/KajovoDochazkaMCP",
         "`app/`",
         "`web/`",
         "`web/tests/`",
