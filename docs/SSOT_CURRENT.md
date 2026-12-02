@@ -1462,7 +1462,7 @@ Následující scénáře jsou minimální behaviorální fingerprint systému:
 17. **A4 detail:** 31 dní, maximální metriky a nejvýše osm průchodů denně se vejdou na jednu čitelnou A4 landscape; data nad schválenou kapacitou vyvolají `print_capacity_exceeded`, nikoli ztrátu hodnot.
 18. **Inline edit:** blur/Tab/Shift+Tab/Enter commit; Escape cancel; Delete+Enter po vstupu smaže; po pohybu caret maže znak.
 19. **Server acknowledgment:** zelený flash až po úspěšné odpovědi; konflikt zachová draft a nezobrazí success.
-20. **Locale parity:** stejné chování cs/en/sk/de/hi podle plochy, bez rozbití tabulky a bez viditelného směru eventu.
+20. **Locale parity:** stejné chování cs/en/sk/de/hi/uk/ml podle plochy, bez rozbití tabulky a bez viditelného směru eventu.
 21. **Reset lifecycle:** nový reset revokuje starší odkazy; použití platného `SENT` odkazu v jedné transakci změní heslo, revokuje všechny reset/unlock tokeny i non-browser instance bearer a okamžitě zneplatní všechny browserové relace navázané na předchozí password credential.
 22. **Integration data-scope baseline:** explicitní `allowed_employment_ids` omezuje data; samotný `SELECTED_EMPLOYEES` nebo `ALL_ACTIVE_EMPLOYMENTS` bez naplněného seznamu employment IDs aktivní router neomezí.
 23. **Error envelope:** frontend zpracuje jedinou neintegrační obálku `{error:{code,message,details?,request_id}}`; integrační envelope zůstává verzovaný odděleně.

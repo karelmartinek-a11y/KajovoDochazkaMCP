@@ -30,17 +30,17 @@ try{
  });
  await page.clock.setFixedTime(new Date('2026-10-15T12:00:00Z'));
  const onlyViews=process.env.CML_LANGUAGE_VIEWS?.split(',');
- const captions={cs:'Moje docházka',en:'My attendance',sk:'Moja dochádzka',de:'Meine Zeiterfassung',hi:'मेरी उपस्थिति'};
- if(!onlyViews)for(role of ['admin','member'])for(const lang of (role==='admin'?['cs','en','sk','de']:['cs','en','sk','de','hi']))for(const width of [1440,768,390]){
+ const captions={cs:'Moje docházka',en:'My attendance',sk:'Moja dochádzka',de:'Meine Zeiterfassung',hi:'मेरी उपस्थिति',ml:'എന്റെ ഹാജർ',uk:'Моє відвідування'};
+ if(!onlyViews)for(role of ['admin','member'])for(const lang of (role==='admin'?['cs','en','sk','de','uk','ml']:['cs','en','sk','de','hi','uk','ml']))for(const width of [1440,768,390]){
   await page.setViewportSize({width,height:width===768?1024:width===390?844:900});
   await page.goto(origin+prefix+'?view=attendance&lang='+lang);
   await page.locator('table tbody tr').first().waitFor();
   await page.evaluate(()=>globalThis.document.fonts.ready);
   assert.equal(await page.locator('html').getAttribute('lang'),lang);
-  const expected=role==='member'?captions[lang]:{cs:'Docházkové listy',en:'Attendance sheets',sk:'Dochádzkové listy',de:'Stundenzettel'}[lang];
+  const expected=role==='member'?captions[lang]:{cs:'Docházkové listy',en:'Attendance sheets',sk:'Dochádzkové listy',de:'Stundenzettel',ml:'ഹാജർ പട്ടികകൾ',uk:'Документи про відвідування'}[lang];
   assert.equal(await page.locator('h1').innerText(),expected);
   assert.equal(await page.locator('select[name=locale]').inputValue(),lang);
-  assert.equal(await page.locator('select[name=locale] option').count(),role==='admin'?4:5);
+  assert.equal(await page.locator('select[name=locale] option').count(),role==='admin'?6:7);
   assert.equal(await page.locator('input.clock').count(),248);
   assert.equal(await page.locator('input.clock').first().inputValue(),'07:00');
   assert.equal(await page.locator('input.clock').nth(1).inputValue(),'09:00');
@@ -53,7 +53,7 @@ try{
   console.log('PASS language',role,lang,width,'real data, personal name, time inputs and backend hours unchanged');
  }
  // Exercise each declared navigation view against the real signed backend.
- for(role of ['admin','member'])for(const lang of (role==='admin'?['cs','en','sk','de']:['cs','en','sk','de','hi'])){
+ for(role of ['admin','member'])for(const lang of (role==='admin'?['cs','en','sk','de','uk','ml']:['cs','en','sk','de','hi','uk','ml'])){
   await page.goto(origin+prefix+'?view=attendance&lang='+lang);
   const manifest=await page.evaluate(async()=>await(await fetch('/sections/dochazka/ui-manifest.json')).json());
   for(const view of manifest.views.filter(v=>v.navigation!==false&&(!v.audienceRole||v.audienceRole===role)&&(!onlyViews||onlyViews.includes(v.id))))for(const width of [1440,768,390]){
