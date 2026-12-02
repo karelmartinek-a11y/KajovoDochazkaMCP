@@ -1,3 +1,5 @@
+import type { AppLanguage } from "../i18n/resources";
+import { authoredText } from "../i18n/authoredText";
 import { useEffect, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
@@ -69,7 +71,7 @@ function weekdayLabel(date: string, language: string): string {
 }
 
 function absenceLabel(status: string | null | undefined): string {
-  return status ? statusLabels[status] ?? status : "";
+  return status ? authoredText(statusLabels[status] ?? status) : "";
 }
 
 function statusHoursLabel(day: AttendanceDay): string {
@@ -80,12 +82,12 @@ function statusHoursLabel(day: AttendanceDay): string {
 
 function StatusMetricsSummary({ month }: { month: AttendanceMonth }) {
   return (
-    <div className="employee-status-metrics" aria-label="Hodiny celodenních stavů">
+    <div className="employee-status-metrics" aria-label={authoredText("Hodiny celodenních stavů")}>
       {statusMetricKeys.map((key) => {
         const metric = month.status_metrics[key];
         return metric ? (
           <div className="metric metric--status" key={key}>
-            <span>{statusMetricLabels[key]}</span>
+            <span>{authoredText(statusMetricLabels[key])}</span>
             <strong>{formatHours(metric.hours, "cs-CZ")}</strong>
           </div>
         ) : null;
@@ -133,9 +135,9 @@ function AbsenceContextMenu({
   const locked = mode === "attendance" ? attendanceLocked : shiftPlanLocked;
   return (
     <div className="row-context-menu" role="menu" style={{ left: x, top: y }} onMouseLeave={onClose}>
-      <strong>Celodenní nepřítomnost</strong>
+      <strong>{authoredText("Celodenní nepřítomnost")}</strong>
       {options.map((status) => <button type="button" role="menuitem" key={status} disabled={locked} onClick={() => void save(status)}>{absenceLabel(status)}</button>)}
-      <button type="button" role="menuitem" disabled={locked || !day.effective_status} onClick={() => void save(null)}>Pracovní den</button>
+      <button type="button" role="menuitem" disabled={locked || !day.effective_status} onClick={() => void save(null)}>{authoredText("Pracovní den")}</button>
     </div>
   );
 }
@@ -151,9 +153,9 @@ function GroupPlanContextMenu({
 }) {
   const options = ["HOLIDAY", "OFF"];
   return <div className="row-context-menu" role="menu" style={{ left: context.x, top: context.y }} onMouseLeave={onClose}>
-    <strong>Celodenní nepřítomnost</strong>
+    <strong>{authoredText("Celodenní nepřítomnost")}</strong>
     {options.map((status) => <button type="button" role="menuitem" key={status} disabled={!context.row.is_own_employment || context.row.shift_plan_locked} onClick={() => { if (window.confirm(`Nastavit ${absenceLabel(status)} pro ${context.day.date}?`)) void onSave(context.row, context.day, status); }}>{absenceLabel(status)}</button>)}
-    <button type="button" role="menuitem" disabled={!context.row.is_own_employment || context.row.shift_plan_locked || !context.day.status} onClick={() => void onSave(context.row, context.day, null)}>Pracovní den</button>
+    <button type="button" role="menuitem" disabled={!context.row.is_own_employment || context.row.shift_plan_locked || !context.day.status} onClick={() => void onSave(context.row, context.day, null)}>{authoredText("Pracovní den")}</button>
   </div>;
 }
 
@@ -182,14 +184,14 @@ function EmployeeGroupPlanTable({
       <table className="data-table group-plan-table matrix" data-testid="employee-group-plan-table">
         <thead>
           <tr>
-            <th className="matrix__sticky-left group-plan-table__identity-head">Úvazek</th>
+            <th className="matrix__sticky-left group-plan-table__identity-head">{authoredText("Úvazek")}</th>
             {days.map((day) => (
               <th className="matrix__day-head group-plan-day-head" key={day.date}>
-                <strong>{formatCalendarDate(day.date, language as "cs" | "de" | "en" | "hi")}</strong>
+                <strong>{formatCalendarDate(day.date, language as AppLanguage)}</strong>
                 <span>{weekdayLabel(day.date, language)}</span>
               </th>
             ))}
-            <th className="matrix__summary-head">Souhrn</th>
+            <th className="matrix__summary-head">{authoredText("Souhrn")}</th>
           </tr>
         </thead>
         <tbody>
@@ -205,8 +207,8 @@ function EmployeeGroupPlanTable({
                 <th className="matrix__sticky-left group-plan-row-label">
                   <div className="group-plan-row-label__content">
                   <strong>{row.display_label}</strong>
-                  {row.is_own_employment ? <em>Moje</em> : null}
-                  {row.shift_plan_locked ? <small>Plán zamčen</small> : null}
+                  {row.is_own_employment ? <em>{authoredText("Moje")}</em> : null}
+                  {row.shift_plan_locked ? <small>{authoredText("Plán zamčen")}</small> : null}
                   </div>
                 </th>
                 {days.map((headerDay) => {
@@ -225,7 +227,7 @@ function EmployeeGroupPlanTable({
                       ) : (
                         <div className={`group-plan-cell ${editable ? "" : "group-plan-cell--readonly"}`}>
                           <ClockInput
-                            aria-label={`PLÁN – PRŮCHOD 1 ${row.employment_id} ${day.date}`}
+                            aria-label={`${authoredText("PLÁN – PRŮCHOD")} 1 ${row.employment_id} ${day.date}`}
                             value={day.arrival_time ?? ""}
                             disabled={!editable}
                             readOnly={isSaving(row.employment_id, day.date)}
@@ -238,7 +240,7 @@ function EmployeeGroupPlanTable({
                             }); }}
                           />
                           <ClockInput
-                            aria-label={`PLÁN – PRŮCHOD 2 ${row.employment_id} ${day.date}`}
+                            aria-label={`${authoredText("PLÁN – PRŮCHOD")} 2 ${row.employment_id} ${day.date}`}
                             value={day.departure_time ?? ""}
                             disabled={!editable}
                             readOnly={isSaving(row.employment_id, day.date)}
@@ -259,9 +261,9 @@ function EmployeeGroupPlanTable({
                   <div className="group-plan-summary__content">
                   <strong>{formatHours(row.planned_hours, "cs-CZ")}</strong>
                   {row.display_metrics.map((key) => (
-                    <span key={key}>{plannedMetricLabels[key]}: {row.planned?.[key] ? formatHours(row.planned[key]!.hours, "cs-CZ") : "—"}</span>
+                    <span key={key}>{authoredText(plannedMetricLabels[key])}: {row.planned?.[key] ? formatHours(row.planned[key]!.hours, "cs-CZ") : "—"}</span>
                   ))}
-                  {statusMetricKeys.map((key) => row.status_metrics[key] ? <span key={key}>{statusMetricLabels[key]}: {formatHours(row.status_metrics[key]!.hours, "cs-CZ")}</span> : null)}
+                  {statusMetricKeys.map((key) => row.status_metrics[key] ? <span key={key}>{authoredText(statusMetricLabels[key])}: {formatHours(row.status_metrics[key]!.hours, "cs-CZ")}</span> : null)}
                   </div>
                 </td>
               </tr>
@@ -301,18 +303,18 @@ function Login({ onLogin }: { onLogin: (session: PortalSession) => void }) {
       </div>
       <form className="panel auth-panel" onSubmit={submit}>
         <h1>{t("employee.login.title")}</h1>
-        <Field label={t("auth.email", "Pracovní e-mail")}>
+        <Field label={t("employee.login.email")}>
           <input
-            aria-label={t("auth.email", "Pracovní e-mail")}
+            aria-label={t("employee.login.email")}
             type="email"
             value={email}
             onChange={(event) => setEmail(event.target.value)}
             required
           />
         </Field>
-        <Field label={t("auth.password", "Heslo")}>
+        <Field label={t("employee.login.password")}>
           <input
-            aria-label={t("auth.password", "Heslo")}
+            aria-label={t("employee.login.password")}
             type="password"
             value={password}
             onChange={(event) => setPassword(event.target.value)}
@@ -320,7 +322,7 @@ function Login({ onLogin }: { onLogin: (session: PortalSession) => void }) {
           />
         </Field>
         {error ? <StatusMessage kind="error" title={error} /> : null}
-        <Button type="submit">{t("auth.actions.login", "Přihlásit se")}</Button>
+        <Button type="submit">{authoredText("Přihlásit se")}</Button>
         <ExternalLoginButtons
           enabled={providers.data}
           getUrl={(provider) =>
@@ -367,7 +369,7 @@ function EmployeeAttendanceTable({
       }
       onRefresh();
     } catch (reason) {
-      throw reason instanceof Error ? reason : new Error("Průchod se nepodařilo uložit.");
+      throw reason instanceof Error ? reason : new Error(authoredText("Průchod se nepodařilo uložit."));
     }
   };
   return (
@@ -380,13 +382,13 @@ function EmployeeAttendanceTable({
             {Array.from({ length: passColumns }, (_, index) => (
               <th key={index}>{t("employee.page.table.pass")} {index + 1}</th>
             ))}
-            {month.display_metrics.map((key) => <th key={key}>{metricLabels[key]} (h)</th>)}
+            {month.display_metrics.map((key) => <th key={key}>{authoredText(metricLabels[key])} {authoredText("(h)")}</th>)}
           </tr>
         </thead>
         <tbody>
           {month.days.map((day) => (
             <tr key={day.date} data-testid={`attendance-day-${day.date}`} onContextMenu={(event) => { event.preventDefault(); setContext({ day, x: event.clientX, y: event.clientY }); }}>
-              <th>{formatCalendarDate(day.date, i18n.language as "cs" | "de" | "en" | "hi")}</th>
+              <th>{formatCalendarDate(day.date, i18n.language as AppLanguage)}</th>
               <td>{weekdayLabel(day.date, i18n.language)}</td>
               {Array.from({ length: passColumns }, (_, index) => {
                 const event = day.events[index];
@@ -394,7 +396,7 @@ function EmployeeAttendanceTable({
                 const editable = !locked && day.is_within_employment_period && !day.effective_status;
                 return (
                   <td key={index}>
-                    {day.effective_status ? <strong className="day-absence-label">{index === 0 ? `${absenceLabel(day.effective_status)}${statusHoursLabel(day)}` : absenceLabel(day.effective_status)}</strong> : <><em className="planned-hint">{plannedTime ? `plán ${plannedTime}` : ""}</em><ClockInput aria-label={`${month.employment_label} ${day.date} PRŮCHOD ${index + 1}`} value={event ? eventTime(event) : ""} disabled={!editable} onCommit={(value) => update(day, event, value)} /></>}
+                    {day.effective_status ? <strong className="day-absence-label">{index === 0 ? `${absenceLabel(day.effective_status)}${statusHoursLabel(day)}` : absenceLabel(day.effective_status)}</strong> : <><em className="planned-hint">{plannedTime ? t("employee.dayCard.plannedPrefix", { time: plannedTime }) : ""}</em><ClockInput aria-label={`${month.employment_label} ${day.date} ${authoredText("PRŮCHOD")} ${index + 1}`} value={event ? eventTime(event) : ""} disabled={!editable} onCommit={(value) => update(day, event, value)} /></>}
                   </td>
                 );
               })}
@@ -434,14 +436,14 @@ function EmployeePlanTable({
     <div className="data-table-wrap employee-table-wrap">
       <p data-testid="employee-planned-hours"><strong>{t("common.monthlyPlannedHours")}: {formatHours(month.planned_hours, "cs-CZ")}</strong></p>
       <table className="data-table employee-month-table">
-        <thead><tr><th>{t("employee.page.table.date")}</th><th>{t("employee.page.table.day")}</th>{Array.from({ length: passColumns }, (_, index) => <th key={index}>{t("employee.page.table.pass")} {index + 1}</th>)}{month.display_metrics.map((key) => <th key={key}>{plannedMetricLabels[key]} (h)</th>)}</tr></thead>
+        <thead><tr><th>{t("employee.page.table.date")}</th><th>{t("employee.page.table.day")}</th>{Array.from({ length: passColumns }, (_, index) => <th key={index}>{t("employee.page.table.pass")} {index + 1}</th>)}{month.display_metrics.map((key) => <th key={key}>{authoredText(plannedMetricLabels[key])} {authoredText("(h)")}</th>)}</tr></thead>
         <tbody>
           {month.days.map((day) => {
             const disabled = month.shift_plan_locked || !day.is_within_employment_period || Boolean(day.effective_status);
             const planTimes = chronologicalPlanBoundaries({ planned_arrival_time: day.planned_arrival_time, planned_departure_time: day.planned_departure_time });
             return (
               <tr key={day.date} onContextMenu={(event) => { event.preventDefault(); setContext({ day, x: event.clientX, y: event.clientY }); }}>
-                <th>{formatCalendarDate(day.date, i18n.language as "cs" | "de" | "en" | "hi")}</th>
+                <th>{formatCalendarDate(day.date, i18n.language as AppLanguage)}</th>
                 <td>{weekdayLabel(day.date, i18n.language)}</td>
                 {Array.from({ length: passColumns }, (_, index) => <td key={index}>{day.effective_status || day.planned_status ? <strong className="day-absence-label">{index === 0 ? `${absenceLabel(day.effective_status || day.planned_status)}${statusHoursLabel(day)}` : absenceLabel(day.effective_status || day.planned_status)}</strong> : <ClockInput aria-label={`${t("adminMatrix.common.plannedPass", "PLÁN – PRŮCHOD")} ${index + 1} ${day.date}`} value={planTimes[index] ?? ""} disabled={disabled || index > 1} readOnly={isSaving(month.employment_id, day.date)} onCommit={async (value) => { await onSave({ employment_id: month.employment_id, date: day.date, ...updatePlanBoundary({ arrival_time: day.planned_arrival_time ?? null, departure_time: day.planned_departure_time ?? null }, index, value), status: day.planned_status ?? null }); }} />}</td>)}
                 {month.display_metrics.map((key) => <td key={key}>{day.planned?.[key] ? formatHours(day.planned[key]!.hours, "cs-CZ") : "—"}</td>)}
@@ -546,7 +548,7 @@ export function EmployeePage() {
     onSettled: (_data, _error, body) => pendingWrites.finish(body.employment_id, body.date),
     onError: (reason) =>
       setNotice(
-        reason instanceof Error ? reason.message : "Plán se nepodařilo uložit.",
+        reason instanceof Error ? reason.message : authoredText("Plán se nepodařilo uložit."),
       ),
   });
   if (session === undefined) return <main className="employee-app" aria-busy="true" />;
@@ -582,7 +584,7 @@ export function EmployeePage() {
                 onClick={() => setView("attendance")}
               >
                 <Clock3 />
-                Docházka
+                {authoredText("Docházka")}
               </button>
               <button
                 role="tab"
@@ -591,7 +593,7 @@ export function EmployeePage() {
                 onClick={() => setView("plan")}
               >
                 <CalendarDays />
-                Plán služeb
+                {authoredText("Plán služeb")}
               </button>
               <button
                 role="tab"
@@ -600,7 +602,7 @@ export function EmployeePage() {
                 onClick={() => setView("group-plan")}
               >
                 <Users />
-                Skupinový plán služeb
+                {authoredText("Skupinový plán služeb")}
               </button>
             </div>
             <div className="month-toolbar">
@@ -629,7 +631,7 @@ export function EmployeePage() {
             </div>
           </div>
           <div className="employee-employment">
-            <Field label="Úvazek">
+            <Field label={authoredText("Úvazek")}>
               <select
                 value={employmentId ?? ""}
                 disabled={session.available_employments.length === 0}
@@ -649,13 +651,13 @@ export function EmployeePage() {
             {session.available_employments.length === 0 ? (
               <StatusMessage
                 kind="empty"
-                title="Ve zvoleném měsíci není aktivní žádný úvazek."
+                title={authoredText("Ve zvoleném měsíci není aktivní žádný úvazek.")}
               />
             ) : null}
           </div>
           {notice ? <StatusMessage kind="error" title={notice} /> : null}
           {view !== "group-plan" && employmentId !== null && query.isPending ? (
-            <StatusMessage kind="loading" title="Načítám měsíc" />
+            <StatusMessage kind="loading" title={authoredText("Načítám měsíc")} />
           ) : null}
           {view !== "group-plan" && query.error ? (
             <StatusMessage
@@ -678,8 +680,8 @@ export function EmployeePage() {
                   <div className="metric" key={key}>
                     <span>
                       {view === "plan"
-                        ? plannedMetricLabels[key]
-                        : metricLabels[key]}
+                        ? authoredText(plannedMetricLabels[key])
+                        : authoredText(metricLabels[key])}
                     </span>
                     <strong>
                       {(
@@ -704,13 +706,13 @@ export function EmployeePage() {
                 <span
                   className={`badge ${query.data.attendance_locked ? "badge--danger" : "badge--good"}`}
                 >
-                  Docházka{" "}
-                  {query.data.attendance_locked ? "zamčena" : "otevřena"}
+                  {authoredText("Docházka")}{" "}
+                  {query.data.attendance_locked ? authoredText("zamčena") : authoredText("otevřena")}
                 </span>
                 <span
                   className={`badge ${query.data.shift_plan_locked ? "badge--danger" : "badge--good"}`}
                 >
-                  Plán {query.data.shift_plan_locked ? "zamčen" : "otevřen"}
+                  {authoredText("Plán")} {query.data.shift_plan_locked ? authoredText("zamčen") : authoredText("otevřen")}
                 </span>
               </div>
               {view === "attendance" ? (
@@ -723,7 +725,7 @@ export function EmployeePage() {
           {view === "group-plan" ? (
             <section className="panel group-plan-panel">
               <div className="panel-body">
-                <Field label="Skupina">
+                <Field label={authoredText("Skupina")}>
                   <select
                     value={selectedGroup ?? ""}
                     onChange={(event) =>
@@ -732,7 +734,7 @@ export function EmployeePage() {
                       )
                     }
                   >
-                    <option value="">Vyberte skupinu</option>
+                    <option value="">{authoredText("Vyberte skupinu")}</option>
                     {(groups.data ?? []).map((group) => (
                       <option key={group.id} value={group.id}>
                         {group.name}
@@ -743,7 +745,7 @@ export function EmployeePage() {
                 {selectedGroup !== null && groupPlan.isPending ? (
                   <StatusMessage
                     kind="loading"
-                    title="Načítám skupinový plán"
+                    title={authoredText("Načítám skupinový plán")}
                   />
                 ) : null}
                 {groups.error ? (

@@ -5,7 +5,7 @@ const output = process.env.DAGMAR_DESIGN_OUTPUT;
 const employeeEmail = "employee.e2e@example.test";
 const employeePassword = "EmployeeE2E-Strong-123";
 const adminPassword = "AdminE2E-Strong-123";
-const languages = ["cs", "en", "sk", "de", "hi"] as const;
+const languages = ["cs", "en", "sk", "de", "hi", "ml"] as const;
 const viewports = [
   { name: "desktop", width: 1440, height: 900 },
   { name: "tablet", width: 768, height: 1024 },

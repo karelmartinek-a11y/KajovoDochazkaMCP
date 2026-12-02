@@ -1,3 +1,4 @@
+import { authoredText } from "../i18n/authoredText";
 import { useState } from "react";
 import { Download, Printer, Settings, ShieldCheck } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
@@ -111,7 +112,7 @@ const printMetricKeys: MetricKey[] = [
 
 function translatedMetricLabel(t: TFunction, key: MetricKey) {
   const paths: Record<MetricKey, string> = { total: "employee.metrics.worked", afternoon: "employee.metrics.afternoon", night: "employee.metrics.night", weekend: "employee.metrics.weekendHoliday", public_holiday: "employee.metrics.weekendHoliday" };
-  return t(paths[key], metricLabels[key]);
+  return t(paths[key], authoredText(metricLabels[key]));
 }
 const formatDuration = (value: { clock?: string } | null | undefined) => {
   const clock = value?.clock ?? "";
@@ -268,7 +269,7 @@ function AttendancePrint({
             </div>
             <div className="print-form__title">
               <p className="print-form__document-title">
-                {t("adminOps.prints.template.documentTitle")} - 8 PRŮCHODŮ
+                {t("adminOps.prints.template.documentTitle")} {authoredText("- 8 PRŮCHODŮ")}
               </p>
               <h1>
                 {t("adminOps.prints.template.periodBanner", {
@@ -481,7 +482,7 @@ export function AdminExportPage() {
       setError(
         reason instanceof Error
           ? reason.message
-          : "Export se nepodařilo vytvořit.",
+          : authoredText("Export se nepodařilo vytvořit."),
       );
     }
   };
@@ -930,10 +931,10 @@ function ShiftPlanPreview({ report }: { report: ShiftPlanReport }) {
         return <article className="print-sheet print-sheet--shift-plan" key={employment.employment_id}>
           <header>
             <h2>{employment.display_label}</h2>
-            <small>Plán služeb · {report.month_label} · {report.generated_at_label}</small>
+            <small>{authoredText("Plán služeb ·")} {report.month_label} · {report.generated_at_label}</small>
           </header>
           {isPrintCapacityExceeded(employment.cells.length, Math.max(0, ...employment.cells.map((cell) => [cell.arrival_time, cell.departure_time].filter(Boolean).length)), employment.display_metrics) ? <StatusMessage kind="error" title={t("adminOps.prints.capacityExceeded")} /> : <table className="print-shift-plan-detail-table">
-            <thead><tr><th>{t("employee.page.table.date", "Datum")}</th>{Array.from({ length: planColumns }, (_, index) => <th key={index}>{t("employee.page.table.pass", "PRŮCHOD")} {index + 1}</th>)}<th>{t("employee.page.table.status", "Stav")}</th>{employment.display_metrics.map((key) => <th key={key}>{translatedMetricLabel(t, key)} (h)</th>)}<th>Celodenní stavy (h)</th></tr></thead>
+            <thead><tr><th>{t("employee.page.table.date", "Datum")}</th>{Array.from({ length: planColumns }, (_, index) => <th key={index}>{t("employee.page.table.pass", "PRŮCHOD")} {index + 1}</th>)}<th>{t("employee.page.table.status", "Stav")}</th>{employment.display_metrics.map((key) => <th key={key}>{translatedMetricLabel(t, key)} {authoredText("(h)")}</th>)}<th>{authoredText("Celodenní stavy (h)")}</th></tr></thead>
             <tbody>
               {employment.cells.map((cell) => <tr key={cell.date_iso}>
                 <td>{formatCalendarDate(cell.date_iso)}</td>

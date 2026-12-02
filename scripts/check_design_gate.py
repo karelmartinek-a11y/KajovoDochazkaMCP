@@ -7,7 +7,7 @@ from pathlib import Path
 import yaml
 
 REQUIRED_VIEWPORTS = {"1440x900", "768x1024", "390x844", "print"}
-REQUIRED_LANGUAGES = {"cs", "en", "sk", "de", "hi"}
+REQUIRED_LANGUAGES = {"cs", "en", "sk", "de", "hi", "ml"}
 
 
 def main() -> int:

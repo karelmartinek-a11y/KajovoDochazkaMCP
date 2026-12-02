@@ -150,6 +150,8 @@ class CmlWebBoundary:
                             '<title>Připojit KájovoDocházku</title>'
                             '<link rel="stylesheet" href="/sections/dochazka/ui.css"></head>'
                             '<body><main class="panel attendance-oauth-consent"><h1>Připojit KájovoDocházku</h1>'
+                            '<label><span id="language-label">Jazyk</span> <select id="consent-language">'
+                            '<option value="cs">Čeština</option><option value="ml">മലയാളം</option></select></label>'
                             '<p id="requested-scope"></p>'
                             '<button type="button" class="primary" id="connect" disabled>Povolit připojení</button>'
                             '<p id="status" role="status"></p>'

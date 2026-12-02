@@ -1,3 +1,4 @@
+import { authoredText } from "../i18n/authoredText";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -47,7 +48,7 @@ const statusMetricLabels: Record<StatusMetricKey, string> = {
 function statusMetricText(metrics: Record<StatusMetricKey, { hours: number } | null>) {
   return statusMetricKeys
     .filter((key) => metrics[key])
-    .map((key) => `${statusMetricLabels[key]}: ${formatHours(metrics[key]!.hours, "cs-CZ")}`)
+    .map((key) => `${authoredText(statusMetricLabels[key])}: ${formatHours(metrics[key]!.hours, "cs-CZ")}`)
     .join(" · ");
 }
 
@@ -105,7 +106,7 @@ function EmploymentSelector({
         <ChevronDown aria-hidden="true" />
       </button>
       {open && createPortal(<>
-        <button type="button" className="employment-selector__scrim" aria-label="Zavřít výběr úvazků" onClick={() => setOpen(false)} />
+        <button type="button" className="employment-selector__scrim" aria-label={authoredText("Zavřít výběr úvazků")} onClick={() => setOpen(false)} />
         <div ref={menuRef} className="employment-selector__menu" role="dialog" aria-modal="true" aria-label={label} onKeyDown={(event) => {
           if (event.key !== "Tab") return;
           const focusable = Array.from(menuRef.current?.querySelectorAll<HTMLElement>("button, input, [href], [tabindex]:not([tabindex='-1'])") ?? []);
@@ -116,11 +117,11 @@ function EmploymentSelector({
           else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
         }}>
           <div className="employment-selector__toolbar">
-            <input autoFocus placeholder="Hledat úvazek nebo jméno" value={query} onChange={(event) => setQuery(event.target.value)} />
+            <input autoFocus placeholder={authoredText("Hledat úvazek nebo jméno")} value={query} onChange={(event) => setQuery(event.target.value)} />
             <div className="employment-selector__actions">
-              <button type="button" onClick={() => onChange(new Set(options.filter((item) => !item.disabled).map((item) => item.id)))}>Všechny</button>
-              <button type="button" onClick={() => onChange(new Set())}>Zrušit výběr</button>
-              <button type="button" className="employment-selector__close" onClick={() => setOpen(false)}>Hotovo</button>
+              <button type="button" onClick={() => onChange(new Set(options.filter((item) => !item.disabled).map((item) => item.id)))}>{authoredText("Všechny")}</button>
+              <button type="button" onClick={() => onChange(new Set())}>{authoredText("Zrušit výběr")}</button>
+              <button type="button" className="employment-selector__close" onClick={() => setOpen(false)}>{authoredText("Hotovo")}</button>
             </div>
           </div>
           <div className="employment-selector__list">
@@ -131,7 +132,7 @@ function EmploymentSelector({
                 {selectedIds.has(item.id) && <Check aria-hidden="true" />}
               </label>
             ))}
-            {visible.length === 0 && <p className="employment-selector__empty">Pro hledání nejsou žádné úvazky.</p>}
+            {visible.length === 0 && <p className="employment-selector__empty">{authoredText("Pro hledání nejsou žádné úvazky.")}</p>}
           </div>
         </div>
       </>, document.body)}
@@ -143,7 +144,7 @@ function AdminAttendanceMatrix({ sheets, refresh, onLock, onBreaks }: { sheets: 
   const [context, setContext] = useState<{ sheet: AdminAttendanceSheet; day: AttendanceDay; x: number; y: number } | null>(null);
   const update = async (sheet: AdminAttendanceSheet, day: AttendanceDay, event: AttendanceEvent | undefined, rawValue: string) => {
     const value = normalizeTimeInput(rawValue);
-    if (value === null) throw new Error("Neplatný čas, použijte HH:MM.");
+    if (value === null) throw new Error(authoredText("Neplatný čas, použijte HH:MM."));
     if (!event && value) await api.admin("/api/v1/admin/attendance/events", { method: "POST", body: JSON.stringify({ employment_id: sheet.employment_id, occurred_at: `${day.date}T${value}:00` }) });
     else if (event && !value) await api.admin(`/api/v1/admin/attendance/events/${event.id}${event.deletion_partner_id == null ? "" : `?paired_event_id=${event.deletion_partner_id}`}`, { method: "DELETE" });
     else if (event && value !== eventTime(event)) await api.admin(`/api/v1/admin/attendance/events/${event.id}`, { method: "PUT", body: JSON.stringify({ employment_id: sheet.employment_id, occurred_at: `${day.date}T${value}:00` }) });
@@ -151,12 +152,12 @@ function AdminAttendanceMatrix({ sheets, refresh, onLock, onBreaks }: { sheets: 
     await refresh();
   };
   const updateStatus = async (sheet: AdminAttendanceSheet, day: AttendanceDay, status: string) => { await api.admin("/api/v1/admin/day-status", { method: "PUT", body: JSON.stringify({ employment_id: sheet.employment_id, date: day.date, status: status || null, confirm_delete_conflicts: Boolean(status) }) }); await refresh(); };
-  const labels: Record<string, string> = { SICKNESS: "Nemoc", PARAGRAPH: "Paragraf", HOLIDAY: "Dovolená", OFF: "Volno" };
+  const labels: Record<string, string> = { SICKNESS: authoredText("Nemoc"), PARAGRAPH: authoredText("Paragraf"), HOLIDAY: authoredText("Dovolená"), OFF: authoredText("Volno") };
   return <div className="admin-day-tables admin-attendance-matrix-wrap">{sheets.map((sheet) => <section className="admin-employment-table" key={sheet.employment_id} data-testid={`admin-attendance-${sheet.employment_id}`}>
-    <header className="admin-employment-table__header"><strong>{sheet.employment_label}</strong><span>{sheet.attendance_locked ? "Zamčeno" : "Odemčeno"}</span><div className="matrix-user__actions"><Button variant="quiet" onClick={() => onLock(sheet)}>{sheet.attendance_locked ? <UnlockKeyhole /> : <LockKeyhole />}{sheet.attendance_locked ? "Odemknout docházku" : "Zamknout docházku"}</Button><Button variant="quiet" onClick={() => onBreaks(sheet)}>Přidej pauzy</Button></div></header>
-    <div className="data-table-wrap"><table className="data-table employee-month-table"><thead><tr><th>Datum</th><th>Den</th>{Array.from({ length: Math.max(4, ...sheet.days.map((day) => day.events.length)) }, (_, index) => <th key={index}>PRŮCHOD {index + 1}</th>)}{sheet.display_metrics.map((key) => <th key={key}>{metricLabels[key]} (h)</th>)}</tr></thead><tbody>{sheet.days.map((day) => { const disabled = sheet.attendance_locked || !day.is_within_employment_period || Boolean(day.effective_status); const statusKey = statusMetricKeyForStatus(day.effective_status); const statusValue = statusKey ? day.status_metrics[statusKey] : null; return <tr key={day.date} onContextMenu={(event) => { event.preventDefault(); setContext({ sheet, day, x: event.clientX, y: event.clientY }); }}><th>{formatCalendarDate(day.date)}</th><td>{new Intl.DateTimeFormat("cs-CZ", { weekday: "long" }).format(new Date(`${day.date}T12:00:00`))}</td>{Array.from({ length: Math.max(4, ...sheet.days.map((item) => item.events.length)) }, (_, index) => { const item = day.events[index]; return <td key={index}>{day.effective_status ? <strong className="day-absence-label">{index === 0 ? `${labels[day.effective_status] ?? day.effective_status}${statusValue ? ` · ${formatHours(statusValue.hours, "cs-CZ")}` : ""}` : labels[day.effective_status] ?? day.effective_status}</strong> : <ClockInput aria-label={`${sheet.employment_label} ${day.date} PRŮCHOD ${index + 1}`} value={item ? eventTime(item) : ""} disabled={disabled} onCommit={(value) => update(sheet, day, item, value)} />}</td>; })}{sheet.display_metrics.map((key) => <td key={key}>{day.worked?.[key] ? formatHours(day.worked[key]!.hours, "cs-CZ") : "—"}</td>)}</tr>; })}</tbody></table></div>
-    {statusMetricText(sheet.status_metrics) ? <p className="status-metrics-summary">Celodenní stavy: {statusMetricText(sheet.status_metrics)}</p> : null}
-  </section>)}{context ? <div className="row-context-menu" role="menu" style={{ left: context.x, top: context.y }} onMouseLeave={() => setContext(null)}><strong>Celodenní nepřítomnost</strong>{Object.entries(labels).map(([status, label]) => <button type="button" role="menuitem" key={status} onClick={() => { if (window.confirm(`Nastavit ${label} pro ${context.day.date}?`)) void updateStatus(context.sheet, context.day, status).then(() => setContext(null)); }}>{label}</button>)}<button type="button" role="menuitem" disabled={!context.day.effective_status} onClick={() => void updateStatus(context.sheet, context.day, "").then(() => setContext(null))}>Pracovní den</button></div> : null}</div>;
+    <header className="admin-employment-table__header"><strong>{sheet.employment_label}</strong><span>{sheet.attendance_locked ? authoredText("Zamčeno") : authoredText("Odemčeno")}</span><div className="matrix-user__actions"><Button variant="quiet" onClick={() => onLock(sheet)}>{sheet.attendance_locked ? <UnlockKeyhole /> : <LockKeyhole />}{sheet.attendance_locked ? authoredText("Odemknout docházku") : authoredText("Zamknout docházku")}</Button><Button variant="quiet" onClick={() => onBreaks(sheet)}>{authoredText("Přidej pauzy")}</Button></div></header>
+    <div className="data-table-wrap"><table className="data-table employee-month-table"><thead><tr><th>{authoredText("Datum")}</th><th>{authoredText("Den")}</th>{Array.from({ length: Math.max(4, ...sheet.days.map((day) => day.events.length)) }, (_, index) => <th key={index}>{authoredText("PRŮCHOD")} {index + 1}</th>)}{sheet.display_metrics.map((key) => <th key={key}>{authoredText(metricLabels[key])} {authoredText("(h)")}</th>)}</tr></thead><tbody>{sheet.days.map((day) => { const disabled = sheet.attendance_locked || !day.is_within_employment_period || Boolean(day.effective_status); const statusKey = statusMetricKeyForStatus(day.effective_status); const statusValue = statusKey ? day.status_metrics[statusKey] : null; return <tr key={day.date} onContextMenu={(event) => { event.preventDefault(); setContext({ sheet, day, x: event.clientX, y: event.clientY }); }}><th>{formatCalendarDate(day.date)}</th><td>{new Intl.DateTimeFormat("cs-CZ", { weekday: "long" }).format(new Date(`${day.date}T12:00:00`))}</td>{Array.from({ length: Math.max(4, ...sheet.days.map((item) => item.events.length)) }, (_, index) => { const item = day.events[index]; return <td key={index}>{day.effective_status ? <strong className="day-absence-label">{index === 0 ? `${labels[day.effective_status] ?? day.effective_status}${statusValue ? ` · ${formatHours(statusValue.hours, "cs-CZ")}` : ""}` : labels[day.effective_status] ?? day.effective_status}</strong> : <ClockInput aria-label={`${sheet.employment_label} ${day.date} ${authoredText("PRŮCHOD")} ${index + 1}`} value={item ? eventTime(item) : ""} disabled={disabled} onCommit={(value) => update(sheet, day, item, value)} />}</td>; })}{sheet.display_metrics.map((key) => <td key={key}>{day.worked?.[key] ? formatHours(day.worked[key]!.hours, "cs-CZ") : "—"}</td>)}</tr>; })}</tbody></table></div>
+    {statusMetricText(sheet.status_metrics) ? <p className="status-metrics-summary">{authoredText("Celodenní stavy:")} {statusMetricText(sheet.status_metrics)}</p> : null}
+  </section>)}{context ? <div className="row-context-menu" role="menu" style={{ left: context.x, top: context.y }} onMouseLeave={() => setContext(null)}><strong>{authoredText("Celodenní nepřítomnost")}</strong>{Object.entries(labels).map(([status, label]) => <button type="button" role="menuitem" key={status} onClick={() => { if (window.confirm(`Nastavit ${label} pro ${context.day.date}?`)) void updateStatus(context.sheet, context.day, status).then(() => setContext(null)); }}>{label}</button>)}<button type="button" role="menuitem" disabled={!context.day.effective_status} onClick={() => void updateStatus(context.sheet, context.day, "").then(() => setContext(null))}>{authoredText("Pracovní den")}</button></div> : null}</div>;
 }
 
 export function AdminAttendancePage() {
@@ -210,7 +211,7 @@ export function AdminAttendancePage() {
       <div className="panel-body">
         <div className="form-grid">
           <label>
-            Rok
+            {authoredText("Rok")}
             <input
               type="number"
               value={year}
@@ -221,7 +222,7 @@ export function AdminAttendancePage() {
             />
           </label>
           <label>
-            Měsíc
+            {authoredText("Měsíc")}
             <input
               type="number"
               min="1"
@@ -279,7 +280,7 @@ export function AdminAttendancePage() {
               />
             ) : (
               <>
-                <AdminAttendanceMatrix sheets={visibleSheets} refresh={refresh} onLock={(sheet) => lock.mutate(sheet)} onBreaks={(sheet) => { if (window.confirm("Doplnit chybějící zákonné pauzy?")) addBreaks.mutate(sheet); }} />
+                <AdminAttendanceMatrix sheets={visibleSheets} refresh={refresh} onLock={(sheet) => lock.mutate(sheet)} onBreaks={(sheet) => { if (window.confirm(authoredText("Doplnit chybějící zákonné pauzy?"))) addBreaks.mutate(sheet); }} />
               </>
             )}
           </>
@@ -371,7 +372,7 @@ export function AdminShiftPlanPage() {
     onSettled: (_data, _error, body) => pendingWrites.finish(body.employment_id, body.date),
     onError: (reason) =>
       setNotice(
-        reason instanceof Error ? reason.message : "Plán se nepodařilo uložit.",
+        reason instanceof Error ? reason.message : authoredText("Plán se nepodařilo uložit."),
       ),
   });
   const select = useMutation({
@@ -399,7 +400,7 @@ export function AdminShiftPlanPage() {
       setNotice(
         reason instanceof Error
           ? reason.message
-          : "Zámek se nepodařilo změnit.",
+          : authoredText("Zámek se nepodařilo změnit."),
       ),
   });
   const available = plan.data?.available_employments ?? [];
@@ -416,7 +417,7 @@ export function AdminShiftPlanPage() {
       <div className="panel-body">
         <div className="form-grid">
           <label>
-            Rok
+            {authoredText("Rok")}
             <input
               type="number"
               value={year}
@@ -424,7 +425,7 @@ export function AdminShiftPlanPage() {
             />
           </label>
           <label>
-            Měsíc
+            {authoredText("Měsíc")}
             <input
               type="number"
               min="1"
@@ -434,9 +435,9 @@ export function AdminShiftPlanPage() {
             />
           </label>
           <label>
-            Filtrovat úvazky
+            {authoredText("Filtrovat úvazky")}
             <input
-              placeholder="Jméno nebo úvazek"
+              placeholder={authoredText("Jméno nebo úvazek")}
               value={filter}
               onChange={(event) => setFilter(event.target.value)}
             />
@@ -444,16 +445,16 @@ export function AdminShiftPlanPage() {
         </div>
         {notice && <StatusMessage kind="error" title={notice} />}
         {plan.isPending && (
-          <StatusMessage kind="loading" title="Načítám plán služeb" />
+          <StatusMessage kind="loading" title={authoredText("Načítám plán služeb")} />
         )}
         {plan.isError && (
-          <StatusMessage kind="error" title="Plán služeb nelze načíst" />
+          <StatusMessage kind="error" title={authoredText("Plán služeb nelze načíst")} />
         )}
         {plan.data && (
           <>
             <div className="matrix-toolbar">
               <EmploymentSelector
-                label="Výběr úvazků pro zobrazení"
+                label={authoredText("Výběr úvazků pro zobrazení")}
                 options={available.map((item) => ({ id: item.id, label: item.display_label ?? `${item.user_name} — ${item.title}`, disabled: !item.is_active_in_month }))}
                 selectedIds={new Set(selected)}
                 onChange={(ids) => select.mutate([...ids])}
@@ -467,11 +468,11 @@ export function AdminShiftPlanPage() {
             ) : (
               <div className="admin-day-tables admin-shift-plan-matrix-wrap">
                 {rows.map((row) => <section className="admin-employment-table" key={row.employment_id} data-testid={`admin-shift-plan-${row.employment_id}`}>
-                  <header className="admin-employment-table__header"><strong>{row.display_label}</strong><p data-testid="admin-planned-hours"><strong>{t("common.monthlyPlannedHours")}: {formatHours(row.summary.planned_hours, "cs-CZ")}</strong></p><div className="matrix-user__actions"><Button variant="quiet" onClick={() => lock.mutate({ row, locked: !row.shift_plan_locked })}>{row.shift_plan_locked ? <UnlockKeyhole /> : <LockKeyhole />}{row.shift_plan_locked ? "Odemknout plán" : "Zamknout plán"}</Button></div></header>
-                  <div className="data-table-wrap"><table className="data-table employee-month-table"><thead><tr><th>Datum</th><th>Den</th>{Array.from({ length: Math.max(4, ...row.days.map((day) => chronologicalPlanBoundaries({ arrival_time: day.arrival_time, departure_time: day.departure_time }).length)) }, (_, index) => <th key={index}>PRŮCHOD {index + 1}</th>)}{row.display_metrics.map((key) => <th key={key}>{plannedMetricLabels[key]} (h)</th>)}</tr></thead><tbody>{row.days.map((day) => { const disabled = row.shift_plan_locked || !day.is_within_employment_period || Boolean(day.effective_status); const planTimes = chronologicalPlanBoundaries({ arrival_time: day.arrival_time, departure_time: day.departure_time }); const statusKey = statusMetricKeyForStatus(day.effective_status || day.status); const statusMetric = statusKey ? day.status_metrics[statusKey] : null; return <tr key={day.date} onContextMenu={(event) => { event.preventDefault(); setContext({ row, day, x: event.clientX, y: event.clientY }); }}><th>{formatCalendarDate(day.date)}</th><td>{new Intl.DateTimeFormat("cs-CZ", { weekday: "long" }).format(new Date(`${day.date}T12:00:00`))}</td>{Array.from({ length: Math.max(4, ...row.days.map((item) => chronologicalPlanBoundaries({ arrival_time: item.arrival_time, departure_time: item.departure_time }).length)) }, (_, index) => <td key={index}>{day.effective_status || day.status ? <strong className="day-absence-label">{index === 0 ? `${day.effective_status || day.status}${statusMetric ? ` · ${formatHours(statusMetric.hours, "cs-CZ")}` : ""}` : day.effective_status || day.status}</strong> : <ClockInput aria-label={`${t("adminMatrix.common.plannedPass", "PLÁN – PRŮCHOD")} ${index + 1} ${day.date}`} value={planTimes[index] ?? ""} disabled={disabled || index > 1} readOnly={pendingWrites.isPending(row.employment_id, day.date)} onCommit={async (value) => { await save.mutateAsync({ employment_id: row.employment_id, date: day.date, ...updatePlanBoundary({ arrival_time: day.arrival_time, departure_time: day.departure_time }, index, value), status: day.status }); }} />}</td>)}{row.display_metrics.map((key) => <td key={key}>{day.planned?.[key] ? formatHours(day.planned[key]!.hours, "cs-CZ") : "—"}</td>)}</tr>; })}</tbody></table></div>
-                  {statusMetricText(row.summary.status_metrics) ? <p className="status-metrics-summary">Celodenní stavy: {statusMetricText(row.summary.status_metrics)}</p> : null}
+                  <header className="admin-employment-table__header"><strong>{row.display_label}</strong><p data-testid="admin-planned-hours"><strong>{t("common.monthlyPlannedHours")}: {formatHours(row.summary.planned_hours, "cs-CZ")}</strong></p><div className="matrix-user__actions"><Button variant="quiet" onClick={() => lock.mutate({ row, locked: !row.shift_plan_locked })}>{row.shift_plan_locked ? <UnlockKeyhole /> : <LockKeyhole />}{row.shift_plan_locked ? authoredText("Odemknout plán") : authoredText("Zamknout plán")}</Button></div></header>
+                  <div className="data-table-wrap"><table className="data-table employee-month-table"><thead><tr><th>{authoredText("Datum")}</th><th>{authoredText("Den")}</th>{Array.from({ length: Math.max(4, ...row.days.map((day) => chronologicalPlanBoundaries({ arrival_time: day.arrival_time, departure_time: day.departure_time }).length)) }, (_, index) => <th key={index}>{authoredText("PRŮCHOD")} {index + 1}</th>)}{row.display_metrics.map((key) => <th key={key}>{authoredText(plannedMetricLabels[key])} {authoredText("(h)")}</th>)}</tr></thead><tbody>{row.days.map((day) => { const disabled = row.shift_plan_locked || !day.is_within_employment_period || Boolean(day.effective_status); const planTimes = chronologicalPlanBoundaries({ arrival_time: day.arrival_time, departure_time: day.departure_time }); const statusKey = statusMetricKeyForStatus(day.effective_status || day.status); const statusMetric = statusKey ? day.status_metrics[statusKey] : null; return <tr key={day.date} onContextMenu={(event) => { event.preventDefault(); setContext({ row, day, x: event.clientX, y: event.clientY }); }}><th>{formatCalendarDate(day.date)}</th><td>{new Intl.DateTimeFormat("cs-CZ", { weekday: "long" }).format(new Date(`${day.date}T12:00:00`))}</td>{Array.from({ length: Math.max(4, ...row.days.map((item) => chronologicalPlanBoundaries({ arrival_time: item.arrival_time, departure_time: item.departure_time }).length)) }, (_, index) => <td key={index}>{day.effective_status || day.status ? <strong className="day-absence-label">{index === 0 ? `${day.effective_status || day.status}${statusMetric ? ` · ${formatHours(statusMetric.hours, "cs-CZ")}` : ""}` : day.effective_status || day.status}</strong> : <ClockInput aria-label={`${t("adminMatrix.common.plannedPass", "PLÁN – PRŮCHOD")} ${index + 1} ${day.date}`} value={planTimes[index] ?? ""} disabled={disabled || index > 1} readOnly={pendingWrites.isPending(row.employment_id, day.date)} onCommit={async (value) => { await save.mutateAsync({ employment_id: row.employment_id, date: day.date, ...updatePlanBoundary({ arrival_time: day.arrival_time, departure_time: day.departure_time }, index, value), status: day.status }); }} />}</td>)}{row.display_metrics.map((key) => <td key={key}>{day.planned?.[key] ? formatHours(day.planned[key]!.hours, "cs-CZ") : "—"}</td>)}</tr>; })}</tbody></table></div>
+                  {statusMetricText(row.summary.status_metrics) ? <p className="status-metrics-summary">{authoredText("Celodenní stavy:")} {statusMetricText(row.summary.status_metrics)}</p> : null}
                 </section>)}
-                {context ? <div className="row-context-menu" role="menu" style={{ left: context.x, top: context.y }} onMouseLeave={() => setContext(null)}><strong>Celodenní nepřítomnost</strong>{["HOLIDAY", "OFF"].map((status) => <button type="button" role="menuitem" key={status} onClick={() => { if (window.confirm(`Nastavit ${status} pro ${context.day.date}?`)) void save.mutateAsync({ employment_id: context.row.employment_id, date: context.day.date, arrival_time: null, departure_time: null, status }).then(() => setContext(null)); }}>{status === "HOLIDAY" ? "Dovolená" : "Volno"}</button>)}<button type="button" role="menuitem" disabled={!context.day.status} onClick={() => void save.mutateAsync({ employment_id: context.row.employment_id, date: context.day.date, arrival_time: null, departure_time: null, status: null }).then(() => setContext(null))}>Pracovní den</button></div> : null}
+                {context ? <div className="row-context-menu" role="menu" style={{ left: context.x, top: context.y }} onMouseLeave={() => setContext(null)}><strong>{authoredText("Celodenní nepřítomnost")}</strong>{["HOLIDAY", "OFF"].map((status) => <button type="button" role="menuitem" key={status} onClick={() => { if (window.confirm(`Nastavit ${status} pro ${context.day.date}?`)) void save.mutateAsync({ employment_id: context.row.employment_id, date: context.day.date, arrival_time: null, departure_time: null, status }).then(() => setContext(null)); }}>{status === "HOLIDAY" ? authoredText("Dovolená") : authoredText("Volno")}</button>)}<button type="button" role="menuitem" disabled={!context.day.status} onClick={() => void save.mutateAsync({ employment_id: context.row.employment_id, date: context.day.date, arrival_time: null, departure_time: null, status: null }).then(() => setContext(null))}>{authoredText("Pracovní den")}</button></div> : null}
               </div>
             )}
           </>

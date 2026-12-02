@@ -1,3 +1,4 @@
+import { authoredText } from "../i18n/authoredText";
 import type { AttendanceDay, AttendanceEvent, MetricKey } from "../api/types";
 
 export type ChronologicalEvent = {
@@ -77,7 +78,7 @@ export function formatPragueTime(value: string | Date): string {
 }
 
 export function humanEventHeaders(count: number): string[] {
-  return Array.from({ length: count }, (_, index) => `PRŮCHOD ${index + 1}`);
+  return Array.from({ length: count }, (_, index) => `${authoredText("PRŮCHOD")} ${index + 1}`);
 }
 
 export function attendancePrintLayout(maxEventsPerDay: number) {

@@ -2,6 +2,8 @@
 @import "@fontsource/montserrat/700.css";
 @import "@fontsource/noto-sans-devanagari/400.css";
 @import "@fontsource/noto-sans-devanagari/700.css";
+@import "@fontsource/noto-sans-malayalam/malayalam-400.css";
+@import "@fontsource/noto-sans-malayalam/malayalam-700.css";
 
 :root {
   color-scheme: dark;
@@ -556,3 +558,5 @@ html { scroll-padding-bottom:calc(5.2rem + env(safe-area-inset-bottom)); }
   .print-report-pages { overflow-x:auto; padding-bottom:1rem; }
   .print-sheet--attendance-detail { flex:0 0 auto; }
 }
+
+html[lang="ml"] body, html[lang="ml"] :is(button,input,select,textarea,.print-sheet,h1,h2,h3) { font-family: "Montserrat","Noto Sans Malayalam",sans-serif; }

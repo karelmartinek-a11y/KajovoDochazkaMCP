@@ -1654,7 +1654,7 @@ Dvojtečka není povinná. Parser je jednotný ve všech tabulkách, jazycích a
 - chování editace, ukládání, mazání, zámků, nápovědy a potvrzení úspěchu je shodné ve všech jazykových variantách;
 - veškeré nové texty, aria popisy, chyby, stavové zprávy, tiskové nadpisy a indikátory musí být lokalizované;
 - pravidla číselného zadání času jsou nezávislá na jazyku a locale;
-- administrace musí být ověřena v `cs`, `en`, `sk`, `de`; zaměstnanecké pohledy navíc v `hi`;
+- administrace musí být ověřena v `cs`, `en`, `sk`, `de`, `ml`; zaměstnanecké pohledy navíc v `hi`;
 - delší překlady nesmí změnit informační hierarchii, způsob editace ani rozbít tabulku.
 
 ## Tiskové výstupy
@@ -2098,3 +2098,5 @@ browserového vstupu a přesný reprodukovatelný balíček bez původního UI.
 Produkční smoke zatím nebyl spuštěný. Úplné designové/jazykové/tiskové
 řady, nezávislý designový verdikt, GitHub a koordinované nasazení zůstávají
 otevřené. Produkční Nginx, účty, úvazky a relace se tímto krokem nezměnily.
+
+Malajálamština (`ml`, volba „മലയാളം“) je dostupná zaměstnancům i správě docházky. Webové tiskové náhledy používají zvolený jazyk. Přímý serverový export plánu do PDF s volbou malajálamštiny používá češtinu a tlačítko uvádí jazyk souboru.

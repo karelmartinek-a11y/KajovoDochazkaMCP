@@ -78,6 +78,21 @@ const holidayLabels: Record<AppLanguage, Record<string, string>> = {
     easterFriday: "Karfreitag",
     easterMonday: "Ostermontag",
   },
+  ml: {
+    "01-01": "പുതുവത്സരദിനം / സ്വതന്ത്ര ചെക്ക് രാഷ്ട്രത്തിന്റെ പുനഃസ്ഥാപന ദിനം",
+    "05-01": "തൊഴിലാളി ദിനം",
+    "05-08": "വിജയദിനം",
+    "07-05": "വിശുദ്ധ സിറിലിന്റെയും മെത്തോഡിയസിന്റെയും ദിനം",
+    "07-06": "യാൻ ഹുസിന്റെ സ്മരണാദിനം",
+    "09-28": "ചെക്ക് രാഷ്ട്രദിനം",
+    "10-28": "സ്വതന്ത്ര ചെക്കോസ്ലോവാക്യയുടെ സ്ഥാപകദിനം",
+    "11-17": "സ്വാതന്ത്ര്യത്തിനും ജനാധിപത്യത്തിനുമായുള്ള സമരദിനവും അന്താരാഷ്ട്ര വിദ്യാർഥിദിനവും",
+    "12-24": "ക്രിസ്മസ് തലേന്ന്",
+    "12-25": "ക്രിസ്മസ് ദിനം",
+    "12-26": "ക്രിസ്മസിന്റെ രണ്ടാം ദിവസം",
+    easterFriday: "ദുഃഖവെള്ളി",
+    easterMonday: "ഈസ്റ്റർ തിങ്കൾ",
+  },
   hi: {
     "01-01": "नववर्ष / स्वतंत्र चेक राज्य की पुनर्स्थापना दिवस",
     "05-01": "श्रम दिवस",
@@ -107,7 +122,7 @@ const snapshot = calendarSnapshot as {
 function toLanguage(language: AppLanguage | string | undefined): AppLanguage {
   if (!language) return "cs";
   const base = language.toLowerCase().split("-")[0] as AppLanguage;
-  return ["cs", "en", "sk", "de", "hi"].includes(base) ? base : "cs";
+  return ["cs", "en", "sk", "de", "hi", "ml"].includes(base) ? base : "cs";
 }
 
 function toLocale(language: AppLanguage | string | undefined): string {
@@ -172,7 +187,7 @@ function observanceFor(
   date: Date,
   language: AppLanguage,
 ): CalendarDayInfo["observance"] {
-  if (language === "hi") return null;
+  if (language === "hi" || language === "ml") return null;
   const key = dateKey(date);
   const raw = snapshot[language][key];
   if (!raw) return null;

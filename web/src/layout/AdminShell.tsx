@@ -1,3 +1,4 @@
+import { authoredText } from "../i18n/authoredText";
 import { useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { NavLink, Outlet, useNavigate } from "react-router-dom";
@@ -15,7 +16,7 @@ export function AdminShell() {
   const nav = [
     ["/admin/prehled", t("nav.overview"), Gauge], ["/admin/users", t("nav.users"), UsersRound],
     ["/admin/dochazka", t("nav.attendance"), CalendarCheck2], ["/admin/plan-sluzeb", t("nav.shiftPlan"), CalendarRange],
-    ["/admin/skupiny-uvazku", "Skupiny úvazků", UsersRound],
+    ["/admin/skupiny-uvazku", authoredText("Skupiny úvazků"), UsersRound],
     ["/admin/export", t("nav.export"), Download], ["/admin/tisky", t("nav.prints"), Printer],
     ["/admin/settings", t("nav.settings"), Settings2],
     ["/admin/ucet", t("account.title"), KeyRound],
@@ -33,9 +34,9 @@ export function AdminShell() {
     <aside className={`sidebar ${open ? "sidebar--open" : ""}`}>
       <div className="sidebar__head"><Brand compact /><Button className="sidebar__close" variant="quiet" aria-label={t("nav.menuClose")} onClick={() => setOpen(false)}><X /></Button></div>
       <nav aria-label={t("nav.adminLabel")}>
-        <div className="sidebar__group"><span className="sidebar__group-label">Řízení</span>{nav.slice(0, 5).map(([to, label, Icon]) => <NavLink key={to} to={to} onClick={() => setOpen(false)} title={label}><Icon /><span>{label}</span></NavLink>)}</div>
-        <div className="sidebar__group"><span className="sidebar__group-label">Výstupy</span>{nav.slice(5, 8).map(([to, label, Icon]) => <NavLink key={to} to={to} onClick={() => setOpen(false)} title={label}><Icon /><span>{label}</span></NavLink>)}</div>
-        <div className="sidebar__group"><span className="sidebar__group-label">Systém</span>{nav.slice(8).map(([to, label, Icon]) => <NavLink key={to} to={to} onClick={() => setOpen(false)} title={label}><Icon /><span>{label}</span></NavLink>)}</div>
+        <div className="sidebar__group"><span className="sidebar__group-label">{authoredText("Řízení")}</span>{nav.slice(0, 5).map(([to, label, Icon]) => <NavLink key={to} to={to} onClick={() => setOpen(false)} title={label}><Icon /><span>{label}</span></NavLink>)}</div>
+        <div className="sidebar__group"><span className="sidebar__group-label">{authoredText("Výstupy")}</span>{nav.slice(5, 8).map(([to, label, Icon]) => <NavLink key={to} to={to} onClick={() => setOpen(false)} title={label}><Icon /><span>{label}</span></NavLink>)}</div>
+        <div className="sidebar__group"><span className="sidebar__group-label">{authoredText("Systém")}</span>{nav.slice(8).map(([to, label, Icon]) => <NavLink key={to} to={to} onClick={() => setOpen(false)} title={label}><Icon /><span>{label}</span></NavLink>)}</div>
       </nav>
       <div className="sidebar__foot"><span><i />{t("common.states.production")}</span><div className="sidebar__controls"><LanguageSwitcher compact /><button onClick={logout}>{t("nav.logoutAdmin")}</button></div></div>
     </aside>

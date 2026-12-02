@@ -1,10 +1,13 @@
-export const coreSupportedLanguages = ["cs", "en", "sk", "de"] as const;
+import malayalam from "./ml.json";
+
+export const coreSupportedLanguages = ["cs", "en", "sk", "de", "ml"] as const;
 export const employeeSupportedLanguages = [
   "cs",
   "en",
   "sk",
   "de",
   "hi",
+  "ml",
 ] as const;
 export const supportedLanguages = employeeSupportedLanguages;
 
@@ -20,6 +23,7 @@ export const languageLabels: Record<AppLanguage, string> = {
   sk: "Slovenčina",
   de: "Deutsch",
   hi: "हिन्दी",
+  ml: "മലയാളം",
 };
 
 export const localeMap: Record<AppLanguage, string> = {
@@ -28,9 +32,11 @@ export const localeMap: Record<AppLanguage, string> = {
   sk: "sk-SK",
   de: "de-DE",
   hi: "hi-IN",
+  ml: "ml-IN",
 };
 
 export const resources = {
+  ml: { translation: malayalam },
   cs: {
     translation: {
       common: {

@@ -1,3 +1,4 @@
+import { authoredText } from "../i18n/authoredText";
 import { FormEvent, useEffect, useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
@@ -212,7 +213,7 @@ export function AdminUsersPage() {
           <span className="badge">
             {t("users.results", { count: users.length })}
           </span>
-          {!selectedUserId ? <p className="admin-user-picker__hint">Vyberte uživatele; poté se zobrazí jeho profil a úvazky.</p> : null}
+          {!selectedUserId ? <p className="admin-user-picker__hint">{authoredText("Vyberte uživatele; poté se zobrazí jeho profil a úvazky.")}</p> : null}
         </div>
       </Panel>
       <Panel
@@ -689,10 +690,10 @@ function EmploymentForm({
           value={type}
           onChange={(event) => setType(event.target.value as typeof type)}
         >
-          <option value="WORK_CONTRACT">Pracovní smlouva</option>
+          <option value="WORK_CONTRACT">{authoredText("Pracovní smlouva")}</option>
           <option value="DPP_DPC">DPP / DPČ</option>
-          <option value="TASK_SHIFT_BASED">Úkolová / směnová odměna</option>
-          <option value="EXTERNAL_HOURLY">Externí hodinová fakturace</option>
+          <option value="TASK_SHIFT_BASED">{authoredText("Úkolová / směnová odměna")}</option>
+          <option value="EXTERNAL_HOURLY">{authoredText("Externí hodinová fakturace")}</option>
         </select>
       </Field>
       <Field label={t("users.fields.validFrom")}>
@@ -721,13 +722,13 @@ function EmploymentForm({
               if (event.target.checked) setEnd("");
             }}
           />{" "}
-          Na dobu neurčitou
+          {authoredText("Na dobu neurčitou")}
         </span>
       </label>
       <fieldset className="full form-grid">
-        <legend>Časový profil úvazku</legend>
+        <legend>{authoredText("Časový profil úvazku")}</legend>
         <label className="field">
-          <span>Velikost úvazku</span>
+          <span>{authoredText("Velikost úvazku")}</span>
           <input
             type="number"
             min="0.001"
@@ -746,7 +747,7 @@ function EmploymentForm({
               disabled={taskBased}
               onChange={(event) => setAutomaticBreaks(event.target.checked)}
             />{" "}
-            Automatické přestávky
+            {authoredText("Automatické přestávky")}
           </span>
         </label>
         <label className="field">
@@ -757,7 +758,7 @@ function EmploymentForm({
               disabled={taskBased || workContract}
               onChange={(event) => setTotalEnabled(event.target.checked)}
             />{" "}
-            Celkové hodiny{workContract ? " (povinné)" : ""}
+            {authoredText("Celkové hodiny")}{workContract ? authoredText("(povinné)") : ""}
           </span>
         </label>
         <label className="field">
@@ -768,11 +769,11 @@ function EmploymentForm({
               disabled={taskBased}
               onChange={(event) => setAfternoonEnabled(event.target.checked)}
             />{" "}
-            Odpolední hodiny
+            {authoredText("Odpolední hodiny")}
           </span>
         </label>
         <label className="field">
-          <span>Začátek odpoledního pásma</span>
+          <span>{authoredText("Začátek odpoledního pásma")}</span>
           <input
             type="time"
             value={afternoonStart}
@@ -788,7 +789,7 @@ function EmploymentForm({
               disabled={taskBased || workContract}
               onChange={(event) => setNightEnabled(event.target.checked)}
             />{" "}
-            Noční hodiny{workContract ? " (povinné)" : ""}
+            {authoredText("Noční hodiny")}{workContract ? authoredText("(povinné)") : ""}
           </span>
         </label>
         <label className="field">
@@ -799,7 +800,7 @@ function EmploymentForm({
               disabled={taskBased}
               onChange={(event) => setWeekendEnabled(event.target.checked)}
             />{" "}
-            Víkendové hodiny
+            {authoredText("Víkendové hodiny")}
           </span>
         </label>
         <label className="field">
@@ -810,7 +811,7 @@ function EmploymentForm({
               disabled={taskBased}
               onChange={(event) => setHolidayEnabled(event.target.checked)}
             />{" "}
-            Sváteční hodiny
+            {authoredText("Sváteční hodiny")}
           </span>
         </label>
       </fieldset>
