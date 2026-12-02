@@ -36,9 +36,9 @@ async function fixture(browser,width,view,handler,admin=false){
   const url=new URL(route.request().url());
   assert.equal(url.origin,origin,'No external or production network access');
   const path=url.pathname.slice(prefix.length);
-  if(['','app.js','clock-editor.js','api.js','ui.js','ui.css','i18n.js','translations.js','printing.js','admin-info.js'].includes(path)){
+  if(['','fonts/NotoSansMalayalam.ttf','app.js','clock-editor.js','api.js','ui.js','ui.css','i18n.js','translations.js','printing.js','admin-info.js'].includes(path)){
    const file=path||'index.html';
-   await route.fulfill({body:await readFile(new URL(file,root)),contentType:file.endsWith('.js')?'text/javascript':file.endsWith('.css')?'text/css':'text/html'});return;
+   await route.fulfill({body:await readFile(new URL(file,root)),contentType:file.endsWith('.ttf')?'font/ttf':file.endsWith('.js')?'text/javascript':file.endsWith('.css')?'text/css':'text/html'});return;
   }
   if(url.pathname.startsWith('/assets/')){await route.fulfill({status:204});return;}
   if(path==='identity'){await route.fulfill({json:{admin}});return;}
