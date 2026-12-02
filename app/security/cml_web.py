@@ -153,7 +153,7 @@ class CmlWebBoundary:
                             '<p id="requested-scope"></p>'
                             '<button type="button" class="primary" id="connect" disabled>Povolit připojení</button>'
                             '<p id="status" role="status"></p>'
-                            '<script src="/sections/dochazka/mcp-consent.js" defer></script></main></body></html>',
+                            '<script src="/sections/dochazka/mcp-consent.js" type="module"></script></main></body></html>',
                             headers={'Cache-Control':'no-store', 'Referrer-Policy':'no-referrer'},
                         )
                     elif scope['method'] == 'POST' and not query:

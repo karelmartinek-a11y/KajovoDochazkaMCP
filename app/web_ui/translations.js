@@ -1099,5 +1099,77 @@ export const translations={
     "Integrations",
     "Integrácie",
     "Integrationen",
-    "एकीकरण", "Інтеграції", "സംയോജനങ്ങൾ"]
+    "एकीकरण", "Інтеграції", "സംയോജനങ്ങൾ"],
+  "Připojit KájovoDocházku": [
+    "Connect KájovoDocházka",
+    "Pripojiť KájovoDocházka",
+    "KájovoDocházka verbinden",
+    "KájovoDocházka जोड़ें",
+    "Підключити KájovoDocházka",
+    "KájovoDocházka ബന്ധിപ്പിക്കുക"
+  ],
+  "Povolit připojení": [
+    "Allow connection",
+    "Povoliť pripojenie",
+    "Verbindung erlauben",
+    "कनेक्शन की अनुमति दें",
+    "Дозволити підключення",
+    "ബന്ധിപ്പിക്കാൻ അനുവദിക്കുക"
+  ],
+  "ChatGPT žádá o: ": [
+    "ChatGPT requests: ",
+    "ChatGPT žiada o: ",
+    "ChatGPT bittet um: ",
+    "ChatGPT अनुरोध करता है: ",
+    "ChatGPT запитує: ",
+    "ChatGPT ആവശ്യപ്പെടുന്ന അനുമതികൾ: "
+  ],
+  "čtení a změny docházky a plánu směn": [
+    "read and change attendance and shift schedules",
+    "čítanie a zmeny dochádzky a rozvrhu zmien",
+    "Anwesenheit und Schichtpläne lesen und ändern",
+    "उपस्थिति और शिफ्ट योजना पढ़ना और बदलना",
+    "читання та зміна обліку робочого часу й графіка змін",
+    "ഹാജറും ഷിഫ്റ്റ് പട്ടികയും കാണാനും മാറ്റാനും"
+  ],
+  "čtení docházky": [
+    "read attendance",
+    "čítanie dochádzky",
+    "Anwesenheit lesen",
+    "उपस्थिति पढ़ना",
+    "читання обліку робочого часу",
+    "ഹാജർ കാണാൻ"
+  ],
+  "Připojení vypršelo nebo se ho nepodařilo povolit.": [
+    "The connection expired or could not be approved.",
+    "Pripojenie vypršalo alebo nebolo povolené.",
+    "Die Verbindung ist abgelaufen oder konnte nicht genehmigt werden.",
+    "कनेक्शन समाप्त हो गया या उसे अनुमति नहीं मिली।",
+    "Термін підключення минув або його не вдалося дозволити.",
+    "ബന്ധിപ്പിക്കാനുള്ള സമയം കഴിഞ്ഞു, അല്ലെങ്കിൽ അനുമതി നൽകാനായില്ല."
+  ],
+  "Chybí žádost o připojení.": [
+    "Connection request missing.",
+    "Chýba žiadosť o pripojenie.",
+    "Verbindungsanfrage fehlt.",
+    "कनेक्शन अनुरोध नहीं मिला।",
+    "Запит на підключення відсутній.",
+    "ബന്ധിപ്പിക്കാനുള്ള അഭ്യർഥന ലഭിച്ചില്ല."
+  ],
+  "Návratová adresa není platná.": [
+    "The return address is invalid.",
+    "Návratová adresa je neplatná.",
+    "Die Rücksprungadresse ist ungültig.",
+    "वापसी का पता अमान्य है।",
+    "Зворотна адреса недійсна.",
+    "തിരികെ പോകാനുള്ള വിലാസം അസാധുവാണ്."
+  ],
+  "Dokončit připojení v ChatGPT": [
+    "Finish connecting in ChatGPT",
+    "Dokončiť pripojenie v ChatGPT",
+    "Verbindung in ChatGPT abschließen",
+    "ChatGPT में कनेक्शन पूरा करें",
+    "Завершити підключення в ChatGPT",
+    "ChatGPT-യിൽ ബന്ധിപ്പിക്കൽ പൂർത്തിയാക്കുക"
+  ]
 };

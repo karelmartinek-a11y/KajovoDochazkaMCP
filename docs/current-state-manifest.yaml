@@ -1046,7 +1046,7 @@
     "line_count": 2100,
     "path": "docs/SSOT_CURRENT.md",
     "revision": "FORENSIC-FINAL-2026-08-03",
-    "sha256": "a2ad71e102b763a6d037661839b8b05b2e902089fa930f8d45226dea68530a77"
+    "sha256": "063018a73325fb35e17d9546eff16fb81a4ec17ec2279c9f70a93473f9120d4e"
   },
   "production": {
     "api_base_path": "/api/v1/",
