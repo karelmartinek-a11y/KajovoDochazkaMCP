@@ -1,3 +1,20 @@
+## Testování na developerském PC
+
+Všechny testy, linty, statické kontroly a kvalifikaci vydání spouštěj výhradně
+na developerském PC. Potřebuješ-li jiné prostředí, použij izolovanou
+virtuální stanici, kontejner nebo emulátor běžící na tomto PC. Testy
+nespouštěj přes GitHub Actions, vzdálené CI ani na produkčním serveru.
+
+Použij stávající projektové testovací příkazy a dolož skutečné výsledky
+pro přesný zdroj a artefakt vydání. Po případném nasazení ověř běžící verzi
+a dostupnost z developerského PC v rozsahu provozního postupu.
+
+Konfigurace `.github/workflows/ci-cd.yml` slouží jako zdroj pro lokální kontrolu
+kontraktu a výběr testovacích příkazů. Odpovídající workflow jsou vypnuté
+v nastavení GitHub Actions.
+
+Původní konfigurace může pomoct dohledat stejné příkazy pro místní přejímku. [ci-cd.yml](https://github.com/karelmartinek-a11y/KajovoDochazkaMCP/blob/0aad6aa2c6c6f94e38ff4dc188e966723d2162f2/.github/workflows/ci-cd.yml).
+
 ## Explicitní webová práva od 13. 11. 2026
 
 CML přiděluje `attendance.self` s výslovnými ID vlastních úvazků, nebo `attendance.manage`. Členský web zobrazuje vlastní docházku a plán pro přiřazené úvazky. Podsekce Skupiny úvazků čte členy a plán směn skupiny, pokud do ní ve vybraném měsíci patří alespoň jeden přidělený vlastní úvazek. Stejná podmínka platí pro seznam i přímý detail. Skupinový pohled je pouze ke čtení a pracuje výhradně s plánovanými směnami a plánovými stavy. Správa CML vytváří úvazky s neměnným `operation_id`. Lokální klienti zachovávají vlastní autorizaci.
@@ -26,7 +43,7 @@ Autorita má toto pořadí:
 1. `docs/SSOT_CURRENT.md` pro kanonický požadovaný cílový stav
 2. aktuální vykonávaný zdrojový kód a aktivní backendový/databázový kontrakt pro baseline fakta, která SSOT výslovně nenahrazuje
 3. skutečné produkční chování na `https://dagmar.hcasc.cz`
-4. migrace, testy, CI/CD, deploy a provozní konfigurace
+4. migrace, lokální testy, deploy a provozní konfigurace
 5. README, manifest a další aktivní dokumentace
 6. komentáře, docstringy, poznámky a příklady
 7. git historie pouze jako forenzní reference
@@ -42,7 +59,7 @@ Pokud se baseline kódu a cílový stav SSOT rozcházejí, jde o implementační
 - `web/` Vite, React a TypeScript frontend
 - `web/tests/` frontendové unit a E2E testy
 - `docs/` aktuální technická a provozní dokumentace
-- `.github/workflows/` GitHub CI/CD a produkční deploy
+- Testy, příprava vydání a jeho přejímka probíhají na developerském PC. K produkčnímu nasazení použij přímé SSH a otestované artefakty.
 - `ops/` Nginx a systemd konfigurace
 
 Žádný agent nesmí vydávat historické top-level rozdělení na samostatný backend a frontend za současnou aktivní strukturu monorepa.
@@ -97,16 +114,16 @@ Pokud se baseline kódu a cílový stav SSOT rozcházejí, jde o implementační
 - Buildy, generátory a skripty nesmí zanechat neočekávané změny ve verzovaných souborech.
 - Bezpečnostní minimum pro OIDC/PDF je `PyJWT>=2.15.1` a `Pillow>=13.0.0`; frontendový schema parser používá `Zod>=4.6.7`. Závislosti se aktualizují spolu s oběma hashovanými Python locky a npm lockem a oba audity musí projít bez potlačení nálezů.
 - Nginx runtime test kopíruje skutečné konfigurace přes Docker API do izolovaného kontejneru; nespoléhá na bind mount hostitelských cest. Migrační regrese ověřuje odmítnutí nevratného downgradu z headu a zachování revision i eventů.
-- Python dependency kontrakt tvoří hashované `requirements-prod.lock` a `requirements-dev.lock`; CI i deploy používají `pip==26.0` a nesmějí řešit široké rozsahy za běhu.
-- Produkční backend se nasazuje pouze z CI vytvořeného wheelu a lokálního wheelhouse po ověření SHA-256 manifestu; produkční server nesmí stahovat balíčky ani sestavovat runtime z Git checkoutu.
-- Všechny GitHub Actions jsou připnuté na plný commit SHA a dependency audit, Bandit, CodeQL a secret scan jsou povinné gate bez `continue-on-error`.
+- Python dependency kontrakt tvoří hashované `requirements-prod.lock` a `requirements-dev.lock`; Místní testy i příprava artefaktu pro deploy používají `pip==26.0` a nesmějí řešit široké rozsahy za běhu.
+- Produkční backend se nasazuje pouze z otestovaného wheelu vytvořeného na developerském PC a lokálního wheelhouse po ověření SHA-256 manifestu; produkční server nesmí stahovat balíčky ani sestavovat runtime z Git checkoutu.
+- Dependency audit, Bandit, CodeQL a secret scan proveď na developerském PC jako povinné kontroly.
 - Před commitem zkontroluj celý diff a potvrď, že nezmizela nesouvisející funkčnost.
 
-Každá změna, včetně malé opravy, musí být před commitem uzavřena napříč všemi dotčenými artefakty. Přidané chování musí být přidáno do relevantních testů, CI kontrol, dokumentace, komentářů, poznámek, manifestů a trvalých pravidel v AGENTS.md. Odstraněné chování musí být ze stejných míst skutečně odstraněno. Nestačí starý text označit jako historický nebo neaktivní. Přejmenování a změna kontraktu musí nahradit všechny staré výskyty. Git historie je jediným místem pro historii odstraněných funkcí.
+Každá změna, včetně malé opravy, musí být před commitem uzavřena napříč všemi dotčenými artefakty. Přidané chování musí být přidáno do relevantních testů, lokálních kontrol, dokumentace, komentářů, poznámek, manifestů a trvalých pravidel v AGENTS.md. Odstraněné chování musí být ze stejných míst skutečně odstraněno. Nestačí starý text označit jako historický nebo neaktivní. Přejmenování a změna kontraktu musí nahradit všechny staré výskyty. Git historie je jediným místem pro historii odstraněných funkcí.
 
 ## Přidání, odstranění a změna funkcí
 
-- Při přidání funkce uprav současně implementaci, konzumenty, testy, CI, dokumentaci, manifest a podle potřeby `AGENTS.md`.
+- Při přidání funkce uprav současně implementaci, konzumenty, testy, validační skripty, dokumentaci, manifest a podle potřeby `AGENTS.md`.
 - Při odstranění funkce odstraň i všechny konzumenty, nepoužité typy, schémata, fixture, překlady, dokumentaci, komentáře a staré testy; pokud hrozí nechtěné obnovení, přidej regresní test absence.
 - Při přejmenování nebo změně kontraktu nahraď všechny staré výskyty; starý alias smí zůstat jen při prokázané kompatibilní potřebě a musí být otestovaný a zdokumentovaný jako současný kontrakt.
 - Každá změna musí být uzavřená ve všech dotčených artefaktech před commitem, ne až v navazující opravě.
@@ -208,11 +225,10 @@ git status --short
 
 - Před commitem zkontroluj diff, staging a nepřítomnost tajných údajů.
 - Commit message musí být věcná a popisovat skutečný logický celek změny.
-- Po pushi ověř GitHub Actions a případné selhání oprav bez přenášení práce na uživatele.
-- Pokud GitHub Actions nebo GitHub deploy právě běží, není to blocker a práce se nesmí ukončit v tomto mezistavu; je nutné počkat na dokončení a podle výsledku pokračovat dle těchto instrukcí a konkrétní situace.
+- Po pushi ověř přesné publikované SHA a jeho shodu s lokálně otestovaným zdrojem.
 - Produkční backend se zastaví ještě před Alembic migrací a zůstane zastavený po dobu povinného backfillu i následné konzistenční kontroly, aby migrace nemohla souběžně přijmout zápis starého kontraktu a mezi `--check` a aktivací release nevznikly nesynchronizované zápisy. Po zahájení migrace se při chybě nikdy znovu nespouští starý release proti novému schématu; backend zůstane zastavený do bezpečné opravy nebo spuštění kompatibilního release.
 - Při nasazení ověř cílový commit, průběh deploye, health endpoint, version endpoint a relevantní uživatelské scénáře.
-- Produkční validaci prováděj jen v mezích dostupných oprávnění; interní serverové kroky musí být podložené autorizovaným přístupem nebo důkazy z deploy workflow.
+- Produkční validaci prováděj jen v mezích dostupných oprávnění; interní serverové kroky musí být podložené autorizovaným přístupem nebo doloženými výstupy přímého nasazení.
 
 ## Povinný závěrečný report
 
@@ -222,11 +238,11 @@ Závěrečný report musí obsahovat:
 2. změněné a odstraněné soubory
 3. upravenou dokumentaci
 4. upravené komentáře, docstringy a poznámky
-5. změny testů, CI a invariantních kontrol
+5. změny testů a lokálních invariantních kontrol
 6. změny manifestu a `AGENTS.md`
 7. přesné spuštěné příkazy
 8. výsledky validací
-9. informace o commitu, pushi, GitHub Actions, deployi a produkční validaci
+9. informace o commitu, pushi, lokální přejímce, deployi a produkční validaci
 10. potvrzení, že staré názvy a historické artefakty nezůstaly aktivně přítomné, nebo doložený blocker
 
 ## Webová integrace CML
@@ -252,7 +268,7 @@ Závěrečný report musí obsahovat:
 - Frontendový lint má záměrný přesný override `minimatch: 11.0.1` pro
   GHSA-g3hv-75wg-m249; nevracet zranitelné vnořené verze. Změna tohoto
   override vyžaduje npm audit, skutečný lint, typy, unit testy a build.
-  Python lock se audituje na CI Pythonu 3.12; jeho připnuté závislosti mají
+  Python lock se audituje na developerském PC v Pythonu 3.12; jeho připnuté závislosti mají
   vlastní minimální verzi Pythonu. Neřešit chybně zvolený auditní interpreter
   snížením bezpečnostních verzí závislostí.
 
@@ -265,7 +281,7 @@ Závěrečný report musí obsahovat:
   `/#dochazka`; tato výslovně zadaná integrace je oprávněné použití domény
   `kajovocml.hcasc.cz`. Vlastní API doména zůstává `dagmar.hcasc.cz`.
   `/api/` a podepsané `/cml-web/` se nevracejí do SPA a zachovávají nativní
-  kontrakty. CI distribuuje pouze zdrojově vázaný CML entry marker podle
+  kontrakty. Pro vydání připrav pouze zdrojově vázaný CML entry marker podle
   `scripts/package_cml_entry.py`; nové UI se dodává v backend wheelu.
   Nepřidávat původní frontend bundle jako fallback. Veřejný smoke je
   `web/scripts/cml-production-smoke.mjs`, autentizovaná přejímka a design
@@ -283,17 +299,13 @@ Závěrečný report musí obsahovat:
   Výchozí 0 slouží přípravě kompatibilního backendu před cutoverem,
   nikoli jako důkaz výhradního webového vstupu v produkci.
 
-Koordinované nasazení přes přímé SSH používá trailer `CML-Coordinated-Cutover: true`.
-CI a tvorba artefaktů dále běží; pouze automatický produkční job pro tento
-commit nepřepne portál mimo řízené nasazení. Publikovaný otestovaný artefakt
-se v tomto režimu nasazuje přímým SSH z Codexu. Ostatní commity zachovávají
-původní automatizační pravidlo. Tato výjimka nevypíná testy.
+Koordinované nasazení přes přímé SSH používá trailer `CML-Coordinated-Cutover: true`. Testy i přejímku wheelu a CML entry markeru proveď na developerském PC před nasazením.
 
 Nový CML plán služeb přijímá odpovědi jen z aktuální generace načtení.
 Změna období/skupiny nesmí připojit staré řádky ani starou chybu do nového
 pohledu. Skupina musí patřit do právě načteného seznamu; prázdný adminský
 výběr úvazků zůstává prázdný. Izolované browserové regrese spouští
-`npm run test:cml-periods` z `web/` (CI Chromium; lokálně také
+`npm run test:cml-periods` z `web/` (Chromium; pro obě jádra použij
 `CML_BROWSER_ENGINES=chromium,webkit npm run test:cml-periods`).
 
 Dokončení souběžných zápisů různých dnů v novém CML editoru musí každý
