@@ -277,7 +277,7 @@ Konfigurace se načítá z `/etc/dagmar/backend.env`; již nastavené procesní 
 | `DAGMAR_GUNICORN_TIMEOUT` / `DAGMAR_GUNICORN_GRACEFUL_TIMEOUT` / `DAGMAR_GUNICORN_KEEPALIVE` | `60` / `30` / `5` | timeouty procesu |
 | `DAGMAR_LIMIT_REQUEST_LINE` / `...FIELDS` / `...FIELD_SIZE` | `8190` / `100` / `8190` | Gunicorn request-size limity |
 | `DAGMAR_FORWARDED_ALLOW_IPS` | `127.0.0.1` | důvěryhodné proxy adresy pro Uvicorn |
-| `DAGMAR_LOG_LEVEL` | `INFO` v app configu, `info` v Gunicornu | logování |
+| `DAGMAR_LOG_LEVEL` | `INFO` v app configu, `info` v Gunicornu | V produkčním prostředí nastav `DEBUG` pro diagnostiku webových procesů Docházky v podsekci Logging. |
 | `DAGMAR_DISABLE_DOCS` | `true` | FastAPI docs |
 | `DAGMAR_INTEGRATION_CONTRACT_VERSION` | `2026-09-01` | integrační kontrakt |
 | `DAGMAR_EXTERNAL_AUTH_TRANSACTION_TTL_SECONDS` | `600`, rozsah 120–1800 | OAuth transakce |
