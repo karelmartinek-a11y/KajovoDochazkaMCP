@@ -1,5 +1,9 @@
 # Přejímka MCP KájovoDocházka 24. 11. 2026
 
+MailAI používá pro připojení ze správcovského počítače přesnou návratovou adresu
+`http://127.0.0.1:39761/mailai/callback`. Přístup vydává stejný OAuth server po
+souhlasu vlastníka v CML a ověření PKCE pro konkrétního klienta.
+
 Produkční backend běží ze zdroje `d6b9091a93635c47018a69717ad90411875b76a0`.
 Přejímka proběhla přes `https://dagmar.hcasc.cz/mcp` protokolem `2025-11-25`.
 Produkční databáze má Alembic revizi `2026_11_24_0035`. Před migracemi byly

@@ -168,12 +168,9 @@ class CmlWebBoundary:
                         ):
                             raise ValueError('invalid_ticket')
                         if payload['action'] == 'inspect':
-                            from app.security.attendance_oauth import MANAGE_SCOPE
-
-                            scopes = await asyncio.to_thread(
-                                self.attendance_oauth.pending_scopes, payload['ticket']
+                            result = await asyncio.to_thread(
+                                self.attendance_oauth.pending_details, payload['ticket']
                             )
-                            result = {'manage': MANAGE_SCOPE in scopes}
                         elif payload['action'] == 'approve':
                             redirect = await asyncio.to_thread(
                                 self.attendance_oauth.approve, payload['ticket'], claims['sub']

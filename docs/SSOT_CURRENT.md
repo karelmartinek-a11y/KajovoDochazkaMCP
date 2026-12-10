@@ -96,6 +96,10 @@ Zápisové nástroje vidí vlastník s výslovným OAuth rozsahem `attendance:ma
 a přihlášené CML role ve svém stávajícím úvazkovém rozsahu. Vstupy a pravidla
 odpovídají stávajícím formulářům včetně uzavřených měsíců a kolizí.
 
+MailAI používá vlastní klientskou registraci s PKCE a souhlas vlastníka pro
+`attendance:read` a `attendance:manage`. Autorizační kód převezme místní klient
+na přesné návratové adrese `http://127.0.0.1:39761/mailai/callback`.
+
 | Nástroj | Účinek |
 | --- | --- |
 | `attendance_event_create` | Vloží jednotlivý nebo párový průchod s časovým pásmem. |

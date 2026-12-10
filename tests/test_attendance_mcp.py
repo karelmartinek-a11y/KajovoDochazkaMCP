@@ -94,15 +94,21 @@ def _prepare(monkeypatch, tmp_path, factory):
     return app, mcp, key
 
 
-@pytest.mark.parametrize("manage", [False, True])
-def test_owner_oauth_mcp_pkce_audience_and_revocation(tmp_path, monkeypatch, manage):
+@pytest.mark.parametrize(
+    ("manage", "callback"),
+    [
+        (False, "https://chatgpt.com/connector/oauth/attendance-test"),
+        (True, "https://chatgpt.com/connector/oauth/attendance-test"),
+        (True, "http://127.0.0.1:39761/mailai/callback"),
+    ],
+)
+def test_owner_oauth_mcp_pkce_audience_and_revocation(tmp_path, monkeypatch, manage, callback):
     scope = f"{READ_SCOPE} {MANAGE_SCOPE}" if manage else READ_SCOPE
     engine = create_engine(
         "sqlite://", connect_args={"check_same_thread": False}, poolclass=StaticPool
     )
     Base.metadata.create_all(engine)
     app, mcp, key = _prepare(monkeypatch, tmp_path, sessionmaker(bind=engine))
-    callback = "https://chatgpt.com/connector/oauth/attendance-test"
 
     async def run():
         async with (
@@ -157,7 +163,10 @@ def test_owner_oauth_mcp_pkce_audience_and_revocation(tmp_path, monkeypatch, man
             checked = await http.post(
                 url, content=check_body, headers=_signed(key, url, "POST", check_body, **owner)
             )
-            assert checked.status_code == 200 and checked.json() == {"manage": manage}
+            expected = {"manage": manage}
+            if callback.endswith("/mailai/callback"):
+                expected["client"] = "MailAI"
+            assert checked.status_code == 200 and checked.json() == expected
             approved = await http.post(
                 url, content=body, headers=_signed(key, url, "POST", body, **owner)
             )

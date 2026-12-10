@@ -36,9 +36,9 @@ async function consent(action) {
 async function showScope() {
   try {
     if (!ticket) throw new Error(t("Chybí žádost o připojení."));
-    const {manage} = await consent("inspect");
+    const {manage, client} = await consent("inspect");
     const access = manage ? t("čtení a změny docházky a plánu směn") : t("čtení docházky");
-    scope.textContent = t("ChatGPT žádá o: ") + access + ".";
+    scope.textContent = t("ChatGPT žádá o: ").replace("ChatGPT", client === "MailAI" ? "MailAI" : "ChatGPT") + access + ".";
     button.disabled = false;
   } catch (error) {
     status.textContent = error.message;
@@ -50,10 +50,12 @@ button.addEventListener("click", async () => {
   try {
     const {redirect} = await consent("approve");
     const callback = new URL(redirect);
-    if (callback.origin !== "https://chatgpt.com") throw new Error(t("Návratová adresa není platná."));
+    const mailAI = callback.origin === "http://127.0.0.1:39761" && callback.pathname === "/mailai/callback" && !callback.username && !callback.password && !callback.hash;
+    if (!mailAI && callback.origin !== "https://chatgpt.com") throw new Error(t("Návratová adresa není platná."));
     const link = document.createElement("a");
     link.href = callback.href;
-    link.textContent = t("Dokončit připojení v ChatGPT");
+    if (mailAI) link.target = "_top";
+    link.textContent = t("Dokončit připojení v ChatGPT").replace("ChatGPT", mailAI ? "MailAI" : "ChatGPT");
     status.replaceChildren(link);
   } catch (error) {
     status.textContent = error.message;
