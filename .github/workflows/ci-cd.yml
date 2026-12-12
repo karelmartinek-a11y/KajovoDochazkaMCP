@@ -128,7 +128,7 @@ jobs:
           python -m pip download --only-binary=:all: --require-hashes -r requirements-prod.lock -d backend-artifact/wheelhouse
           python -m pip download --only-binary=:all: pip==26.0 -d backend-artifact/wheelhouse
           cp dist/*.whl backend-artifact/dist/
-          cp requirements-prod.lock alembic.ini gunicorn.conf.py backend-artifact/
+          cp requirements-prod.lock alembic.ini gunicorn.conf.py kajovo-governance.json backend-artifact/
           cp -R alembic ops scripts backend-artifact/
           printf '{"backend_commit":"%s"}\n' "${GITHUB_SHA:0:7}" > backend-artifact/backend-version.json
           (cd backend-artifact && find . -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS)

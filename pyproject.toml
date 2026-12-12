@@ -87,3 +87,6 @@ packages = ["app"]
 [build-system]
 requires = ["hatchling==1.32.0"]
 build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel.force-include]
+"kajovo-governance.json" = "app/kajovo-governance.json"

@@ -59,3 +59,16 @@ def test_deploy_recreates_backend_app_link_idempotently() -> None:
 def test_deploy_does_not_manage_provider_dns_or_certificates() -> None:
     assert "WEDOS" not in WORKFLOW
     assert "certbot" not in DEPLOY
+
+
+def test_governance_is_bundled_in_the_wheel_and_backend_archive() -> None:
+    import json
+    import tomllib
+
+    project = tomllib.loads(Path('pyproject.toml').read_text())
+    included = project['tool']['hatch']['build']['targets']['wheel']['force-include']
+    assert included['kajovo-governance.json'] == 'app/kajovo-governance.json'
+    manifest = json.loads(Path('kajovo-governance.json').read_text())
+    assert manifest['service_id'] == 'kajovodochazka'
+    assert manifest['openai_points'] == []
+    assert 'gunicorn.conf.py kajovo-governance.json backend-artifact/' in WORKFLOW
