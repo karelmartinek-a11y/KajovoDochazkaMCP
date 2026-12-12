@@ -58,6 +58,7 @@ from app.services.attendance_mcp_operations import (
     invoke_operation,
     operation_status,
 )
+from app.services.locks import LockType
 
 RESOURCE_METADATA = "/.well-known/oauth-protected-resource/mcp"
 AUTH_METADATA = "/.well-known/oauth-authorization-server/attendance-oauth"
@@ -87,6 +88,7 @@ ADMIN_READ_TOOLS = frozenset(
 )
 ADMIN_WRITE_TOOLS = frozenset(
     {
+        "attendance_month_lock_set",
         "employment_group_create",
         "employment_group_rename",
         "employment_group_members_set",
@@ -386,7 +388,7 @@ class AttendanceMCP:
         mutate: Callable[[Session, reads.AttendanceReader, str], None],
     ) -> AttendanceOperationOut:
         actor = self._writer()
-        if employment_id is None and not actor.manager:
+        if (employment_id is None or action in ADMIN_WRITE_TOOLS) and not actor.manager:
             raise ToolError("attendance_admin_required")
 
         def check_authority(db: Session) -> None:
@@ -599,6 +601,27 @@ class AttendanceMCP:
                     employment_id,
                     event_id,
                     paired_event_id,
+                ),
+            )
+
+        @self.server.tool(annotations=UPDATE)
+        async def attendance_month_lock_set(
+            operation_id: UUID4,
+            employment_id: Identifier,
+            year: Year,
+            month: Month,
+            lock_type: LockType,
+            locked: bool,
+        ) -> AttendanceOperationOut:
+            """Správce zamkne (true) či odemkne (false) docházku nebo plán služeb úvazku."""
+            return await run_in_threadpool(
+                self._write,
+                operation_id,
+                "attendance_month_lock_set",
+                employment_id,
+                {"year": year, "month": month, "lock_type": lock_type.value, "locked": locked},
+                lambda db, _reader, subject: writes.set_month_lock(
+                    db, subject, employment_id, year, month, lock_type, locked
                 ),
             )
 

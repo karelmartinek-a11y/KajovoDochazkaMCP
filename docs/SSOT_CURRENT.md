@@ -102,12 +102,13 @@ na přesné návratové adrese `http://127.0.0.1:39761/mailai/callback`.
 
 | Nástroj | Účinek |
 | --- | --- |
+| `attendance_month_lock_set` | Správce nastaví pro `employment_id`, `year`, `month` a `lock_type` (`attendance` nebo `shift_plan`) zámek (`locked=true`) nebo odemkne (`false`). Stav vrací `attendance_month_get` v `attendance_locked` a `shift_plan_locked`. |
 | `attendance_event_create` | Vloží jednotlivý nebo párový průchod s časovým pásmem. |
 | `attendance_event_update` | Změní čas jediného průchodu. |
 | `attendance_event_delete` | Smaže daný průchod nebo výslovně uvedený pár z denního přehledu. |
-| `attendance_day_status_set` | Nastaví nebo odvolá celodenní skutečný stav. |
+| `attendance_day_status_set` | Nastaví nebo odvolá celodenní skutečný stav (HOLIDAY, OFF, SICKNESS, PARAGRAPH). |
 | `shift_plan_update` | Nastaví plánovaný čas či stav dne nebo odstraní jeho plán. |
-| `shift_plan_day_status_set` | Nastaví či odvolá pouze celodenní stav v plánu směn. |
+| `shift_plan_day_status_set` | Nastaví či odvolá pouze celodenní stav v plánu směn (HOLIDAY, OFF). |
 | `attendance_operation_get` | Přečte trvalou účtenku vlastního zápisu. |
 
 Každá změna vyžaduje nové UUIDv4. Při nejasné odpovědi se načte účtenka a

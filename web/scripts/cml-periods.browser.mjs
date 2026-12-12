@@ -120,6 +120,36 @@ async function emptySelection(browser,width){
  }finally{await f.close();}
 }
 
+async function stableScroll(browser,width,view){
+ let saved=false;
+ const f=await fixture(browser,width,view,async({path,url,request})=>{
+  if(path==='api/v1/attendance/employments')return [{id:1,label:'Recepce'}];
+  if(path==='api/v1/attendance'){
+   const data=row('Recepce',dateOf(url));
+   data.days=Array.from({length:28},(_,i)=>({...data.days[0],
+    date:dateOf(url).slice(0,8)+String(i+1).padStart(2,'0'),events:[],
+    planned_arrival_time:saved&&i===17?'09:30':'08:00'}));
+   if(saved&&view==='attendance')data.days[17].events=[{id:1,occurred_at:data.days[17].date+'T09:30:00+01:00'}];
+   return data;
+  }
+  assert.equal(path,view==='attendance'?'api/v1/attendance/events':'api/v1/shift-plan');
+  assert.match(JSON.stringify(request.postDataJSON()),/09:30/);
+  saved=true;return {};
+ });
+ try{
+  const {page}=f,field=page.locator('input.clock').nth(17*(view==='attendance'?4:2));
+  await page.addStyleTag({content:'body{padding-top:900px!important;padding-bottom:900px!important}.table-scroll{overflow:auto!important;max-height:300px!important}.table-scroll table{min-width:1800px!important}'});
+  await field.fill('930');
+  const position=()=>page.evaluate(()=>{
+   const box=document.querySelector('.table-scroll');return [window.scrollY,box.scrollLeft,box.scrollTop];
+  });
+  await field.evaluate(n=>{n.scrollIntoView({block:'center'});n.closest('.table-scroll').scrollLeft=55;});
+  const before=await position();assert.ok(before.every(v=>v>0));
+  await page.keyboard.press('Enter');await expect(field).toHaveClass(/clock-ok/);
+  await expect(field).toBeFocused();assert.deepEqual(await position(),before);
+ }finally{await f.close();}
+}
+
 async function clockSaves(browser,width,{concurrent=false,navigate=false,tab=false}={}){
  const releases=[deferred(),deferred()],started=[deferred(),deferred()],saved=new Map();let dates;
  const f=await fixture(browser,width,'plan',async({path,url,request})=>{
@@ -314,6 +344,8 @@ for(const engine of (process.env.CML_BROWSER_ENGINES??'chromium').split(',')){
  assert.ok(['chromium','webkit'].includes(engine));
  const browser=await ({chromium,webkit}[engine]).launch();
  try{for(const width of [1440,390])for(const [name,test] of [
+  ['scroll-plan',b=>stableScroll(b,width,'plan')],
+  ['scroll-attendance',b=>stableScroll(b,width,'attendance')],
   ['group-period',b=>stalePeriod(b,width,'groups')],
   ['own-period',b=>stalePeriod(b,width,'plan')],
   ['own-employment-selection',b=>ownEmployment(b,width)],

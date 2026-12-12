@@ -567,6 +567,22 @@ def test_signed_owner_group_administration_and_private_file_download(tmp_path, m
                 assert missing.is_error and "group_not_found" in missing.content[0].text
 
                 period = {"year": 2026, "month": 10}
+                for kind in ("attendance", "shift_plan"):
+                    for locked in (True, False):
+                        args = {
+                            **period,
+                            "employment_id": own.id,
+                            "operation_id": str(uuid.uuid4()),
+                            "lock_type": kind,
+                            "locked": locked,
+                        }
+                        receipt = await result("attendance_month_lock_set", args)
+                        assert receipt == await result("attendance_month_lock_set", args)
+                        report = await result(
+                            "attendance_month_get", {**period, "employment_id": own.id}
+                        )
+                        assert report[f"{kind}_locked"] is locked
+
                 plan_args = {"employment_id": own.id, "day": "2026-10-06", "status": None}
                 await result(
                     "shift_plan_update",
@@ -603,9 +619,7 @@ def test_signed_owner_group_administration_and_private_file_download(tmp_path, m
                     )
 
                 csv = await result("attendance_report_export", {**period, "employment_id": own.id})
-                empty = await sdk.call_tool(
-                    "shift_plan_export", {**period, "employment_ids": []}
-                )
+                empty = await sdk.call_tool("shift_plan_export", {**period, "employment_ids": []})
                 assert empty.is_error
                 pdf = await result("shift_plan_export", {**period, "employment_ids": [own.id]})
                 csv_path = download_path(csv)

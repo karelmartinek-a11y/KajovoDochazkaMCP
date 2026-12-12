@@ -23,7 +23,7 @@ export function clockEditor(value,{key,disabled,label,save,state,render,error,el
   if(state.uncertain.has(key))return Promise.resolve(reject(t('Výsledek zápisu není ověřený. Stiskněte Escape a obnovte stav.')));
   const normalized=normalizeTime(input.value);
   if(normalized===null)return Promise.resolve(reject(t('Zadejte platný čas od 0:00 do 23:59.')));
-  if(!dirty()&&!failed){flash(input,'ok');if(next)next.focus();return Promise.resolve(true);}
+  if(!dirty()&&!failed){flash(input,'ok');if(next)next.focus({preventScroll:true});return Promise.resolve(true);}
   if(disabled||state.pending.has(key)||state.uncertain.has(key))return Promise.resolve(reject(t('Zápis není povolen nebo jeho předchozí výsledek není ověřený. Obnovte stav.')));
   drafts.set(label,{value:input.value});state.pending.add(key);
   const peers=[...document.querySelectorAll('input.clock')].filter(n=>n.dataset.dayKey===key);peers.forEach(n=>n.readOnly=true);
@@ -35,7 +35,7 @@ export function clockEditor(value,{key,disabled,label,save,state,render,error,el
    await render({propagate:true});
    const saved=current(label);if(saved){flash(saved,'ok');saved.removeAttribute('aria-invalid');}
    if(active?.input===input)active=null;
-   if(next){const target=next.dataset?.clock?current(next.dataset.clock):next;target?.isConnected&&target.focus();}else (current(focusLabel)??saved)?.focus({preventScroll:true});
+   if(next){const target=next.dataset?.clock?current(next.dataset.clock):next;target?.isConnected&&target.focus({preventScroll:true});}else (current(focusLabel)??saved)?.focus({preventScroll:true});
    return true;
   }catch(e){if(accepted||e.uncertain)state.uncertain.add(key);if(!stillCurrent())return false;return reject(accepted?t('Zápis byl přijat, ale následné načtení selhalo. Stiskněte Escape a obnovte přehled; zápis neopakujte.'):e.message||t('Změnu se nepodařilo uložit.'));}
   finally{state.pending.delete(key);working=null;peers.forEach(n=>n.readOnly=disabled||state.uncertain.has(key));}})();return working;
@@ -61,7 +61,7 @@ document.addEventListener('click',event=>{
  event.preventDefault();event.stopImmediatePropagation();const target=event.target.closest('button,a,input,select,textarea,[tabindex]'),editor=active;
  if(editor.queued)return;editor.queued=true;
  const signature=target&&{tag:target.tagName,text:target.textContent,id:target.id,label:target.getAttribute('aria-label')};
- void editor.commit(target).then(ok=>{if(!ok||!signature)return;let destination=target;if(!destination.isConnected){const candidates=[...document.querySelectorAll(signature.tag)].filter(n=>signature.id?n.id===signature.id:n.textContent===signature.text&&n.getAttribute('aria-label')===signature.label);destination=candidates.length===1?candidates[0]:null;}if(destination?.isConnected){replaying=true;try{destination.focus();destination.click();}finally{replaying=false;}}}).finally(()=>editor.queued=false);
+ void editor.commit(target).then(ok=>{if(!ok||!signature)return;let destination=target;if(!destination.isConnected){const candidates=[...document.querySelectorAll(signature.tag)].filter(n=>signature.id?n.id===signature.id:n.textContent===signature.text&&n.getAttribute('aria-label')===signature.label);destination=candidates.length===1?candidates[0]:null;}if(destination?.isConnected){replaying=true;try{destination.focus({preventScroll:true});destination.click();}finally{replaying=false;}}}).finally(()=>editor.queued=false);
 },true);
 document.addEventListener('focusin',event=>{if(active&&active.input!==event.target&&active.input.isConnected&&active.blocked())active.input.focus({preventScroll:true});},true);
 

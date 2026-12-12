@@ -1043,10 +1043,10 @@
     "public_instance_registration"
   ],
   "normative_ssot": {
-    "line_count": 2104,
+    "line_count": 2105,
     "path": "docs/SSOT_CURRENT.md",
     "revision": "FORENSIC-FINAL-2026-08-03",
-    "sha256": "1d266a141f9a2b55a6936473faf347dbb0dea826bf8098ce546f61152e0b3710"
+    "sha256": "7929d13cf016a5cebca7b985e7c96aa212a88dfe97f72e8622f0ad91bd220ec7"
   },
   "production": {
     "api_base_path": "/api/v1/",

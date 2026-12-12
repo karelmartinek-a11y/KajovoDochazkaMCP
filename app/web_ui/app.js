@@ -25,10 +25,28 @@ function changeMonth(delta){const next=new Date(state.year,state.month-1+delta,1
 function heading(id,title,desc){const main=view(id,title,desc);main.append(el('div',{id:'operation-status','aria-live':'polite'}),languageSelector(state.identity.languages??['cs']));return main;}
 function error(e){showError(document.querySelector('#operation-status')??document.querySelector('#content'),e);}
 function metricBadges(sheet,kind){return el('div',{class:'metrics'},[...sheet.display_metrics,'holiday','sickness','paragraph'].map(key=>el('span',{class:'badge'},metricNames[key]+' '+hours((sheet[kind]?.[key]??sheet.status_metrics?.[key])?.hours))));}
-function clock(value,options){return clockEditor(value,{...options,state,render,error,el});}
+async function refreshClocks(){
+ // Keep the live sheet and its scroll containers mounted throughout the read.
+ const generation=++state.generation,root=document.querySelector('#content');
+ const staged=document.createDocumentFragment();
+ await (state.view==='attendance'?attendance:plan)(staged);
+ if(generation!==state.generation)return;
+ const tables=[...root.querySelectorAll('.table-scroll')].map(n=>[n.scrollLeft,n.scrollTop]);
+ const x=window.scrollX,y=window.scrollY;
+ const header=root.querySelector('.native-language');
+ root.querySelector('#operation-status').replaceChildren();
+ while(header.nextSibling)header.nextSibling.remove();
+ root.append(staged);
+ root.dataset.generation=String(generation);
+ root.querySelectorAll('.table-scroll').forEach((n,i)=>{
+  if(tables[i])n.scrollTo({left:tables[i][0],top:tables[i][1],behavior:'instant'});
+ });
+ window.scrollTo({left:x,top:y,behavior:'instant'});
+}
+function clock(value,options){return clockEditor(value,{...options,state,render:refreshClocks,error,el});}
 
-async function attendance(){
- const generation=state.generation,isAdmin=state.identity.admin,id=isAdmin?'dochazka.admin.attendance':'dochazka.employee.attendance',main=heading(id,isAdmin?t('Docházkové listy'):t('Moje docházka'),t('Zkontrolujte skutečné průchody, hodinové metriky a zámek vybraného měsíce.'));
+async function attendance(staged){
+ const generation=state.generation,isAdmin=state.identity.admin,id=isAdmin?'dochazka.admin.attendance':'dochazka.employee.attendance',main=staged??heading(id,isAdmin?t('Docházkové listy'):t('Moje docházka'),t('Zkontrolujte skutečné průchody, hodinové metriky a zámek vybraného měsíce.'));
  let sheets,employments;
  if(isAdmin){sheets=(await api('api/v1/admin/attendance/month?'+monthQuery())).data;employments=sheets.map(s=>({id:s.employment_id,label:s.employment_label}));}
  else{employments=await api('api/v1/attendance/employments?'+monthQuery());if(employments.length){if(!employments.some(e=>e.id===state.employment))state.employment=employments[0].id;sheets=[await api('api/v1/attendance?'+monthQuery()+'&employment_id='+state.employment)];}else sheets=[];}
@@ -122,8 +140,8 @@ async function memberGroups(){
  main.append(panel(title,matrix,'group-plan'));
 }
 
-async function plan(){
- const generation=state.generation,period=monthQuery(),isAdmin=state.identity.admin,groupView=state.view==='group-plan',main=heading(isAdmin?'dochazka.admin.plan':'dochazka.employee.plan',groupView?t('Skupinový plán služeb'):t('Plán služeb'),t('Upravujte plán přímo v časových buňkách. Uložení je potvrzeno až po načtení skutečného stavu.'));
+async function plan(staged){
+ const generation=state.generation,period=monthQuery(),isAdmin=state.identity.admin,groupView=state.view==='group-plan',main=staged??heading(isAdmin?'dochazka.admin.plan':'dochazka.employee.plan',groupView?t('Skupinový plán služeb'):t('Plán služeb'),t('Upravujte plán přímo v časových buňkách. Uložení je potvrzeno až po načtení skutečného stavu.'));
  let rows=[];
  if(isAdmin){const data=await api('api/v1/admin/shift-plan?'+period);if(generation!==state.generation)return;rows=data.rows;main.append(panel(t('Zobrazené úvazky'),[monthBar(),button(t('Vybrat úvazky'),()=>selection(data))],'group-plan'));}
  else{

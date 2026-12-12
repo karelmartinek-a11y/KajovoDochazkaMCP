@@ -6,7 +6,7 @@ from typing import Literal
 from sqlalchemy.orm import Session
 
 from app.api.errors import raise_api_error
-from app.api.v1 import admin_attendance, admin_shift_plan, attendance, shift_plan
+from app.api.v1 import admin_attendance, admin_locks, admin_shift_plan, attendance, shift_plan
 from app.db.models import AttendanceEvent
 from app.security.sessions import AdminSession
 from app.services.attendance_mcp_reads import AttendanceReader
@@ -224,3 +224,26 @@ def set_shift_plan_day_status(
             db,
             reader.require_member(),
         )
+
+
+def set_month_lock(
+    db: Session,
+    subject: str,
+    employment_id: int,
+    year: int,
+    month: int,
+    lock_type: admin_locks.LockType,
+    locked: bool,
+) -> None:
+    admin_locks.admin_set_locks(
+        admin_locks.AdminLockSetIn(
+            employment_ids=[employment_id],
+            year=year,
+            month=month,
+            lock_type=lock_type,
+            locked=locked,
+        ),
+        admin={"username": subject},
+        db=db,
+        _=None,
+    )

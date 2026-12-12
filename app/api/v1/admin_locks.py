@@ -13,6 +13,7 @@ from app.api.errors import raise_api_error
 from app.db.models import Employment
 from app.db.session import get_db
 from app.security.csrf import require_csrf
+from app.services.attendance_mcp_operations import commit_attendance_mutation
 from app.services.employment_access import (
     employment_overlaps_month,
     lock_employment_for_time_mutation,
@@ -152,7 +153,7 @@ def admin_set_locks(
             locked=body.locked,
             locked_by=_admin_username(admin),
         )
-    db.commit()
+    commit_attendance_mutation(db)
     return AdminLockSetOut(
         ok=True,
         updated_count=updated_count,
