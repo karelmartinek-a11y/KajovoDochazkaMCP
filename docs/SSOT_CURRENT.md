@@ -2106,7 +2106,8 @@ otevřené. Produkční Nginx, účty, úvazky a relace se tímto krokem nezměn
 
 ### Hromadné zadání ve webové Docházce CML
 
-Správce vybere úvazky pomocí hledání a zaškrtávacích polí. Výběr plánu
+Zaškrtávací políčka všech dostupných úvazků jsou přímo nad měsíční tabulkou.
+Zaškrtnutí nebo odškrtnutí ihned aktualizuje zobrazení a zachová hledaný výraz. Výběr plánu
 patří ke konkrétnímu měsíci, výběr skutečné docházky k otevřenému pohledu.
 Pro více úvazků zobrazí společná matice u jména měsíční hodiny od backendu.
 Kliknutím na jméno otevře původní měsíční detail se všemi průchody a zámkem.

@@ -21,7 +21,7 @@ function monthBar(extra=[]){
  return el('div',{class:'toolbar'},previous,label,next,...extra,refresh);
 }
 async function refreshView(){const uncertain=new Set(state.uncertain);state.uncertain.clear();try{await render({propagate:true});}catch(e){for(const key of uncertain)state.uncertain.add(key);error(e);}}
-function changeMonth(delta){const next=new Date(state.year,state.month-1+delta,15);state.year=next.getFullYear();state.month=next.getMonth()+1;workspace.detail=null;workspace.attendanceIds=null;state.employment=null;state.uncertain.clear();render();}
+function changeMonth(delta){const next=new Date(state.year,state.month-1+delta,15);state.year=next.getFullYear();state.month=next.getMonth()+1;workspace.detail=null;workspace.attendanceIds=null;workspace.search="";state.employment=null;state.uncertain.clear();render();}
 function heading(id,title,desc){const main=view(id,title,desc);main.append(el('div',{id:'operation-status','aria-live':'polite'}),languageSelector(state.identity.languages??['cs']));return main;}
 function error(e){showError(document.querySelector('#operation-status')??document.querySelector('#content'),e);}
 function metricBadges(sheet,kind){return el('div',{class:'metrics'},[...sheet.display_metrics,'holiday','sickness','paragraph'].map(key=>el('span',{class:'badge'},metricNames[key]+' '+hours((sheet[kind]?.[key]??sheet.status_metrics?.[key])?.hours))));}
@@ -54,7 +54,7 @@ async function attendance(staged){
  if(isAdmin){
   const ids=workspace.attendanceIds??employments.map(e=>e.id);
   sheets=teamWorkbench(main,sheets.filter(row=>ids.includes(row.employment_id)),employments,ids,'attendance',async next=>{
-   workspace.attendanceIds=next;workspace.detail=null;await render();
+   workspace.attendanceIds=next;workspace.detail=null;await refreshClocks();
   });
  }else{
  const selector=select(t('Úvazek'),'employment',employments.map(e=>[String(e.id),e.label]),String(state.employment??''));selector.querySelector('select').addEventListener('change',e=>{state.employment=+e.target.value;render();});
@@ -154,7 +154,7 @@ async function plan(staged){
   const choices=data.available_employments.map(e=>({id:e.id,label:e.display_label,active:e.is_active_in_month!==false}));
   rows=teamWorkbench(main,data.rows,choices,data.selected_employment_ids,'plan',async ids=>{
    await api('api/v1/admin/shift-plan/selection',{method:'PUT',body:{year:Number(period.get('year')),month:Number(period.get('month')),employment_ids:ids}});
-   workspace.detail=null;await render();
+   if(state.generation===generation){workspace.detail=null;await refreshClocks();}
   });
   if(data.rows.length&&!rows.length)return;
  }
@@ -191,35 +191,38 @@ async function plan(staged){
   ],'group-plan'));
  }
 }
-const workspace={attendanceIds:null,detail:null};
+const workspace={attendanceIds:null,detail:null,search:''};
 const fold=value=>value.normalize('NFD').replace(/\p{M}/gu,'').toLocaleLowerCase(locale);
-function chooser(container,choices,ids,save){
- const chosen=new Set(ids);
- const search=el('input',{type:'search',placeholder:t('Hledat osobu nebo úvazek'),'aria-label':t('Hledat osobu nebo úvazek')});
- const list=el('div',{class:'people-list'}),count=el('output',{'aria-live':'polite'});
+function chooser(choices,ids,save){
+ const search=el('input',{type:'search',value:workspace.search,placeholder:t('Hledat osobu nebo úvazek'),'aria-label':t('Hledat osobu nebo úvazek')});
+ const list=el('div',{class:'people-list'});
  const matches=()=>choices.filter(item=>fold(item.label).includes(fold(search.value.trim())));
- const updateCount=()=>{count.textContent=t('Vybráno úvazků: ')+chosen.size;};
+ async function change(items,checked,focus){
+  const next=new Set(ids);
+  for(const item of items)if(item.active!==false){if(checked)next.add(item.id);else next.delete(item.id);}
+  if(next.size===ids.length&&ids.every(id=>next.has(id)))return;
+  fieldset.disabled=true;
+  try{
+   await save(choices.filter(item=>next.has(item.id)).map(item=>item.id));
+   document.querySelector('.people-picker [data-focus="'+focus+'"]')?.focus({preventScroll:true});
+  }catch(err){fieldset.disabled=false;draw();showError(fieldset,err);}
+ }
  function draw(){
   const found=matches();
   list.replaceChildren(...found.map(item=>{
-   const check=el('input',{type:'checkbox',checked:chosen.has(item.id),disabled:item.active===false});
-   check.onchange=()=>{if(check.checked)chosen.add(item.id);else chosen.delete(item.id);updateCount();};
+   const check=el('input',{type:'checkbox',checked:ids.includes(item.id),disabled:item.active===false,'data-focus':item.id});
+   check.onchange=()=>change([item],check.checked,item.id);
    return el('label',{class:'people-option'},check,el('span',{},item.label));
   }));
   if(!found.length)list.append(notice(t('Žádné záznamy.')));
-  updateCount();
  }
- search.oninput=draw;
- const choose=value=>{for(const item of matches())if(item.active!==false){if(value)chosen.add(item.id);else chosen.delete(item.id);}draw();};
- const apply=button(t('Použít výběr'),async()=>{
-  fieldset.disabled=true;
-  try{await save(choices.filter(item=>chosen.has(item.id)).map(item=>item.id));}
-  catch(err){showError(container,err);fieldset.disabled=false;}
- },'primary');
+ search.oninput=()=>{workspace.search=search.value;draw();};
+ const all=button(t('Vybrat zobrazené'),()=>change(matches(),true,'all'));
+ const clear=button(t('Zrušit výběr'),()=>change(matches(),false,'clear'));
+ all.dataset.focus='all';clear.dataset.focus='clear';
  const fieldset=el('fieldset',{class:'people-picker'},el('legend',{},t('Výběr úvazků pro zobrazení')),search,
-  el('div',{class:'actions'},button(t('Vybrat zobrazené'),()=>choose(true)),button(t('Zrušit výběr'),()=>choose(false)),count),list,
-  el('div',{class:'actions'},apply,button(t('Zavřít'),()=>container.replaceChildren())));
- draw();container.replaceChildren(fieldset);search.focus();
+  el('div',{class:'actions'},all,clear),list);
+ draw();return fieldset;
 }
 function batchEntry(rows,kind){
  const plan=kind==='plan',year=state.year,month=state.month;
@@ -284,9 +287,8 @@ function batchEntry(rows,kind){
 
 function personName(row){return row.user_name??row.employment_label??row.display_label;}
 function teamWorkbench(main,rows,choices,ids,kind,saveSelection){
- const picker=el('div',{}),open=button(t('Vybrat úvazky'),()=>chooser(picker,choices,ids,saveSelection));
- const controls=el('div',{class:'team-controls'},monthBar(),el('div',{class:'actions'},el('span',{class:'badge'},t('Vybráno úvazků: ')+rows.length),open,rows.length?button(t('Hromadné zadání'),()=>batchEntry(rows,kind),'primary'):null));
- main.append(panel(t('Zobrazené úvazky'),[controls,picker],kind==='plan'?'group-plan':'attendance'));
+ const controls=el('div',{class:'team-controls'},monthBar(),el('div',{class:'actions'},el('span',{class:'badge'},t('Vybráno úvazků: ')+rows.length),rows.length?button(t('Hromadné zadání'),()=>batchEntry(rows,kind),'primary'):null));
+ main.append(panel(t('Zobrazené úvazky'),[controls,chooser(choices,ids,saveSelection)],kind==='plan'?'group-plan':'attendance'));
  if(!rows.length&&kind==='attendance')main.append(notice(t('Ve výběru není žádný úvazek.')));
  const detail=rows.find(row=>row.employment_id===workspace.detail);
  if(rows.length<=1||detail){

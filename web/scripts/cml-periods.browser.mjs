@@ -104,19 +104,22 @@ async function groupFallback(browser,width){
 async function emptySelection(browser,width){
  const saved=[];
  const f=await fixture(browser,width,'plan',({path,request})=>{
-  if(path==='api/v1/admin/shift-plan')return {rows:[],available_employments:[{id:1,display_label:'Recepce'}],selected_employment_ids:[]};
+  if(path==='api/v1/admin/shift-plan')return {rows:[],available_employments:[{id:1,display_label:'Recepce'}],selected_employment_ids:saved.at(-1)?.employment_ids??[]};
   if(path==='api/v1/admin/shift-plan/selection'){
    assert.equal(request.method(),'PUT');saved.push(request.postDataJSON());return {};
   }
  },true);
  try{
-  await f.page.getByRole('button',{name:'Vybrat úvazky'}).click();
-  await expect(f.page.getByRole('checkbox')).not.toBeChecked();
-  await f.page.getByRole('button',{name:'Použít výběr'}).click();
+  const person=f.page.getByRole('checkbox',{name:'Recepce'});
+  await expect(person).not.toBeChecked();
+  await person.check();
+  await expect(person).toBeEnabled();
+  await expect(person).toBeChecked();
+  await person.uncheck();
+  await expect(person).toBeEnabled();
+  await expect(person).not.toBeChecked();
+  assert.deepEqual(saved.map(s=>s.employment_ids),[[1],[]]);
   await expect(f.page.getByRole('dialog')).not.toBeVisible();
-  assert.equal(saved.length,1);assert.deepEqual(saved[0].employment_ids,[]);
-  await f.page.getByRole('button',{name:'Vybrat úvazky'}).click();
-  await expect(f.page.getByRole('checkbox')).not.toBeChecked();
  }finally{await f.close();}
 }
 
@@ -363,10 +366,18 @@ async function teamEntry(browser,width,kind){
  try{
   const {page}=f;
   await expect(page.locator('.team-matrix tbody tr')).toHaveCount(3);
-  await page.getByRole('button',{name:'Vybrat úvazky'}).click();
+  await expect(page.getByRole('checkbox')).toHaveCount(3);
   await page.getByRole('searchbox').fill('zdenek');
   await expect(page.getByRole('checkbox')).toHaveCount(1);
-  await page.getByRole('button',{name:'Zavřít'}).click();
+  if(kind==='attendance'){
+   const person=page.getByRole('checkbox');
+   await person.uncheck();
+   await expect(page.locator('.team-matrix tbody tr')).toHaveCount(2);
+   await expect(page.getByRole('searchbox')).toHaveValue('zdenek');
+   await person.check();
+   await expect(page.locator('.team-matrix tbody tr')).toHaveCount(3);
+  }
+  await page.getByRole('searchbox').fill('');
   await page.getByRole('button',{name:'Hromadné zadání'}).click();
   const dialog=page.getByRole('dialog');
   for(const name of ['start','end'])await dialog.locator('[name='+name+']').fill(date);
