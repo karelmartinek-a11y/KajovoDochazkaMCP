@@ -129,6 +129,7 @@ class ShiftPlanSelectionIn(BaseModel):
 
 
 class ShiftPlanUpsertIn(BaseModel):
+    only_if_empty: bool = False
     employment_id: int = Field(..., ge=1)
     date: str = Field(..., description="YYYY-MM-DD")
     arrival_time: str | None = Field(None, description="HH:MM or null")
@@ -509,6 +510,8 @@ def _admin_upsert_shift_plan_impl(
             ShiftPlan.date == day,
         )
     ).scalar_one_or_none()
+    if body.only_if_empty and existing is not None:
+        raise_api_error(409, "shift_plan_day_occupied", "Den již obsahuje plán služby.")
     if clear_status_only:
         if existing is None or existing.status is None:
             commit_attendance_mutation(db, only_receipt=True)

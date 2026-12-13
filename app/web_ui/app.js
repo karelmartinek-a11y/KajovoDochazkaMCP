@@ -21,7 +21,7 @@ function monthBar(extra=[]){
  return el('div',{class:'toolbar'},previous,label,next,...extra,refresh);
 }
 async function refreshView(){const uncertain=new Set(state.uncertain);state.uncertain.clear();try{await render({propagate:true});}catch(e){for(const key of uncertain)state.uncertain.add(key);error(e);}}
-function changeMonth(delta){const next=new Date(state.year,state.month-1+delta,15);state.year=next.getFullYear();state.month=next.getMonth()+1;state.employment=null;state.uncertain.clear();render();}
+function changeMonth(delta){const next=new Date(state.year,state.month-1+delta,15);state.year=next.getFullYear();state.month=next.getMonth()+1;workspace.detail=null;workspace.attendanceIds=null;state.employment=null;state.uncertain.clear();render();}
 function heading(id,title,desc){const main=view(id,title,desc);main.append(el('div',{id:'operation-status','aria-live':'polite'}),languageSelector(state.identity.languages??['cs']));return main;}
 function error(e){showError(document.querySelector('#operation-status')??document.querySelector('#content'),e);}
 function metricBadges(sheet,kind){return el('div',{class:'metrics'},[...sheet.display_metrics,'holiday','sickness','paragraph'].map(key=>el('span',{class:'badge'},metricNames[key]+' '+hours((sheet[kind]?.[key]??sheet.status_metrics?.[key])?.hours))));}
@@ -51,9 +51,15 @@ async function attendance(staged){
  if(isAdmin){sheets=(await api('api/v1/admin/attendance/month?'+monthQuery())).data;employments=sheets.map(s=>({id:s.employment_id,label:s.employment_label}));}
  else{employments=await api('api/v1/attendance/employments?'+monthQuery());if(employments.length){if(!employments.some(e=>e.id===state.employment))state.employment=employments[0].id;sheets=[await api('api/v1/attendance?'+monthQuery()+'&employment_id='+state.employment)];}else sheets=[];}
  if(state.generation!==generation)return;
+ if(isAdmin){
+  const ids=workspace.attendanceIds??employments.map(e=>e.id);
+  sheets=teamWorkbench(main,sheets.filter(row=>ids.includes(row.employment_id)),employments,ids,'attendance',async next=>{
+   workspace.attendanceIds=next;workspace.detail=null;await render();
+  });
+ }else{
  const selector=select(t('Úvazek'),'employment',employments.map(e=>[String(e.id),e.label]),String(state.employment??''));selector.querySelector('select').addEventListener('change',e=>{state.employment=+e.target.value;render();});
  main.append(panel(t('Skutečná docházka'),[monthBar([selector]),!sheets.length?notice(t('V tomto měsíci není dostupný žádný úvazek.')):null],'attendance'));
- if(isAdmin&&state.employment)sheets=sheets.filter(s=>s.employment_id===state.employment);
+ }
  for(const sheet of sheets){const count=Math.max(4,...sheet.days.map(d=>d.events.length)),cols=[...sheet.display_metrics];const tableRows=sheet.days.map(day=>{
   const key=sheet.employment_id+':'+day.date,locked=sheet.attendance_locked||!day.is_within_employment_period;
   const cells=Array.from({length:count},(_,index)=>{const event=day.events[index],v=event?new Date(event.occurred_at).toLocaleTimeString(locale,{timeZone:'Europe/Prague',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}):'';
@@ -143,7 +149,15 @@ async function memberGroups(){
 async function plan(staged){
  const generation=state.generation,period=monthQuery(),isAdmin=state.identity.admin,groupView=state.view==='group-plan',main=staged??heading(isAdmin?'dochazka.admin.plan':'dochazka.employee.plan',groupView?t('Skupinový plán služeb'):t('Plán služeb'),t('Upravujte plán přímo v časových buňkách. Uložení je potvrzeno až po načtení skutečného stavu.'));
  let rows=[];
- if(isAdmin){const data=await api('api/v1/admin/shift-plan?'+period);if(generation!==state.generation)return;rows=data.rows;main.append(panel(t('Zobrazené úvazky'),[monthBar(),button(t('Vybrat úvazky'),()=>selection(data))],'group-plan'));}
+ if(isAdmin){
+  const data=await api('api/v1/admin/shift-plan?'+period);if(generation!==state.generation)return;
+  const choices=data.available_employments.map(e=>({id:e.id,label:e.display_label,active:e.is_active_in_month!==false}));
+  rows=teamWorkbench(main,data.rows,choices,data.selected_employment_ids,'plan',async ids=>{
+   await api('api/v1/admin/shift-plan/selection',{method:'PUT',body:{year:Number(period.get('year')),month:Number(period.get('month')),employment_ids:ids}});
+   workspace.detail=null;await render();
+  });
+  if(data.rows.length&&!rows.length)return;
+ }
  else{
   const emps=await api('api/v1/attendance/employments?'+period);if(generation!==state.generation)return;
   if(!emps.some(e=>e.id===state.employment))state.employment=emps[0]?.id;
@@ -177,9 +191,146 @@ async function plan(staged){
   ],'group-plan'));
  }
 }
-function selection(data){modal(t('Výběr úvazků pro zobrazení'),close=>{
- const checks=data.available_employments.map(e=>el('label',{class:'check-field'},el('input',{type:'checkbox',value:e.id,checked:data.selected_employment_ids.includes(e.id)}),e.display_label));
- return el('div',{},checks,button(t('Použít výběr'),async()=>{try{await api('api/v1/admin/shift-plan/selection',{method:'PUT',body:{year:state.year,month:state.month,employment_ids:checks.filter(c=>c.querySelector('input').checked).map(c=>+c.querySelector('input').value)}});close();await render();}catch(e){error(e);}},'primary'));});}
+const workspace={attendanceIds:null,detail:null};
+const fold=value=>value.normalize('NFD').replace(/\p{M}/gu,'').toLocaleLowerCase(locale);
+function chooser(container,choices,ids,save){
+ const chosen=new Set(ids);
+ const search=el('input',{type:'search',placeholder:t('Hledat osobu nebo úvazek'),'aria-label':t('Hledat osobu nebo úvazek')});
+ const list=el('div',{class:'people-list'}),count=el('output',{'aria-live':'polite'});
+ const matches=()=>choices.filter(item=>fold(item.label).includes(fold(search.value.trim())));
+ const updateCount=()=>{count.textContent=t('Vybráno úvazků: ')+chosen.size;};
+ function draw(){
+  const found=matches();
+  list.replaceChildren(...found.map(item=>{
+   const check=el('input',{type:'checkbox',checked:chosen.has(item.id),disabled:item.active===false});
+   check.onchange=()=>{if(check.checked)chosen.add(item.id);else chosen.delete(item.id);updateCount();};
+   return el('label',{class:'people-option'},check,el('span',{},item.label));
+  }));
+  if(!found.length)list.append(notice(t('Žádné záznamy.')));
+  updateCount();
+ }
+ search.oninput=draw;
+ const choose=value=>{for(const item of matches())if(item.active!==false){if(value)chosen.add(item.id);else chosen.delete(item.id);}draw();};
+ const apply=button(t('Použít výběr'),async()=>{
+  fieldset.disabled=true;
+  try{await save(choices.filter(item=>chosen.has(item.id)).map(item=>item.id));}
+  catch(err){showError(container,err);fieldset.disabled=false;}
+ },'primary');
+ const fieldset=el('fieldset',{class:'people-picker'},el('legend',{},t('Výběr úvazků pro zobrazení')),search,
+  el('div',{class:'actions'},button(t('Vybrat zobrazené'),()=>choose(true)),button(t('Zrušit výběr'),()=>choose(false)),count),list,
+  el('div',{class:'actions'},apply,button(t('Zavřít'),()=>container.replaceChildren())));
+ draw();container.replaceChildren(fieldset);search.focus();
+}
+function batchEntry(rows,kind){
+ const plan=kind==='plan',year=state.year,month=state.month;
+ const dates=[...new Set(rows.flatMap(row=>row.days.map(day=>day.date)))].sort();
+ if(!dates.length)return;
+ const first=dates[0],last=dates.at(-1),start=dates.find(d=>Number(d.slice(-2))===now.getDate())??first;
+ modal(t('Hromadné zadání'),close=>{
+  const form=el('form',{class:'batch-form'});
+  const dateField=(label,name)=>field(label,name,'date',start,{min:first,max:last,required:true});
+  const summary=el('p',{'aria-live':'polite'}),result=el('div',{'aria-live':'polite'});
+  const submit=el('button',{type:'submit',class:'primary'},t('Vyplnit prázdné dny'));
+  const box=el('fieldset',{},el('div',{class:'batch-fields'},dateField(t('Od'),'start'),dateField(t('Do'),'end'),
+   field(t('Průchod 1'),'first','time','',{required:true}),field(t('Průchod 2'),'last','time','',{required:true})),summary,submit);
+  form.append(box,result);
+  const targets=()=>{
+   const value=formData(form);
+   return rows.flatMap(row=>row.days.filter(day=>day.date>=value.start&&day.date<=value.end&&day.is_within_employment_period!==false&&
+    !(plan?row.shift_plan_locked:row.attendance_locked)&&!day.effective_status&&
+    (plan?!day.status&&!day.arrival_time&&!day.departure_time:!day.events.length)).map(day=>({id:row.employment_id,date:day.date})));
+  };
+  const sync=()=>{const items=targets();submit.disabled=!items.length;summary.textContent=t('Prázdné dny: ')+items.length+' · '+t('Vybráno úvazků: ')+new Set(items.map(item=>item.id)).size;};
+  form.oninput=sync;sync();
+  form.onsubmit=async event=>{
+   event.preventDefault();
+   const values=formData(form),items=targets();
+   if(box.disabled||!items.length)return;
+   if(values.last<=values.first){showError(form,Error(t('Druhý průchod musí být později ve stejném dni.')));return;}
+   const dialog=form.closest('dialog'),cancel=e=>e.preventDefault();
+   box.disabled=true;dialog.addEventListener('cancel',cancel);const dismiss=dialog.querySelector(':scope > .actions button');dismiss.disabled=true;
+   const failures=[],verify=[];
+   try{
+    for(const item of items){
+     const body={employment_id:item.id,only_if_empty:true};
+     try{
+      if(plan)await api(adminBase()+'shift-plan',{method:'PUT',body:{...body,date:item.date,arrival_time:values.first,departure_time:values.last,status:null}});
+      else await api(adminBase()+'attendance/events',{method:'POST',body:{...body,occurred_at:item.date+'T'+values.first+':00',paired_occurred_at:item.date+'T'+values.last+':00'}});
+      verify.push(item);
+     }catch(err){
+      if(err.uncertain)verify.push(item);
+      else failures.push(personName(rows.find(row=>row.employment_id===item.id))+' · '+item.date+' · '+err.message);
+     }
+    }
+    const query=new URLSearchParams({year,month});
+    const snapshot=await api(adminBase()+(plan?'shift-plan?':'attendance/month?')+query);
+    const fresh=new Map((plan?snapshot.rows:snapshot.data).map(row=>[row.employment_id,row]));
+    let verified=0;
+    const time=value=>new Date(value).toLocaleTimeString('en-GB',{timeZone:'Europe/Prague',hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
+    for(const item of verify){
+     const day=fresh.get(item.id)?.days.find(day=>day.date===item.date);
+     if(day&&(plan?day.arrival_time?.slice(0,5)===values.first&&day.departure_time?.slice(0,5)===values.last:
+      day.events.some(e=>time(e.occurred_at)===values.first)&&day.events.some(e=>time(e.occurred_at)===values.last)))verified++;
+     else failures.push(item.date+' · '+personName(rows.find(row=>row.employment_id===item.id))+' · '+t('Výsledek nebyl ověřen.'));
+    }
+    result.replaceChildren(notice(t('Ověřené zápisy: ')+verified+' / '+items.length),...failures.map(message=>notice(message,'warning')));
+    await render();
+   }catch(err){showError(result,err);}
+   finally{dialog.removeEventListener('cancel',cancel);dismiss.disabled=false;}
+  };
+  return form;
+ });
+}
+
+function personName(row){return row.user_name??row.employment_label??row.display_label;}
+function teamWorkbench(main,rows,choices,ids,kind,saveSelection){
+ const picker=el('div',{}),open=button(t('Vybrat úvazky'),()=>chooser(picker,choices,ids,saveSelection));
+ const controls=el('div',{class:'team-controls'},monthBar(),el('div',{class:'actions'},el('span',{class:'badge'},t('Vybráno úvazků: ')+rows.length),open,rows.length?button(t('Hromadné zadání'),()=>batchEntry(rows,kind),'primary'):null));
+ main.append(panel(t('Zobrazené úvazky'),[controls,picker],kind==='plan'?'group-plan':'attendance'));
+ if(!rows.length&&kind==='attendance')main.append(notice(t('Ve výběru není žádný úvazek.')));
+ const detail=rows.find(row=>row.employment_id===workspace.detail);
+ if(rows.length<=1||detail){
+  if(detail&&rows.length>1)main.append(button(t('Zpět na přehled'),()=>{workspace.detail=null;render();}));
+  return detail?[detail]:rows;
+ }
+ const dates=[...new Set(rows.flatMap(row=>row.days.map(day=>day.date)))].sort();
+ const dayHeader=date=>{const local=new Date(date+'T12:00:00');return el('div',{class:'team-date'},el('small',{},local.toLocaleDateString(locale,{weekday:'short'})),local.toLocaleDateString(locale,{day:'numeric',month:'numeric'}));};
+ const matrix=table([t('Úvazek'),...dates.map(dayHeader)],rows.map(row=>{
+  const byDate=new Map(row.days.map(day=>[day.date,day]));
+  const total=kind==='plan'?row.summary?.planned_hours:row.worked?.total?.hours;
+  const openDetail=async date=>{
+   workspace.detail=row.employment_id;await render();
+   if(typeof date==='string'){
+    const target=document.querySelector('[data-day-key="'+row.employment_id+':'+date+'"]');
+    target?.focus({preventScroll:true});target?.scrollIntoView({block:'center'});
+   }
+  };
+  const identity=el('div',{class:'team-person'},button(personName(row),openDetail),
+   el('small',{},row.employment_title??row.title??employmentNames[row.employment_type]),el('strong',{},hours(total)));
+  return [identity,...dates.map(date=>byDate.has(date)?teamDay(row,byDate.get(date),kind,openDetail):'—')];
+ }));
+ matrix.classList.add('team-matrix');
+ main.append(panel(kind==='plan'?t('Plán služeb'):t('Skutečná docházka'),matrix,kind==='plan'?'group-plan':'attendance'));
+ return [];
+}
+function teamDay(row,day,kind,openDetail){
+ const plan=kind==='plan',events=day.events??[],id=row.employment_id;
+ const locked=(plan?row.shift_plan_locked:row.attendance_locked)||day.is_within_employment_period===false;
+ const status=day.effective_status??day.status;
+ if(status)return el('span',{class:'badge'},statuses[status]??status);
+ const fields=[0,1].map(index=>{
+  const event=index===0?events[0]:events.length>1?events.at(-1):null;
+  const value=plan?(index===0?day.arrival_time:day.departure_time):event?new Date(event.occurred_at).toLocaleTimeString(locale,{timeZone:'Europe/Prague',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}):'';
+  return clock(value,{key:id+':'+day.date,disabled:locked,label:day.date+' '+t('Průchod ')+(index+1)+t(' úvazek ')+id,save:async next=>{
+   if(plan){await api(adminBase()+'shift-plan',{method:'PUT',body:{employment_id:id,date:day.date,arrival_time:index===0?next:day.arrival_time,departure_time:index===1?next:day.departure_time,status:null}});return;}
+   const path=adminBase()+'attendance/events'+(event?'/'+event.id:'');
+   if(next)await api(path,{method:event?'PUT':'POST',body:{employment_id:id,occurred_at:day.date+'T'+next+':00'}});
+   else if(event)await api(path,{method:'DELETE'});
+  }});
+ });
+ return el('div',{class:'team-day'},fields,events.length>2?button('+'+(events.length-2),()=>openDetail(day.date)):null);
+}
+
 async function groups(){
  const main=heading('dochazka.admin.groups',t('Skupiny úvazků'),t('Skupiny sdílejí plán služeb. Docházka a přístupy k dalším úvazkům zůstávají oddělené.'));const {groups}=await api('api/v1/admin/employment-groups');
  const editor=async group=>{const {available_employments}=await api('api/v1/admin/shift-plan?'+monthQuery());modal(group?t('Upravit skupinu'):t('Nová skupina'),close=>{const form=el('form',{},field(t('Název'),'name','text',group?.name??'',{required:true}),available_employments.map(e=>el('label',{class:'check-field'},el('input',{name:'employment',type:'checkbox',value:e.id,checked:!!group?.members.some(m=>m.employment_id===e.id)}),e.display_label)),el('button',{type:'submit',class:'primary'},t('Uložit')));form.addEventListener('submit',async e=>{e.preventDefault();try{const name=formData(form).name,ids=[...form.querySelectorAll('[name=employment]:checked')].map(n=>+n.value);if(group){await api('api/v1/admin/employment-groups/'+group.id,{method:'PUT',body:{name}});await api('api/v1/admin/employment-groups/'+group.id+'/members',{method:'PUT',body:{employment_ids:ids}});}else await api('api/v1/admin/employment-groups',{method:'POST',body:{name,employment_ids:ids}});close();await render();}catch(err){showError(form,err);}});return form;});};

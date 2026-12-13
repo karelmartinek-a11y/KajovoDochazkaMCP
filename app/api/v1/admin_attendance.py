@@ -50,6 +50,7 @@ class AdminAttendanceEventIn(BaseModel):
     employment_id: int
     occurred_at: datetime
     paired_occurred_at: datetime | None = None
+    only_if_empty: bool = False
 
     @field_validator("occurred_at", "paired_occurred_at")
     @classmethod
@@ -305,6 +306,10 @@ def create_event(
             select(AttendanceEvent).where(AttendanceEvent.employment_id == employment.id)
         ).scalars()
     )
+    if body.only_if_empty and any(
+        prague_now(item.occurred_at).date() in mutation_dates for item in existing_events
+    ):
+        raise_api_error(409, "attendance_day_occupied", "Den již obsahuje průchody.")
     before_intervals = interval_signatures(existing_events)
     event = AttendanceEvent(
         employment_id=employment.id, occurred_at=body.occurred_at

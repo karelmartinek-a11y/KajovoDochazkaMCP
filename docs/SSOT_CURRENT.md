@@ -2103,3 +2103,17 @@ browserového vstupu a přesný reprodukovatelný balíček bez původního UI.
 Produkční smoke zatím nebyl spuštěný. Úplné designové/jazykové/tiskové
 řady, nezávislý designový verdikt, GitHub a koordinované nasazení zůstávají
 otevřené. Produkční Nginx, účty, úvazky a relace se tímto krokem nezměnily.
+
+### Hromadné zadání ve webové Docházce CML
+
+Správce vybere úvazky pomocí hledání a zaškrtávacích polí. Výběr plánu
+patří ke konkrétnímu měsíci, výběr skutečné docházky k otevřenému pohledu.
+Pro více úvazků zobrazí společná matice u jména měsíční hodiny od backendu.
+Kliknutím na jméno otevře původní měsíční detail se všemi průchody a zámkem.
+
+Hromadné zadání vyplňuje prázdné dny ve zvoleném rozsahu v zobrazeném měsíci.
+Docházka použije původní POST páru průchodů, plán původní PUT jedné směny.
+Obě operace přijímají volitelné `only_if_empty` (výchozí false). Při true
+ověří prázdný den pod zámkem úvazku a při mezitím provedeném zápisu
+vrátí 409. Každý den se uloží samostatně. UI po dokončení načte skutečný
+měsíc a ukáže ověřený počet a případné chyby konkrétních osob a dnů.

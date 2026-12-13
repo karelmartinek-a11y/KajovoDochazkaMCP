@@ -2506,3 +2506,28 @@ def test_native_plan_pdf_paginates_six_profiles_and_uses_readable_labels(monkeyp
         assert any("Pracovní smlouva" in text for text in drawn_text)
         assert not any("KájovoDagmar" in text or "WORK_CONTRACT" in text for text in drawn_text)
         assert any("P plán" in text for text in drawn_text)
+
+
+def test_bulk_entry_preserves_days_filled_since_selection() -> None:
+    engine = create_engine("sqlite+pysqlite:///:memory:")
+    Base.metadata.create_all(engine)
+    with Session(engine) as db:
+        employment = _employment(db)
+        attendance = AdminAttendanceEventIn(
+            employment_id=employment.id, occurred_at=datetime(2026, 8, 3, 8),
+            paired_occurred_at=datetime(2026, 8, 3, 16), only_if_empty=True,
+        )
+        plan = ShiftPlanUpsertIn(
+            employment_id=employment.id, date="2026-08-03", arrival_time="08:00",
+            departure_time="16:00", only_if_empty=True,
+        )
+        admin_create_event(attendance, db=db)
+        _admin_upsert_shift_plan_impl(db, plan)
+        with pytest.raises(HTTPException) as conflict:
+            admin_create_event(attendance, db=db)
+        assert conflict.value.status_code == 409
+        with pytest.raises(HTTPException) as conflict:
+            _admin_upsert_shift_plan_impl(db, plan.model_copy(update={"arrival_time": "09:00"}))
+        assert conflict.value.status_code == 409
+        assert len(db.scalars(select(AttendanceEvent)).all()) == 2
+        assert db.scalars(select(ShiftPlan)).one().arrival_time == "08:00"

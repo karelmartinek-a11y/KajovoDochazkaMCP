@@ -141,7 +141,7 @@ async function stableScroll(browser,width,view){
   await page.addStyleTag({content:'body{padding-top:900px!important;padding-bottom:900px!important}.table-scroll{overflow:auto!important;max-height:300px!important}.table-scroll table{min-width:1800px!important}'});
   await field.fill('930');
   const position=()=>page.evaluate(()=>{
-   const box=document.querySelector('.table-scroll');return [window.scrollY,box.scrollLeft,box.scrollTop];
+   const box=globalThis.document.querySelector('.table-scroll');return [globalThis.scrollY,box.scrollLeft,box.scrollTop];
   });
   await field.evaluate(n=>{n.scrollIntoView({block:'center'});n.closest('.table-scroll').scrollLeft=55;});
   const before=await position();assert.ok(before.every(v=>v>0));
@@ -340,10 +340,50 @@ async function visibleMonthlyMetrics(browser,width){
  }finally{await f.close();}
 }
 
+async function teamEntry(browser,width,kind){
+ const writes=[];
+ let date,rows;
+ const f=await fixture(browser,width,kind,({path,url,request})=>{
+  if(!rows){
+   date=dateOf(url);
+   rows=['Anna','Zdeněk','Petr'].map((name,index)=>({
+    ...row(name,date),employment_id:index+1,attendance_locked:index===2,shift_plan_locked:index===2,
+    days:[{date,events:[],worked:{},is_within_employment_period:true,arrival_time:null,departure_time:null}],
+   }));
+  }
+  if(request.method()==='GET')return kind==='attendance'?{data:rows}:{
+   rows,available_employments:rows.map(r=>({id:r.employment_id,display_label:r.user_name})),selected_employment_ids:[1,2,3]};
+  const body=request.postDataJSON();writes.push(body);assert.equal(body.only_if_empty,true);
+  assert.equal(path,kind==='attendance'?'api/v1/admin/attendance/events':'api/v1/admin/shift-plan');
+  const day=rows[body.employment_id-1].days[0];
+  if(kind==='attendance')day.events=[body.occurred_at,body.paired_occurred_at].map((s,i)=>({id:i+1,occurred_at:new Date(s+ (new Date(date+'T12:00:00Z').toLocaleTimeString('en-GB',{timeZone:'Europe/Prague'}).startsWith('14')?'+02:00':'+01:00')).toISOString()}));
+  else Object.assign(day,{arrival_time:body.arrival_time,departure_time:body.departure_time});
+  return {ok:true};
+ },true);
+ try{
+  const {page}=f;
+  await expect(page.locator('.team-matrix tbody tr')).toHaveCount(3);
+  await page.getByRole('button',{name:'Vybrat úvazky'}).click();
+  await page.getByRole('searchbox').fill('zdenek');
+  await expect(page.getByRole('checkbox')).toHaveCount(1);
+  await page.getByRole('button',{name:'Zavřít'}).click();
+  await page.getByRole('button',{name:'Hromadné zadání'}).click();
+  const dialog=page.getByRole('dialog');
+  for(const name of ['start','end'])await dialog.locator('[name='+name+']').fill(date);
+  await dialog.getByLabel('Průchod 1').fill('08:00');
+  await dialog.getByLabel('Průchod 2').fill('16:00');
+  await dialog.getByRole('button',{name:'Vyplnit prázdné dny'}).click();
+  await expect(dialog).toContainText('Ověřené zápisy: 2 / 2');
+  assert.deepEqual(writes.map(r=>r.employment_id),[1,2]);
+ }finally{await f.close();}
+}
+
 for(const engine of (process.env.CML_BROWSER_ENGINES??'chromium').split(',')){
  assert.ok(['chromium','webkit'].includes(engine));
  const browser=await ({chromium,webkit}[engine]).launch();
  try{for(const width of [1440,390])for(const [name,test] of [
+  ['team-entry-attendance',b=>teamEntry(b,width,'attendance')],
+  ['team-entry-plan',b=>teamEntry(b,width,'plan')],
   ['scroll-plan',b=>stableScroll(b,width,'plan')],
   ['scroll-attendance',b=>stableScroll(b,width,'attendance')],
   ['group-period',b=>stalePeriod(b,width,'groups')],

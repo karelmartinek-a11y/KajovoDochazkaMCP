@@ -1,5 +1,17 @@
 // Authored UI text only. User data, routes and backend values are never translated.
 export const translations={
+  "Hromadné zadání": ["Bulk entry", "Hromadné zadanie", "Sammeleintrag", "सामूहिक प्रविष्टि", "Масове введення", "കൂട്ടമായി രേഖപ്പെടുത്തുക"],
+  "Hledat osobu nebo úvazek": ["Search people or employments", "Hľadať osobu alebo úväzok", "Person oder Beschäftigung suchen", "व्यक्ति या नियुक्ति खोजें", "Пошук особи або зайнятості", "വ്യക്തിയെയോ ജോലിയെയോ തിരയുക"],
+  "Vybrat zobrazené": ["Select shown", "Vybrať zobrazené", "Angezeigte auswählen", "दिखाए गए चुनें", "Вибрати показані", "ദൃശ്യമായവ തിരഞ്ഞെടുക്കുക"],
+  "Zpět na přehled": ["Back to overview", "Späť na prehľad", "Zur Übersicht", "अवलोकन पर वापस जाएँ", "До огляду", "അവലോകനത്തിലേക്ക് മടങ്ങുക"],
+  "Vyplnit prázdné dny": ["Fill empty days", "Vyplniť prázdne dni", "Leere Tage ausfüllen", "खाली दिन भरें", "Заповнити порожні дні", "ഒഴിഞ്ഞ ദിവസങ്ങൾ പൂരിപ്പിക്കുക"],
+  "Od": ["From", "Od", "Von", "से", "Від", "മുതൽ"],
+  "Do": ["Through", "Do", "Bis", "तक", "До", "വരെ"],
+  "Prázdné dny: ": ["Empty days: ", "Prázdne dni: ", "Leere Tage: ", "खाली दिन: ", "Порожні дні: ", "ഒഴിഞ്ഞ ദിവസങ്ങൾ: "],
+  "Ověřené zápisy: ": ["Verified entries: ", "Overené zápisy: ", "Geprüfte Einträge: ", "सत्यापित प्रविष्टियाँ: ", "Перевірені записи: ", "സ്ഥിരീകരിച്ച രേഖകൾ: "],
+  "Výsledek nebyl ověřen.": ["The result could not be verified.", "Výsledok nebol overený.", "Ergebnis nicht bestätigt.", "परिणाम की पुष्टि नहीं हुई।", "Результат не підтверджено.", "ഫലം സ്ഥിരീകരിക്കാനായില്ല."],
+  "Druhý průchod musí být později ve stejném dni.": ["The second time must be later on the same day.", "Druhý priechod musí byť neskôr v rovnaký deň.", "Die zweite Zeit muss am selben Tag später liegen.", "दूसरा समय उसी दिन बाद में होना चाहिए।", "Другий час має бути пізнішим того самого дня.", "രണ്ടാമത്തെ സമയം അതേ ദിവസം പിന്നീടായിരിക്കണം."],
+
   " pro den ": [
     " for ",
     " pre deň ",

@@ -265,3 +265,28 @@ input[type="date"],input[type="month"],input[type="time"]{color-scheme:dark}
 html[lang=ml],html[lang=ml] .print-paper{font-family:Montserrat,"Noto Sans Malayalam",sans-serif;line-height:1.55}
 html[lang=ml] :is(button,.button,label,h1,h2,h3,th){overflow-wrap:anywhere}
 .native-language select{font-family:Montserrat,"Noto Sans Malayalam",sans-serif}
+
+.team-controls,.people-picker .actions{display:flex;align-items:center;justify-content:space-between;gap:.75rem;flex-wrap:wrap}
+.team-controls .toolbar,.team-controls .actions{margin:0}
+.people-picker{min-width:0;margin:1.2rem 0 0;padding:1rem;border:1px solid var(--line);border-radius:8px}
+.people-picker legend{padding:0 .4rem;font-weight:700}
+.people-picker .actions{justify-content:flex-start;margin:.75rem 0}
+.people-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,18rem),1fr));gap:.5rem}
+.people-option{display:flex;align-items:center;gap:.7rem;min-height:44px;background:var(--input);padding:.6rem .8rem;border:1px solid var(--line);border-radius:6px;cursor:pointer}
+.people-option:has(:checked){border-color:var(--accent)}
+.people-option input{flex:none}
+#content .team-matrix.table-scroll{max-height:none;overflow-x:auto}
+.team-person{width:clamp(7.5rem,15vw,16rem);display:grid;gap:.25rem;white-space:normal}
+.team-person button{justify-self:start;text-align:start;padding:0!important;border:0;line-height:1.3}
+.team-person strong{color:var(--text);font-variant-numeric:tabular-nums}
+.team-person small{color:var(--muted)}
+.team-day,.team-date{display:grid;gap:3px;justify-items:center}
+.team-day .clock{width:4.7rem;font-variant-numeric:tabular-nums}
+.team-day button{min-height:20px!important;padding:0 .5rem}
+.team-matrix td{vertical-align:top}
+.team-matrix th:first-child,.team-matrix td:first-child{box-shadow:1px 0 var(--line)}
+@media(max-width:600px){.team-controls{align-items:stretch}.team-controls .actions{width:100%;justify-content:space-between}.team-matrix td:first-child{min-width:7rem}.team-matrix .team-person{width:7rem}}
+.batch-form fieldset{border:0;margin:0;padding:0;min-width:0}
+.batch-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.75rem}
+.batch-form .field{min-width:0}
+@media screen{#content .panel .panel-body>.team-matrix.table-scroll:not(.print-paper .table-scroll){max-height:none}}
