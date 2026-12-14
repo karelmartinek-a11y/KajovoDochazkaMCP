@@ -248,6 +248,16 @@ class AttendanceOAuth(
             return None
         return RefreshToken.model_validate({**values, "token": refresh_token})
 
+    def issue_flow_token(self) -> str:
+        from sqlalchemy import delete
+
+        with self.sessions() as db, db.begin():
+            db.execute(delete(AttendanceOAuthGrant).where(AttendanceOAuthGrant.expires_at <= int(time.time())))
+            return _put(db, "access", secrets.token_urlsafe(32), 300, {
+                "client_id": "kajovoflow", "scopes": list(SCOPES),
+                "resource": RESOURCE, "subject": OWNER,
+            })
+
     async def load_access_token(self, token: str) -> AccessToken | None:
         values = await run_in_threadpool(self._load, "access", token)
         return (

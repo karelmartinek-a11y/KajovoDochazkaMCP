@@ -205,7 +205,14 @@ class AttendanceMCP:
 
         async def token(request: Request) -> Response:
             if request.method == "POST":
-                resources = (await request.form()).getlist("resource")
+                form = await request.form()
+                if "client_credentials" in form.getlist("grant_type"):
+                    from app.security.flow_grant import issue_flow
+
+                    return await issue_flow(
+                        request, {k: form.getlist(k) for k in form}, self.provider, RESOURCE, SCOPES
+                    )
+                resources = form.getlist("resource")
                 if resources and resources != [RESOURCE]:
                     return JSONResponse({"error": "invalid_target"}, status_code=400)
             return cast(Response, await token_handler.handle(request))
@@ -228,7 +235,8 @@ class AttendanceMCP:
                 mode="json", exclude_none=True
             )
             data.update(
-                token_endpoint_auth_methods_supported=["none"],
+                grant_types_supported=["authorization_code", "refresh_token", "client_credentials"],
+                token_endpoint_auth_methods_supported=["none", "client_secret_basic"],
                 revocation_endpoint_auth_methods_supported=["none"],
                 authorization_response_iss_parameter_supported=True,
             )
