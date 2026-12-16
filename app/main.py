@@ -150,7 +150,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     app = FastAPI(
         title=APP_NAME_LONG,
-        version="1.0.0",
+        version="1.0.1",
         docs_url=None if settings.disable_docs else "/api/docs",
         redoc_url=None,
         openapi_url=None if settings.disable_docs else "/api/openapi.json",

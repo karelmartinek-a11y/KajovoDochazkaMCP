@@ -11,7 +11,7 @@ DIGEST = Path("/etc/dagmar/flow-client.sha256")
 CLIENT = "kajovoflow"
 
 
-async def issue_flow(request, fields, provider, resource, scopes):
+async def issue_flow(request, fields, provider, resource, scopes) -> JSONResponse:
     headers = {"Cache-Control": "no-store", "Pragma": "no-cache"}
     scheme, _, encoded = request.headers.get("authorization", "").partition(" ")
     try:

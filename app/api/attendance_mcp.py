@@ -33,6 +33,7 @@ from starlette.responses import JSONResponse, Response
 from starlette.routing import Route
 from starlette.types import Receive, Scope, Send
 
+from app import __version__
 from app.api.deps import PortalUserAuth
 from app.api.v1.admin_export import ShiftPlanPdfRequestIn, build_csv_or_zip, build_pdf_export
 from app.db.models import InstanceStatus, PortalUser
@@ -166,7 +167,7 @@ class AttendanceMCP:
         self.provider = AttendanceOAuth(sessions)
         self.server = MCPServer(
             "KájovoDocházka",
-            version="1.0.0",
+            version=__version__,
             instructions="Najdi úvazek pro měsíc. Docházka vrací souhrn a na vyžádání dny. "
             "Skupinový přehled obsahuje plán směn.",
             subscriptions=False,
@@ -444,7 +445,7 @@ class AttendanceMCP:
         return self._read(lambda db, _reader: operation(db, actor.subject))
 
     def _register_read_tools(self) -> None:
-        @self.server.tool(annotations=READ)
+        @self.server.tool(meta={"hcasc.cz/applicationVersion": __version__}, annotations=READ)
         async def attendance_month_get(
             employment_id: Identifier,
             year: Year,
@@ -466,7 +467,7 @@ class AttendanceMCP:
                 ),
             )
 
-        @self.server.tool(annotations=READ)
+        @self.server.tool(meta={"hcasc.cz/applicationVersion": __version__}, annotations=READ)
         async def attendance_employments_list(
             year: Year,
             month: Month,
@@ -488,7 +489,7 @@ class AttendanceMCP:
                 ),
             )
 
-        @self.server.tool(annotations=READ)
+        @self.server.tool(meta={"hcasc.cz/applicationVersion": __version__}, annotations=READ)
         async def shift_groups_list(
             year: Year, month: Month, after: After = 0, limit: PageSize = 10
         ) -> reads.GroupPage:
@@ -505,7 +506,7 @@ class AttendanceMCP:
                 ),
             )
 
-        @self.server.tool(annotations=READ)
+        @self.server.tool(meta={"hcasc.cz/applicationVersion": __version__}, annotations=READ)
         async def shift_group_month_get(
             group_id: Identifier,
             year: Year,
@@ -530,12 +531,12 @@ class AttendanceMCP:
             )
 
     def _register_write_tools(self) -> None:
-        @self.server.tool(annotations=READ)
+        @self.server.tool(meta={"hcasc.cz/applicationVersion": __version__}, annotations=READ)
         async def attendance_operation_get(operation_id: UUID4) -> AttendanceOperationOut:
             """Ověř výsledek vlastní operace. Při opakování použij stejné operation_id."""
             return await run_in_threadpool(self._operation_status, operation_id)
 
-        @self.server.tool(annotations=WRITE)
+        @self.server.tool(meta={"hcasc.cz/applicationVersion": __version__}, annotations=WRITE)
         async def attendance_event_create(
             operation_id: UUID4,
             employment_id: Identifier,
@@ -564,7 +565,7 @@ class AttendanceMCP:
                 ),
             )
 
-        @self.server.tool(annotations=UPDATE)
+        @self.server.tool(meta={"hcasc.cz/applicationVersion": __version__}, annotations=UPDATE)
         async def attendance_event_update(
             operation_id: UUID4,
             employment_id: Identifier,
@@ -588,7 +589,7 @@ class AttendanceMCP:
                 ),
             )
 
-        @self.server.tool(annotations=UPDATE)
+        @self.server.tool(meta={"hcasc.cz/applicationVersion": __version__}, annotations=UPDATE)
         async def attendance_event_delete(
             operation_id: UUID4,
             employment_id: Identifier,
@@ -612,7 +613,7 @@ class AttendanceMCP:
                 ),
             )
 
-        @self.server.tool(annotations=UPDATE)
+        @self.server.tool(meta={"hcasc.cz/applicationVersion": __version__}, annotations=UPDATE)
         async def attendance_month_lock_set(
             operation_id: UUID4,
             employment_id: Identifier,
@@ -633,7 +634,7 @@ class AttendanceMCP:
                 ),
             )
 
-        @self.server.tool(annotations=UPDATE)
+        @self.server.tool(meta={"hcasc.cz/applicationVersion": __version__}, annotations=UPDATE)
         async def attendance_day_status_set(
             operation_id: UUID4,
             employment_id: Identifier,
@@ -663,7 +664,7 @@ class AttendanceMCP:
                 ),
             )
 
-        @self.server.tool(annotations=UPDATE)
+        @self.server.tool(meta={"hcasc.cz/applicationVersion": __version__}, annotations=UPDATE)
         async def shift_plan_update(
             operation_id: UUID4,
             employment_id: Identifier,
@@ -698,7 +699,7 @@ class AttendanceMCP:
                 ),
             )
 
-        @self.server.tool(annotations=UPDATE)
+        @self.server.tool(meta={"hcasc.cz/applicationVersion": __version__}, annotations=UPDATE)
         async def shift_plan_day_status_set(
             operation_id: UUID4,
             employment_id: Identifier,
@@ -728,7 +729,7 @@ class AttendanceMCP:
             )
 
     def _register_group_tools(self) -> None:
-        @self.server.tool(annotations=READ)
+        @self.server.tool(meta={"hcasc.cz/applicationVersion": __version__}, annotations=READ)
         async def employment_group_get(
             group_id: Identifier,
             after: After = 0,
@@ -740,7 +741,7 @@ class AttendanceMCP:
                 lambda db, _actor: groups.group_details(db, group_id, after, limit),
             )
 
-        @self.server.tool(annotations=WRITE)
+        @self.server.tool(meta={"hcasc.cz/applicationVersion": __version__}, annotations=WRITE)
         async def employment_group_create(
             operation_id: UUID4,
             name: GroupName,
@@ -756,7 +757,7 @@ class AttendanceMCP:
                 lambda db, _reader, actor: groups.create(db, actor, name, employment_ids),
             )
 
-        @self.server.tool(annotations=UPDATE)
+        @self.server.tool(meta={"hcasc.cz/applicationVersion": __version__}, annotations=UPDATE)
         async def employment_group_rename(
             operation_id: UUID4,
             group_id: Identifier,
@@ -773,7 +774,7 @@ class AttendanceMCP:
                 lambda db, _reader, actor: groups.rename(db, actor, group_id, name, expected_name),
             )
 
-        @self.server.tool(annotations=UPDATE)
+        @self.server.tool(meta={"hcasc.cz/applicationVersion": __version__}, annotations=UPDATE)
         async def employment_group_members_set(
             operation_id: UUID4,
             group_id: Identifier,
@@ -803,7 +804,7 @@ class AttendanceMCP:
                 ),
             )
 
-        @self.server.tool(annotations=UPDATE)
+        @self.server.tool(meta={"hcasc.cz/applicationVersion": __version__}, annotations=UPDATE)
         async def employment_group_delete(
             operation_id: UUID4,
             group_id: Identifier,
@@ -827,7 +828,7 @@ class AttendanceMCP:
             )
 
     def _register_export_tools(self) -> None:
-        @self.server.tool(annotations=READ)
+        @self.server.tool(meta={"hcasc.cz/applicationVersion": __version__}, annotations=READ)
         async def attendance_report_export(
             year: Year,
             month: Month,
@@ -847,7 +848,7 @@ class AttendanceMCP:
 
             return await run_in_threadpool(self._read_admin, export)
 
-        @self.server.tool(annotations=READ)
+        @self.server.tool(meta={"hcasc.cz/applicationVersion": __version__}, annotations=READ)
         async def shift_plan_export(
             year: Year,
             month: Month,

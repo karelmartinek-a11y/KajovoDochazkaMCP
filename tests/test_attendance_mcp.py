@@ -195,7 +195,9 @@ def test_owner_oauth_mcp_pkce_audience_and_revocation(tmp_path, monkeypatch, man
             async with streamable_http_client(RESOURCE, http_client=http) as (reader, writer, *_):
                 async with ClientSession(reader, writer) as sdk:
                     await sdk.initialize()
-                    names = {tool.name for tool in (await sdk.list_tools()).tools}
+                    tools = (await sdk.list_tools()).tools
+                    assert tools and all(t.meta["hcasc.cz/applicationVersion"] == "1.0.1" for t in tools)
+                    names = {tool.name for tool in tools}
                     assert names == ADMIN_READ_TOOLS | (
                         MANAGE_TOOLS | ADMIN_WRITE_TOOLS if manage else set()
                     ) | {
