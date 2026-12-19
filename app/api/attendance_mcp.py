@@ -39,11 +39,9 @@ from app.api.v1.admin_export import ShiftPlanPdfRequestIn, build_csv_or_zip, bui
 from app.db.models import InstanceStatus, PortalUser
 from app.security.attendance_oauth import (
     CML,
-    ISSUER,
     ORIGIN,
     OWNER,
     READ_SCOPE,
-    RESOURCE,
     SCOPES,
     AttendanceOAuth,
     has_manage_access,
@@ -162,9 +160,12 @@ async def _scope_catalog(
 
 
 class AttendanceMCP:
-    def __init__(self, sessions: Callable[[], Session]) -> None:
+    def __init__(self, sessions: Callable[[], Session], origin: str = ORIGIN) -> None:
+        self.origin = origin
+        self.resource = origin + "/mcp"
+        self.issuer = origin + ISSUER_PATH
         self.sessions = sessions
-        self.provider = AttendanceOAuth(sessions)
+        self.provider = AttendanceOAuth(sessions, origin)
         self.server = MCPServer(
             "KájovoDocházka",
             version=__version__,
@@ -183,8 +184,13 @@ class AttendanceMCP:
             json_response=True,
             max_request_body_size=65_536,
             transport_security=TransportSecuritySettings(
-                allowed_hosts=["dagmar.hcasc.cz", "testserver", "localhost:*", "127.0.0.1:*"],
-                allowed_origins=[ORIGIN, CML, "https://chatgpt.com"],
+                allowed_hosts=[
+                    origin.removeprefix("https://"),
+                    "testserver",
+                    "localhost:*",
+                    "127.0.0.1:*",
+                ],
+                allowed_origins=[self.origin, CML, "https://chatgpt.com"],
             ),
         )
 
@@ -193,7 +199,7 @@ class AttendanceMCP:
             enabled=True, valid_scopes=list(SCOPES), default_scopes=[READ_SCOPE]
         )
         revocation = RevocationOptions(enabled=True)
-        issuer = AnyHttpUrl(ISSUER)
+        issuer = AnyHttpUrl(self.issuer)
         sdk_routes = create_auth_routes(
             self.provider,
             issuer,
@@ -211,10 +217,14 @@ class AttendanceMCP:
                     from app.security.flow_grant import issue_flow
 
                     return await issue_flow(
-                        request, {k: form.getlist(k) for k in form}, self.provider, RESOURCE, SCOPES
+                        request,
+                        {k: form.getlist(k) for k in form},
+                        self.provider,
+                        self.resource,
+                        SCOPES,
                     )
                 resources = form.getlist("resource")
-                if resources and resources != [RESOURCE]:
+                if resources and resources != [self.resource]:
                     return JSONResponse({"error": "invalid_target"}, status_code=400)
             return cast(Response, await token_handler.handle(request))
 
@@ -271,7 +281,7 @@ class AttendanceMCP:
                 name="attendance_oauth_metadata",
             ),
             *create_protected_resource_routes(
-                AnyHttpUrl(RESOURCE),
+                AnyHttpUrl(self.resource),
                 [issuer],
                 scopes_supported=list(SCOPES),
                 resource_name="KájovoDocházka",
@@ -296,7 +306,7 @@ class AttendanceMCP:
         headers = Headers(scope=scope)
         origins = headers.getlist("origin")
         if origins and (
-            len(origins) != 1 or origins[0] not in (ORIGIN, CML, "https://chatgpt.com")
+            len(origins) != 1 or origins[0] not in (self.origin, CML, "https://chatgpt.com")
         ):
             await JSONResponse({"error": "invalid_origin"}, status_code=403)(scope, receive, send)
             return
@@ -321,13 +331,11 @@ class AttendanceMCP:
             )
             if (
                 authenticated is None
-                or authenticated.resource != RESOURCE
+                or authenticated.resource != self.resource
                 or authenticated.subject != OWNER
                 or READ_SCOPE not in authenticated.scopes
             ):
-                challenge = (
-                    f'Bearer resource_metadata="{ORIGIN}{RESOURCE_METADATA}", scope="{READ_SCOPE}"'
-                )
+                challenge = f'Bearer resource_metadata="{self.origin}{RESOURCE_METADATA}", scope="{READ_SCOPE}"'
                 await JSONResponse(
                     {"error": "invalid_token"},
                     status_code=401,

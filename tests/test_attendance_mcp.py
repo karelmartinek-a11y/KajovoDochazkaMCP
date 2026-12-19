@@ -40,12 +40,10 @@ from app.db.models import (
 from app.db.session import get_db
 from app.security.attendance_oauth import (
     CML,
-    ISSUER,
     MANAGE_SCOPE,
     ORIGIN,
     OWNER,
     READ_SCOPE,
-    RESOURCE,
 )
 from app.security.cml_web import CmlWebBoundary
 from app.security.rate_limit import init_rate_limiting
@@ -67,14 +65,14 @@ def _signed(key, path, method, body, **claims):
     }
 
 
-def _prepare(monkeypatch, tmp_path, factory):
+def _prepare(monkeypatch, tmp_path, factory, origin=ORIGIN):
     key, jwks = fixture_key()
     keyfile = tmp_path / "cml-mcp-jwks.json"
     keyfile.write_text(json.dumps(jwks))
     monkeypatch.setenv("CML_WEB_JWKS_PATH", str(keyfile))
     app = FastAPI()
     init_rate_limiting(app)
-    mcp = AttendanceMCP(factory)
+    mcp = AttendanceMCP(factory, origin)
     app.router.routes.extend(mcp.routes())
     app.include_router(admin_export.router)
 
@@ -102,30 +100,35 @@ def _prepare(monkeypatch, tmp_path, factory):
         (True, "http://127.0.0.1:39761/mailai/callback"),
     ],
 )
-def test_owner_oauth_mcp_pkce_audience_and_revocation(tmp_path, monkeypatch, manage, callback):
+@pytest.mark.parametrize("origin", [ORIGIN, "https://kajovodochazka.hcasc.cz"])
+def test_owner_oauth_mcp_pkce_audience_and_revocation(
+    tmp_path, monkeypatch, manage, callback, origin
+):
+    issuer = origin + "/attendance-oauth"
+    resource = origin + "/mcp"
     scope = f"{READ_SCOPE} {MANAGE_SCOPE}" if manage else READ_SCOPE
     engine = create_engine(
         "sqlite://", connect_args={"check_same_thread": False}, poolclass=StaticPool
     )
     Base.metadata.create_all(engine)
-    app, mcp, key = _prepare(monkeypatch, tmp_path, sessionmaker(bind=engine))
+    app, mcp, key = _prepare(monkeypatch, tmp_path, sessionmaker(bind=engine), origin)
 
     async def run():
         async with (
             mcp.transport.router.lifespan_context(app),
             httpx2.AsyncClient(
                 transport=httpx2.ASGITransport(app),
-                base_url=ORIGIN,
+                base_url=origin,
             ) as http,
         ):
             unauth = await http.post("/mcp", json={})
             assert unauth.status_code == 401
-            assert RESOURCE.removesuffix("/mcp") in unauth.headers["www-authenticate"]
+            assert resource.removesuffix("/mcp") in unauth.headers["www-authenticate"]
             assert (await http.get(AUTH_METADATA)).json()[
                 "authorization_endpoint"
-            ] == ISSUER + "/authorize"
+            ] == issuer + "/authorize"
             registration = await http.post(
-                ISSUER + "/register",
+                issuer + "/register",
                 json={
                     "redirect_uris": [callback],
                     "token_endpoint_auth_method": "none",
@@ -138,13 +141,13 @@ def test_owner_oauth_mcp_pkce_audience_and_revocation(tmp_path, monkeypatch, man
             client_id = registration.json()["client_id"]
             verifier = "v" * 50
             started = await http.get(
-                ISSUER + "/authorize",
+                issuer + "/authorize",
                 params={
                     "client_id": client_id,
                     "response_type": "code",
                     "redirect_uri": callback,
                     "scope": scope,
-                    "resource": RESOURCE,
+                    "resource": resource,
                     "code_challenge_method": "S256",
                     "code_challenge": b64(hashlib.sha256(verifier.encode()).digest()),
                 },
@@ -182,21 +185,23 @@ def test_owner_oauth_mcp_pkce_audience_and_revocation(tmp_path, monkeypatch, man
                 "code": code,
                 "redirect_uri": callback,
                 "code_verifier": verifier,
-                "resource": RESOURCE,
+                "resource": resource,
             }
             assert (
-                await http.post(ISSUER + "/token", data={**payload, "resource": ORIGIN})
+                await http.post(issuer + "/token", data={**payload, "resource": origin})
             ).status_code == 400
-            exchange = await http.post(ISSUER + "/token", data=payload)
+            exchange = await http.post(issuer + "/token", data=payload)
             assert exchange.status_code == 200
             token = exchange.json()
-            assert (await http.post(ISSUER + "/token", data=payload)).status_code == 400
+            assert (await http.post(issuer + "/token", data=payload)).status_code == 400
             http.headers["Authorization"] = "Bearer " + token["access_token"]
-            async with streamable_http_client(RESOURCE, http_client=http) as (reader, writer, *_):
+            async with streamable_http_client(resource, http_client=http) as (reader, writer, *_):
                 async with ClientSession(reader, writer) as sdk:
                     await sdk.initialize()
                     tools = (await sdk.list_tools()).tools
-                    assert tools and all(t.meta["hcasc.cz/applicationVersion"] == "1.0.1" for t in tools)
+                    assert tools and all(
+                        t.meta["hcasc.cz/applicationVersion"] == "1.0.2" for t in tools
+                    )
                     names = {tool.name for tool in tools}
                     assert names == ADMIN_READ_TOOLS | (
                         MANAGE_TOOLS | ADMIN_WRITE_TOOLS if manage else set()
@@ -222,22 +227,22 @@ def test_owner_oauth_mcp_pkce_audience_and_revocation(tmp_path, monkeypatch, man
                 "grant_type": "refresh_token",
                 "client_id": client_id,
                 "refresh_token": token["refresh_token"],
-                "resource": RESOURCE,
+                "resource": resource,
             }
             if not manage:
                 assert (
                     await http.post(
-                        ISSUER + "/token",
+                        issuer + "/token",
                         data={**refresh_payload, "scope": f"{READ_SCOPE} {MANAGE_SCOPE}"},
                     )
                 ).status_code == 400
-            refreshed = await http.post(ISSUER + "/token", data=refresh_payload)
+            refreshed = await http.post(issuer + "/token", data=refresh_payload)
             assert refreshed.status_code == 200
             assert (await http.post("/mcp", json={})).status_code == 401
             token = refreshed.json()
             http.headers["Authorization"] = "Bearer " + token["access_token"]
             revoked = await http.post(
-                ISSUER + "/revoke",
+                issuer + "/revoke",
                 data={
                     "client_id": client_id,
                     "token": token["refresh_token"],

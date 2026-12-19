@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import re
 from pathlib import Path
 
 import pytest
@@ -67,7 +68,10 @@ def _find_forbidden_refs(root: Path, allowed: set[Path]) -> list[Path]:
     for path in _iter_text_files(root):
         relative = path.relative_to(root)
         content = path.read_text(encoding="utf-8", errors="ignore")
-        if FORBIDDEN_DOMAIN in content and relative not in allowed:
+        if (
+            re.search(r"(?<![a-z0-9-])" + re.escape(FORBIDDEN_DOMAIN), content, re.I)
+            and relative not in allowed
+        ):
             hits.append(relative)
     return sorted(hits)
 

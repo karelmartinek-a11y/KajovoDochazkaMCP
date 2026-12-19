@@ -30,6 +30,8 @@ from app.db.models import AttendanceOAuthClient, AttendanceOAuthGrant
 ORIGIN = "https://dagmar.hcasc.cz"
 ISSUER = ORIGIN + "/attendance-oauth"
 RESOURCE = ORIGIN + "/mcp"
+PUBLIC_ORIGIN = "https://kajovodochazka.hcasc.cz"
+RESOURCES = (RESOURCE, PUBLIC_ORIGIN + "/mcp")
 CML = "https://kajovocml.hcasc.cz"
 OWNER = "KRMAR78"
 READ_SCOPE = "attendance:read"
@@ -100,7 +102,7 @@ def has_manage_access(db: Session, digest: str) -> bool:
     return bool(
         row is not None
         and row.expires_at > int(time.time())
-        and row.payload["resource"] == RESOURCE
+        and row.payload["resource"] in RESOURCES
         and row.payload["subject"] == OWNER
         and MANAGE_SCOPE in row.payload["scopes"]
     )
@@ -120,7 +122,10 @@ def _lock_client(db: Session, client_id: str) -> bool:
 class AttendanceOAuth(
     OAuthAuthorizationServerProvider[AuthorizationCode, RefreshToken, AccessToken]
 ):
-    def __init__(self, sessions: Callable[[], Session]) -> None:
+    def __init__(self, sessions: Callable[[], Session], origin: str = ORIGIN) -> None:
+        if origin not in (ORIGIN, PUBLIC_ORIGIN):
+            raise ValueError("Invalid attendance origin")
+        self.resource = origin + "/mcp"
         self.sessions = sessions
 
     def _client(self, client_id: str) -> OAuthClientInformationFull | None:
@@ -156,7 +161,7 @@ class AttendanceOAuth(
         scopes = set(params.scopes or [READ_SCOPE])
         if (
             not _callback(str(params.redirect_uri))
-            or params.resource not in (None, RESOURCE)
+            or params.resource not in (None, self.resource)
             or READ_SCOPE not in scopes
             or not scopes <= set(SCOPES)
             or not re.fullmatch(r"[A-Za-z0-9_-]{43}", params.code_challenge)
@@ -176,6 +181,7 @@ class AttendanceOAuth(
                 {
                     "client_id": client.client_id,
                     "params": params.model_dump(mode="json"),
+                    "resource": self.resource,
                 },
             )
         return CML + "/sections/dochazka/oauth/consent#" + urlencode({"ticket": ticket})
@@ -193,6 +199,9 @@ class AttendanceOAuth(
             if row is None:
                 raise PermissionError("Připojení vypršelo.")
             params = AuthorizationParams.model_validate(row.payload["params"])
+            resource = row.payload.get("resource", RESOURCE)
+            if resource not in RESOURCES or params.resource not in (None, resource):
+                raise PermissionError("Invalid consent resource")
             code = _put(
                 db,
                 "code",
@@ -201,7 +210,7 @@ class AttendanceOAuth(
                 {
                     "client_id": row.payload["client_id"],
                     "scopes": params.scopes or [READ_SCOPE],
-                    "resource": RESOURCE,
+                    "resource": resource,
                     "subject": OWNER,
                     "code_challenge": params.code_challenge,
                     "redirect_uri": str(params.redirect_uri),
@@ -209,7 +218,7 @@ class AttendanceOAuth(
                 },
             )
             db.delete(row)
-        query = {"code": code, "iss": ISSUER}
+        query = {"code": code, "iss": resource.removesuffix("/mcp") + "/attendance-oauth"}
         if params.state is not None:
             query["state"] = params.state
         return str(params.redirect_uri) + "?" + urlencode(query)
@@ -228,7 +237,9 @@ class AttendanceOAuth(
     def _load(self, kind: str, value: str) -> dict[str, Any] | None:
         with self.sessions() as db:
             row = _grant(db, kind, value)
-            return {**row.payload, "expires_at": row.expires_at} if row else None
+            if row is None or row.payload.get("resource") != self.resource:
+                return None
+            return {**row.payload, "expires_at": row.expires_at}
 
     async def load_authorization_code(
         self,
@@ -252,11 +263,23 @@ class AttendanceOAuth(
         from sqlalchemy import delete
 
         with self.sessions() as db, db.begin():
-            db.execute(delete(AttendanceOAuthGrant).where(AttendanceOAuthGrant.expires_at <= int(time.time())))
-            return _put(db, "access", secrets.token_urlsafe(32), 300, {
-                "client_id": "kajovoflow", "scopes": list(SCOPES),
-                "resource": RESOURCE, "subject": OWNER,
-            })
+            db.execute(
+                delete(AttendanceOAuthGrant).where(
+                    AttendanceOAuthGrant.expires_at <= int(time.time())
+                )
+            )
+            return _put(
+                db,
+                "access",
+                secrets.token_urlsafe(32),
+                300,
+                {
+                    "client_id": "kajovoflow",
+                    "scopes": list(SCOPES),
+                    "resource": self.resource,
+                    "subject": OWNER,
+                },
+            )
 
     async def load_access_token(self, token: str) -> AccessToken | None:
         values = await run_in_threadpool(self._load, "access", token)
@@ -271,6 +294,7 @@ class AttendanceOAuth(
             row = _grant(db, kind, value, lock=True)
             if (
                 row is None
+                or row.payload.get("resource") != self.resource
                 or row.payload["client_id"] != client_id
                 or READ_SCOPE not in scopes
                 or not set(scopes) <= set(row.payload["scopes"])
@@ -293,7 +317,7 @@ class AttendanceOAuth(
             base = {
                 "client_id": client_id,
                 "scopes": scopes,
-                "resource": RESOURCE,
+                "resource": self.resource,
                 "subject": OWNER,
             }
             access = _put(db, "access", family, 3600, base)

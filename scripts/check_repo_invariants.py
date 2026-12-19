@@ -198,7 +198,12 @@ def _validate_forbidden_references(failures: list[str]) -> None:
         rel = path.relative_to(ROOT).as_posix()
         text = path.read_text(encoding="utf-8", errors="ignore")
         for needle, allowed in FORBIDDEN_REFERENCES.items():
-            if needle in text and rel not in allowed:
+            present = (
+                re.search(r"(?<![a-z0-9-])" + re.escape(needle), text, re.I)
+                if needle == "dochazka.hcasc.cz"
+                else needle in text
+            )
+            if present and rel not in allowed:
                 failures.append(f"forbidden reference {needle!r} in {rel}")
 
 

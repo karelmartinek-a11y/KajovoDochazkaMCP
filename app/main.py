@@ -16,6 +16,7 @@ from sqlalchemy.exc import SQLAlchemyError
 from starlette.exceptions import HTTPException as StarletteHTTPException
 from starlette.middleware.sessions import SessionMiddleware
 from starlette.responses import JSONResponse
+from starlette.routing import Host, Router
 
 from app.api.attendance_mcp import AttendanceMCP
 from app.api.errors import EnvelopedAPIError
@@ -48,6 +49,7 @@ from app.brand.brand import APP_NAME_LONG
 from app.config import Settings, get_settings
 from app.db.schema_bootstrap import ensure_schema_up_to_date
 from app.db.session import get_sessionmaker
+from app.security.attendance_oauth import PUBLIC_ORIGIN
 from app.security.rate_limit import init_rate_limiting, limiter
 from app.services.attendance_reminders import run_attendance_reminders_once
 from app.services.cml_identity import resolve_identity, session_factory
@@ -117,6 +119,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     settings.ensure_canonical_domain()
     settings.validate_external_auth()
     attendance_mcp = AttendanceMCP(session_factory)
+    public_mcp = AttendanceMCP(session_factory, PUBLIC_ORIGIN)
 
     @asynccontextmanager
     async def lifespan(app: FastAPI):
@@ -140,7 +143,10 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             app.state.attendance_reminder_thread = thread
 
         try:
-            async with attendance_mcp.transport.router.lifespan_context(app):
+            async with (
+                attendance_mcp.transport.router.lifespan_context(app),
+                public_mcp.transport.router.lifespan_context(app),
+            ):
                 yield
         finally:
             if stop_event is not None:
@@ -150,7 +156,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     app = FastAPI(
         title=APP_NAME_LONG,
-        version="1.0.1",
+        version="1.0.2",
         docs_url=None if settings.disable_docs else "/api/docs",
         redoc_url=None,
         openapi_url=None if settings.disable_docs else "/api/openapi.json",
@@ -381,6 +387,12 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(admin_smtp_router, tags=["admin"])
     app.include_router(portal_auth_router, tags=["portal"])
     app.include_router(integration_router, tags=["integration"])
+    app.router.routes.append(
+        Host(
+            PUBLIC_ORIGIN.removeprefix("https://"),
+            app=Router(routes=public_mcp.routes(), redirect_slashes=False),
+        )
+    )
     app.router.routes.extend(attendance_mcp.routes())
 
     # Consistent JSON error for unhandled exceptions in API paths.
@@ -408,6 +420,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         raise exc
 
     from app.security.cml_web import CmlWebBoundary
+
     app.add_middleware(
         CmlWebBoundary,
         audience="dochazka",

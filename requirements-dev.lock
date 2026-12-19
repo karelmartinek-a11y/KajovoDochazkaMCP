@@ -1,4 +1,4 @@
-# pyproject-sha256: 98f1dca016973c9c0fef4ff4cf9dbd5aa97cb0f1f775af649dd076281e5df08f
+# pyproject-sha256: 8f6b9fdbd017269e5b841621fa6dc80c09e8bd395b1e80044076043a582db518
 #
 # Generated deterministically by pip-tools 7.6.0 with Python 3.12 and pip 26.0.
 # Regenerate with: python scripts/update_python_locks.py
