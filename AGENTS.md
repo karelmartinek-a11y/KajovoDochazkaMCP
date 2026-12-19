@@ -381,3 +381,7 @@ s původními routami a skutečným stažením běží v CML checkoutu.
   překlad navigace nemění účet, rozsah oprávnění, výpočty nebo strukturu reportu.
 
 GitHub repozitář pro KájovoDocházkaMCP je [KajovoDochazkaMCP](https://github.com/karelmartinek-a11y/KajovoDochazkaMCP).
+
+## Názvy prvků KájovoCML
+
+Názvy souvisejících služeb ověř v [registru KájovoCML](https://github.com/karelmartinek-a11y/KajovoMCPDevelopersMCP/blob/main/docs/REPOSITORIES.md).
