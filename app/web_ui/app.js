@@ -77,6 +77,21 @@ async function attendance(staged){
  }
 }
 function confirm(title,text,task){modal(title,close=>el('div',{},notice(text,'warning'),button(t('Potvrdit'),async e=>{e.currentTarget.disabled=true;try{await task();close();}catch(err){showError(document.querySelector('#dialog'),err);}},'danger')));}
+function planContext(target,row,day){
+ if(!day||row.shift_plan_locked||day.is_within_employment_period===false||(day.effective_status&&!day.status))return;
+ target.addEventListener('contextmenu',event=>{
+  event.preventDefault();
+  const key=row.employment_id+':'+day.date;
+  if(!state.pending.has(key)&&!state.uncertain.has(key))dayMenu(row,day,'plan');
+ });
+}
+function bindPlanMatrix(matrix,rows,dates){
+ matrix.querySelectorAll('tbody tr').forEach((tr,index)=>{
+  const row=rows[index];
+  const byDate=new Map(row.days.map(day=>[day.date,day]));
+  (dates??[...byDate.keys()]).forEach((date,i)=>planContext(tr.cells[i+1],row,byDate.get(date)));
+ });
+}
 function dayMenu(sheet,day,kind){modal(t('Nabídka dne ')+day.date,close=>{
  const choices=kind==='plan'?{HOLIDAY:t('Dovolená'),OFF:t('Volno')}:statuses;
  return el('div',{},el('div',{class:'actions'},Object.entries({...choices,'':t('Zrušit celodenní stav')}).map(([status,label])=>{
@@ -173,6 +188,7 @@ async function plan(staged){
     const controls=['arrival_time','departure_time'].map(side=>clock(day[side],{key,disabled:locked||!!day.status,label:day.date+' '+(side==='arrival_time'?t('Průchod 1'):t('Průchod 2'))+t(' úvazek ')+row.employment_id,save:async value=>{await api(adminBase()+'shift-plan',{method:'PUT',body:{employment_id:row.employment_id,date:day.date,arrival_time:side==='arrival_time'?value:day.arrival_time??null,departure_time:side==='departure_time'?value:day.departure_time??null,status:null}});}}));
     return el('div',{class:'plan-cell'},day.status?el('span',{},statuses[day.status]??day.status):controls,!locked?button('⋯',()=>dayMenu(row,day,'plan')):null);
   });
+  bindPlanMatrix(matrix,rows);
   main.append(panel(t('Plán služeb'),matrix,'group-plan'));return;
  }
  for(const row of rows){
@@ -184,6 +200,7 @@ async function plan(staged){
    const date=new Date(day.date+'T12:00:00').toLocaleDateString(locale,{day:'numeric',month:'numeric'});
    return [locked||!!(dayStatus&&!day.status)?date:button(date,()=>dayMenu(row,day,'plan')),dayName(day.date),cell('arrival_time'),cell('departure_time'),...cols.map(k=>hours(k==='total'?day.planned_hours??day.planned?.total?.hours:day.planned?.[k]?.hours))];
   }));
+  grid.querySelectorAll('tbody tr').forEach((tr,i)=>planContext(tr,row,row.days[i]));
   main.append(panel(row.display_label??row.employment_label,[
    el('div',{class:'sheet-heading'},el('strong',{},t('Měsíční součet: ')+hours(summary.planned_hours)),el('span',{class:'badge'},row.shift_plan_locked?t('Uzamčeno'):t('Otevřeno')),isAdmin?button(row.shift_plan_locked?t('Odemknout plán'):t('Zamknout plán'),e=>lock(row,'SHIFT_PLAN',e.currentTarget)):null),
    el('div',{class:'metrics'},cols.filter(k=>k!=='total').map(k=>el('span',{class:'badge'},(metricNames[k]??k)+' '+hours(plannedTotals?.[k]?.hours)))),
@@ -311,6 +328,7 @@ function teamWorkbench(main,rows,choices,ids,kind,saveSelection){
    el('small',{},row.employment_title??row.title??employmentNames[row.employment_type]),el('strong',{},hours(total)));
   return [identity,...dates.map(date=>byDate.has(date)?teamDay(row,byDate.get(date),kind,openDetail):'—')];
  }));
+ if(kind==='plan')bindPlanMatrix(matrix,rows,dates);
  matrix.classList.add('team-matrix');
  main.append(panel(kind==='plan'?t('Plán služeb'):t('Skutečná docházka'),matrix,kind==='plan'?'group-plan':'attendance'));
  return [];

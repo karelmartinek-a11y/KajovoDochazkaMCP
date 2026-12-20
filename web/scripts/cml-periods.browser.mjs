@@ -240,7 +240,8 @@ async function planStatus(browser,width,{admin=false,clear=false,cancel=false,re
  },admin);
  f.page.on('dialog',dialog=>{dialogs++;return cancel?dialog.dismiss():dialog.accept();});
  try{
-  await f.page.locator('table tbody button').first().click();
+  if(admin&&!clear)await f.page.locator('tbody input.clock').first().click({button:'right'});
+  else await f.page.locator('table tbody button').first().click();
   if(clear){await expect(f.page.getByRole('button',{name:'Zrušit celodenní stav',exact:true})).toBeDisabled();assert.equal(writes.length,0);return;}
   await f.page.getByRole('button',{name:'Volno',exact:true}).click();
   assert.equal(dialogs,1);
@@ -356,7 +357,11 @@ async function teamEntry(browser,width,kind){
   }
   if(request.method()==='GET')return kind==='attendance'?{data:rows}:{
    rows,available_employments:rows.map(r=>({id:r.employment_id,display_label:r.user_name})),selected_employment_ids:[1,2,3]};
-  const body=request.postDataJSON();writes.push(body);assert.equal(body.only_if_empty,true);
+  const body=request.postDataJSON();if(kind==='plan'&&!body.only_if_empty){
+   assert.deepEqual(body,{employment_id:2,date,arrival_time:null,departure_time:null,status:rows[1].days[0].status?null:'HOLIDAY'});
+   rows[1].days[0].status=body.status;return {ok:true};
+  }
+  writes.push(body);assert.equal(body.only_if_empty,true);
   assert.equal(path,kind==='attendance'?'api/v1/admin/attendance/events':'api/v1/admin/shift-plan');
   const day=rows[body.employment_id-1].days[0];
   if(kind==='attendance')day.events=[body.occurred_at,body.paired_occurred_at].map((s,i)=>({id:i+1,occurred_at:new Date(s+ (new Date(date+'T12:00:00Z').toLocaleTimeString('en-GB',{timeZone:'Europe/Prague'}).startsWith('14')?'+02:00':'+01:00')).toISOString()}));
@@ -367,6 +372,18 @@ async function teamEntry(browser,width,kind){
   const {page}=f;
   await expect(page.locator('.team-matrix tbody tr')).toHaveCount(3);
   await expect(page.getByRole('checkbox')).toHaveCount(3);
+  if(kind==='plan'){
+   const cells=page.locator('.team-matrix tbody td:nth-child(2)');
+   await cells.nth(2).click({button:'right'});
+   await expect(page.getByRole('dialog')).not.toBeVisible();
+   await cells.nth(1).locator('input').last().click({button:'right'});
+   page.once('dialog',dialog=>dialog.accept());
+   await page.getByRole('button',{name:'Dovolená',exact:true}).click();
+   await expect(cells.nth(1)).toHaveText('Dovolená');
+   await cells.nth(1).click({button:'right'});
+   await page.getByRole('button',{name:'Zrušit celodenní stav'}).click();
+   await expect(cells.nth(1).locator('input')).toHaveCount(2);
+  }
   await page.getByRole('searchbox').fill('zdenek');
   await expect(page.getByRole('checkbox')).toHaveCount(1);
   if(kind==='attendance'){

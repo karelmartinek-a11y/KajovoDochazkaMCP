@@ -2118,3 +2118,5 @@ Obě operace přijímají volitelné `only_if_empty` (výchozí false). Při tru
 ověří prázdný den pod zámkem úvazku a při mezitím provedeném zápisu
 vrátí 409. Každý den se uloží samostatně. UI po dokončení načte skutečný
 měsíc a ukáže ověřený počet a případné chyby konkrétních osob a dnů.
+
+V Plánu služeb otevře pravé tlačítko na buňce dne v matici nebo na řádku detailu nabídku Dovolená, Volno a zrušení plánovaného stavu. Platí zámek plánu, období úvazku a ochrana převzatého stavu.
