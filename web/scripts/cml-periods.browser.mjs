@@ -123,6 +123,43 @@ async function emptySelection(browser,width){
  }finally{await f.close();}
 }
 
+async function absenceScroll(browser,width){
+ let status=null;
+ const f=await fixture(browser,width,'plan',({path,url,request})=>{
+  assert.equal(path,'api/v1/admin/shift-plan');
+  if(request.method()==='PUT'){
+   const body=request.postDataJSON();
+   assert.equal(body.employment_id,7);assert.ok(body.date.endsWith('-18'));
+   status=body.status;return {};
+  }
+  const rows=Array.from({length:12},(_,i)=>{
+   const data=row('Recepce '+i,dateOf(url));data.employment_id=i+1;
+   data.days=Array.from({length:28},(_,j)=>({...data.days[0],
+    date:dateOf(url).slice(0,8)+String(j+1).padStart(2,'0'),status:i===6&&j===17?status:null}));
+   return data;
+  });
+  return {rows,available_employments:rows.map(r=>({id:r.employment_id,display_label:r.user_name})),selected_employment_ids:rows.map(r=>r.employment_id)};
+ },true);
+ try{
+  const {page}=f;
+  page.on('dialog',d=>d.accept());
+  await page.addStyleTag({content:'body{padding-block:900px!important}.team-matrix{max-height:300px!important;overflow:auto!important}'});
+  const cell=page.locator('.team-matrix tbody tr').nth(6).locator('td').nth(18);
+  const position=()=>cell.evaluate(n=>{
+   const box=n.closest('.team-matrix');return [globalThis.scrollY,box.scrollLeft,box.scrollTop];
+  });
+  await cell.evaluate(n=>n.scrollIntoView({block:'center',inline:'center'}));
+  const before=await position();assert.ok(before.every(v=>v>0));
+  for(const name of ['Dovolená','Volno','Zrušit celodenní stav']){
+   await cell.click({button:'right'});
+   await page.getByRole('button',{name,exact:true}).click();
+   if(name.startsWith('Zrušit'))await expect(cell.locator('input')).toHaveCount(2);
+   else await expect(cell).toHaveText(name);
+   assert.deepEqual(await position(),before);
+  }
+ }finally{await f.close();}
+}
+
 async function stableScroll(browser,width,view){
  let saved=false;
  const f=await fixture(browser,width,view,async({path,url,request})=>{
@@ -412,6 +449,7 @@ for(const engine of (process.env.CML_BROWSER_ENGINES??'chromium').split(',')){
  try{for(const width of [1440,390])for(const [name,test] of [
   ['team-entry-attendance',b=>teamEntry(b,width,'attendance')],
   ['team-entry-plan',b=>teamEntry(b,width,'plan')],
+  ['absence-scroll',b=>absenceScroll(b,width)],
   ['scroll-plan',b=>stableScroll(b,width,'plan')],
   ['scroll-attendance',b=>stableScroll(b,width,'attendance')],
   ['group-period',b=>stalePeriod(b,width,'groups')],

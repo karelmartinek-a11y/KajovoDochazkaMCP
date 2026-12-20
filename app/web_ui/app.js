@@ -102,7 +102,9 @@ function dayMenu(sheet,day,kind){modal(t('Nabídka dne ')+day.date,close=>{
    try{
     const path=kind==='plan'?adminBase()+'shift-plan':(state.identity.admin?'api/v1/admin/day-status':'api/v1/attendance/day-status');
     const body={employment_id:sheet.employment_id,date:day.date,...(kind==='plan'?{arrival_time:null,departure_time:null}:{}),status:status||null};
-    await api(path,{method:'PUT',body});close();await render();
+    await api(path,{method:'PUT',body});close();
+    if(kind==='plan')await refreshClocks().catch(error);
+    else await render();
    }catch(err){showError(document.querySelector('#dialog'),err);control.disabled=false;}
   });
   action.disabled=kind==='plan'&&!status&&!day.status;return action;

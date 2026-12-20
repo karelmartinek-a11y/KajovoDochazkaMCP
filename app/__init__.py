@@ -7,4 +7,4 @@ Domain: dagmar.hcasc.cz (canonical).
 
 __all__ = ["__version__"]
 
-__version__ = "1.0.3"
+__version__ = "1.0.4"

@@ -1,6 +1,6 @@
 [project]
 name = "kajovodagmar"
-version = "1.0.3"
+version = "1.0.4"
 description = "KájovoDagmar docházkový systém pro doménu dagmar.hcasc.cz"
 requires-python = ">=3.11"
 readme = "README.md"

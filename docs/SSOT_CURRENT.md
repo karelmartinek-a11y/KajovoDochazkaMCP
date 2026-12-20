@@ -2120,3 +2120,4 @@ vrátí 409. Každý den se uloží samostatně. UI po dokončení načte skute�
 měsíc a ukáže ověřený počet a případné chyby konkrétních osob a dnů.
 
 V Plánu služeb otevře pravé tlačítko na buňce dne v matici nebo na řádku detailu nabídku Dovolená, Volno a zrušení plánovaného stavu. Platí zámek plánu, období úvazku a ochrana převzatého stavu.
+Po nastavení, změně i zrušení plánované nepřítomnosti se zachová pozice stránky a obě osy posunu tabulky.
