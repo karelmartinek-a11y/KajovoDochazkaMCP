@@ -5,6 +5,7 @@ from __future__ import annotations
 import asyncio
 import hashlib
 import json
+import tomllib
 import uuid
 from datetime import date
 from pathlib import Path
@@ -199,8 +200,10 @@ def test_owner_oauth_mcp_pkce_audience_and_revocation(
                 async with ClientSession(reader, writer) as sdk:
                     await sdk.initialize()
                     tools = (await sdk.list_tools()).tools
+                    project = Path(__file__).resolve().parents[1] / "pyproject.toml"
+                    version = tomllib.loads(project.read_text(encoding="utf-8"))["project"]["version"]
                     assert tools and all(
-                        t.meta["hcasc.cz/applicationVersion"] == "1.0.2" for t in tools
+                        t.meta["hcasc.cz/applicationVersion"] == version for t in tools
                     )
                     names = {tool.name for tool in tools}
                     assert names == ADMIN_READ_TOOLS | (
