@@ -62,7 +62,8 @@ Platí pro pracovní stromy, agenty, weby, MCP servery, pracovníky, sestavení 
 
 - Každý projekt má vlastní Git a vlastní doplněk pokynů. Jediný spravovaný společný text synchronizuj do čela jeho `AGENTS.md`, jeho verzi a otisk eviduj vedle něj. Zachovej konkrétní projektové pokyny pod společným blokem. Ověř v nové relaci z kořene i z pracovní podsložky účinný text včetně vnořených souborů a limitu velikosti. Přesun do sousedního portálu nesmí přenést pravidla ani přístupy.
 - Před prvním zápisem ověř skutečný projekt, cílový adresář, nejbližší pokyny, větev, stav, zdroj, skutečný GitHub main, souběh a provozní cíl. Chraň rozpracovanou práci. Zkontroluj také OAuth, pomocné procesy, časovače, worker, kontejnerové svazky a připojené soubory. Neodvozuj autoritu z názvu složky ani ze značky latest.
-- Testy, linty, statické kontroly a kvalifikace vydání probíhají na vývojovém PC včetně jeho lokálních VM. Nespouštěj je v GitHub Actions, vzdáleném CI ani na produkci. Placené modely, odesílání a skutečné provozní účinky používej jen v objednaném rozsahu. Dokončené změny po kontrole diffu, citlivých údajů a automatizací publikuj do správného GitHub main a ověř vzdálený commit. Kořen více repozitářů nemá automaticky vlastní Git.
+- Testování, linty, statické kontroly, sestavení a kvalifikace vydání jsou povoleny na developerském počítači vlastníka a v izolovaných vývojových prostředích OpenAI určených vlastníkem. GitHub Actions, ostatní vzdálená CI a produkční servery zůstávají pro testování zakázané. Cloudová prostředí používají izolovaná testovací data a nesmějí obsahovat produkční přístupové údaje. Produkční nasazení a následné provozní ověření probíhá podle stávajících pravidel. Toto vymezení prostředí nahrazuje starší omezení testování a sestavení pouze na místní PC.
+- Placené modely, odesílání a skutečné provozní účinky používej jen v objednaném rozsahu. Dokončené změny po kontrole diffu, citlivých údajů a automatizací publikuj do správného GitHub main a ověř vzdálený commit. Kořen více repozitářů nemá automaticky vlastní Git.
 - Produkci spravuj z Codexu přímým SSH. KájovoEdit používej jako nouzovou výjimku při nepoužitelném SSH. Odděl operátora GitHubu, nasazení a uživatele běžících aplikací. Bez běžné práce pod rootem. Drž zámek cíle. Přenes přesně otestovaný artefakt, ověř zdroj, podpis, otisk, vlastní prostředí každého vydání, cesty a návratovou verzi. Vydání nezapisuje do jiného vydání.
 - Dodrž platný `runtime_guard deploy` a `check-retirement` dle runbooku před přepnutím a odstraněním. Na CML3 nejprve ověř podporované cesty a ověř kompatibilitu. Nepředpokládej existenci nástroje na čistém hostiteli. Zpětně ověř běžící SHA, PID, pracovní adresář, veřejný web, přihlášení, MCP katalog, skutečný čtecí nástroj, odmítnutí cizí identity a dopad do všech konzumentů.
 - V závěru odděl zdroj, místní test, GitHub, nasazení, přijetí, nezávislé ověření a případný fyzický účinek. Uveď konkrétní omezení a zbylé kroky.
@@ -82,14 +83,9 @@ Revize a uvedení zdrojů do souladu jsou součástí migrace každého prvku. P
 - Zajisti dostupnost při výpadku závislosti, restartu a souběhu. Prověř obnovení front, přerušení streamů, omezené opakování, připravenost, hlášení poruch, obnovu dat, vyloučení dvojího účinku a návrat po nových zápisech.
 - Ve zdrojích odstraň prokazatelně mrtvé větve, zastaralé náhrady, slepé testy, neaktuální komentáře a nepoužívané přístupy. Aktualizuj užitečné testy a dokumentaci. Ověř dynamické importy, registrace, aliasy, starší klienty, periodické úlohy a dosud běžící verze. Nejasný případ dohledávej, dokud nebude doloženo jeho použití nebo bezpečné vyřazení.
 - Pro každý nález eviduj původní stav, úpravu nebo důkaz shody, commit, test, ověření výsledku a možný návrat. Pokud chybí důkaz funkčnosti, nepřepínej dotčený prvek. Pokračuj v ostatní nezávislé práci. Nepřepisuj kvůli úklidu historii Gitu a nemaž provozní audit ani potřebné migrační kroky.
-<!-- kajovo-cml v2 sha256=1e14db9c4be12a7552f6e0c6137bfd28fd09b32dc487dbc988e6444afb488fa1 -->
+<!-- kajovo-cml v2 sha256=837547e196ecb7b5647c9a92e4a073168dac5ccb78569e238b7325ccd468c1c6 -->
 
-## Testování na developerském PC
-
-Všechny testy, linty, statické kontroly a kvalifikaci vydání spouštěj výhradně
-na developerském PC. Potřebuješ-li jiné prostředí, použij izolovanou
-virtuální stanici, kontejner nebo emulátor běžící na tomto PC. Testy
-nespouštěj přes GitHub Actions, vzdálené CI ani na produkčním serveru.
+## Testování podle oddílu 6 společných pravidel
 
 Použij stávající projektové testovací příkazy a dolož skutečné výsledky
 pro přesný zdroj a artefakt vydání. Po případném nasazení ověř běžící verzi
@@ -145,7 +141,7 @@ Pokud se baseline kódu a cílový stav SSOT rozcházejí, jde o implementační
 - `web/` Vite, React a TypeScript frontend
 - `web/tests/` frontendové unit a E2E testy
 - `docs/` aktuální technická a provozní dokumentace
-- Testy, příprava vydání a jeho přejímka probíhají na developerském PC. K produkčnímu nasazení použij přímé SSH a otestované artefakty.
+- Testy, příprava vydání a jeho přejímka probíhají v prostředí povoleném oddílem 6. K produkčnímu nasazení použij přímé SSH a otestované artefakty.
 - `ops/` Nginx a systemd konfigurace
 
 Žádný agent nesmí vydávat historické top-level rozdělení na samostatný backend a frontend za současnou aktivní strukturu monorepa.
@@ -201,8 +197,8 @@ Pokud se baseline kódu a cílový stav SSOT rozcházejí, jde o implementační
 - Bezpečnostní minimum pro OIDC/PDF je `PyJWT>=2.15.1` a `Pillow>=13.0.0`; frontendový schema parser používá `Zod>=4.6.7`. Závislosti se aktualizují spolu s oběma hashovanými Python locky a npm lockem a oba audity musí projít bez potlačení nálezů.
 - Nginx runtime test kopíruje skutečné konfigurace přes Docker API do izolovaného kontejneru; nespoléhá na bind mount hostitelských cest. Migrační regrese ověřuje odmítnutí nevratného downgradu z headu a zachování revision i eventů.
 - Python dependency kontrakt tvoří hashované `requirements-prod.lock` a `requirements-dev.lock`; Místní testy i příprava artefaktu pro deploy používají `pip==26.0` a nesmějí řešit široké rozsahy za běhu.
-- Produkční backend se nasazuje pouze z otestovaného wheelu vytvořeného na developerském PC a lokálního wheelhouse po ověření SHA-256 manifestu; produkční server nesmí stahovat balíčky ani sestavovat runtime z Git checkoutu.
-- Dependency audit, Bandit, CodeQL a secret scan proveď na developerském PC jako povinné kontroly.
+- Produkční backend se nasazuje pouze z otestovaného wheelu vytvořeného v prostředí povoleném oddílem 6 a lokálního wheelhouse po ověření SHA-256 manifestu; produkční server nesmí stahovat balíčky ani sestavovat runtime z Git checkoutu.
+- Dependency audit, Bandit, CodeQL a secret scan proveď v prostředí povoleném oddílem 6 jako povinné kontroly.
 - Před commitem zkontroluj celý diff a potvrď, že nezmizela nesouvisející funkčnost.
 
 Každá změna, včetně malé opravy, musí být před commitem uzavřena napříč všemi dotčenými artefakty. Přidané chování musí být přidáno do relevantních testů, lokálních kontrol, dokumentace, komentářů, poznámek, manifestů a trvalých pravidel v AGENTS.md. Odstraněné chování musí být ze stejných míst skutečně odstraněno. Nestačí starý text označit jako historický nebo neaktivní. Přejmenování a změna kontraktu musí nahradit všechny staré výskyty. Git historie je jediným místem pro historii odstraněných funkcí.
@@ -354,7 +350,7 @@ Závěrečný report musí obsahovat:
 - Frontendový lint má záměrný přesný override `minimatch: 11.0.1` pro
   GHSA-g3hv-75wg-m249; nevracet zranitelné vnořené verze. Změna tohoto
   override vyžaduje npm audit, skutečný lint, typy, unit testy a build.
-  Python lock se audituje na developerském PC v Pythonu 3.12; jeho připnuté závislosti mají
+  Python lock se audituje v prostředí povoleném oddílem 6 v Pythonu 3.12; jeho připnuté závislosti mají
   vlastní minimální verzi Pythonu. Neřešit chybně zvolený auditní interpreter
   snížením bezpečnostních verzí závislostí.
 
@@ -385,7 +381,7 @@ Závěrečný report musí obsahovat:
   Výchozí 0 slouží přípravě kompatibilního backendu před cutoverem,
   nikoli jako důkaz výhradního webového vstupu v produkci.
 
-Koordinované nasazení přes přímé SSH používá trailer `CML-Coordinated-Cutover: true`. Testy i přejímku wheelu a CML entry markeru proveď na developerském PC před nasazením.
+Koordinované nasazení přes přímé SSH používá trailer `CML-Coordinated-Cutover: true`. Testy i přejímku wheelu a CML entry markeru proveď v prostředí povoleném oddílem 6 před nasazením.
 
 Nový CML plán služeb přijímá odpovědi jen z aktuální generace načtení.
 Změna období/skupiny nesmí připojit staré řádky ani starou chybu do nového
