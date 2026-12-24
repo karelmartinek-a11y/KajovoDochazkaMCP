@@ -5,6 +5,7 @@ const variants = [
   { value: "sk" },
   { value: "de" },
   { value: "hi" },
+  { value: "ml" },
 ] as const;
 
 test("employee login language switch persists after reload", async ({ page }) => {
@@ -17,7 +18,7 @@ test("employee login language switch persists after reload", async ({ page }) =>
   }
 
   await page.reload();
-  await expect(page.locator("select")).toHaveValue("hi");
+  await expect(page.locator("select")).toHaveValue("ml");
   await expect(page.locator("h1")).toBeVisible();
 });
 

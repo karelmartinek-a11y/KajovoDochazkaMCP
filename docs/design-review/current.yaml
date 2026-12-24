@@ -2,6 +2,7 @@ status: SCHVÁLENO
 verdict: SCHVÁLENO
 reviewer: design-agent
 scope:
+  - "Malajálamština a hindské popisky, výběr jazyka na tabletu, mobilní náhled tisku."
   - "Kanonické potvrzení zápisu plánu před další editací stejného dne, readonly obou polí a zachování fokusu při opožděném potvrzení."
   - "Revalidace skutečného API po Zod 4.6.7 a nativního PDF rendereru po Pillow 13.0.0."
   - "Přímá editace a mazání osamoceného času v zaměstnaneckém a administrátorském plánu."
@@ -10,9 +11,11 @@ scope:
 evidence:
   backend: complete
   frontend: complete
-  directory: /tmp/dagmar-plan-review-20261030-race
+  directory: shots
+  inherited_directory: /tmp/dagmar-plan-review-20261030-race
   inherited_pdf_directory: /tmp/dagmar-plan-review-20261030-deps
-  runtime: "Izolovaná PostgreSQL 16 databáze dagmar_e2e_plan_review_20261030, skutečný FastAPI na 127.0.0.1:8101 a Vite/React na 127.0.0.1:5173."
+  runtime: "Izolovaná PostgreSQL 16, skutečný FastAPI a Vite/React. Syntetická data za srpen 2026."
+  inherited_runtime: "Izolovaná PostgreSQL 16 databáze dagmar_e2e_plan_review_20261030, skutečný FastAPI na 127.0.0.1:8101 a Vite/React na 127.0.0.1:5173."
   viewports:
     - 1440x900
     - 768x1024
@@ -24,7 +27,11 @@ evidence:
     - sk
     - de
     - hi
+    - ml
   coverage:
+    - "150 snímků z design-capture.spec.ts. Zaměstnanecké karty, administrace, integrace a tisk ve třech šířkách včetně kontroly hi s anglickým jazykem prohlížeče u správy a integrace."
+    - "Nezávislé vizuální posouzení po opravě překryvu kalendáře patičkou menu a vysunuté navigace v tisku. Ověřeno i devět nových zaměstnaneckých snímků s hindskými popisky. Bez vizuálních nálezů P0/P1. Posouzení nezahrnuje jazykovou korekturu."
+  inherited_coverage:
     - "42 pending/readOnly variant: employee a group cs/en/sk/de/hi, admin cs/en/sk/de, každá ve třech šířkách. Obě pole stejného dne readonly do skutečného kanonického GET; ostatní dny zůstávají editovatelné."
     - "Delayed reálný API read-back: employee/group/admin zachovaly08:00 po prvním potvrzení, focusnext, následné16:03, uložený celý8,1h interval a persistence po reloadu. Opožděné potvrzení nepřevzalo fokus ani draft09:00 z jiného dne ve všech třech pohledech."
     - "Zod 4.6.7: reálný login, validace API odpovědí, součty a persistence po smazání. Pillow 13.0.0: nativní PDF přes autentizované API, plných pět úvazků a 31 dní na jediné A4 landscape bez překryvů, včetně dlouhé identity a všech pěti metrik."

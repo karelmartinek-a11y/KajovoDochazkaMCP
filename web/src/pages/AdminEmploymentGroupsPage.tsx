@@ -1,3 +1,5 @@
+import { authoredText } from "../i18n/authoredText";
+import { useTranslation } from "react-i18next";
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api } from "../api/client";
@@ -7,6 +9,7 @@ import { Button, Field, Modal, Panel, StatusMessage } from "../components/Primit
 type EmploymentOption = { id: number; display_label: string };
 
 export function AdminEmploymentGroupsPage() {
+  useTranslation();
   const queryClient = useQueryClient();
   const [name, setName] = useState("");
   const [memberIds, setMemberIds] = useState<number[]>([]);
@@ -27,18 +30,18 @@ export function AdminEmploymentGroupsPage() {
   });
   const toggle = (id: number, checked: boolean) => setMemberIds((current) => checked ? [...current, id] : current.filter((item) => item !== id));
   return <div className="page">
-    <header className="page-heading"><div><p>Plán služeb</p><h1>Skupiny úvazků</h1></div></header>
-    <div className="split"><Panel title="Nová skupina"><div className="panel-body form-grid">
-      <Field label="Název skupiny"><input value={name} onChange={(event) => setName(event.target.value)} /></Field>
-      <div className="full"><p>Vyberte nejméně dva úvazky ({memberIds.length} vybráno).</p><div className="admin-chip-grid">{(employments.data?.available_employments ?? []).map((employment) => <label key={employment.id} className={`admin-chip admin-chip--checkbox ${memberIds.includes(employment.id) ? "admin-chip--active" : ""}`}><input type="checkbox" checked={memberIds.includes(employment.id)} onChange={(event) => toggle(employment.id, event.target.checked)} />{employment.display_label}</label>)}</div></div>
-      {create.error && <StatusMessage kind="error" title="Skupinu nelze uložit">{create.error.message}</StatusMessage>}
-      <div className="full"><Button disabled={!name.trim() || memberIds.length < 2 || create.isPending} onClick={() => create.mutate()}>Vytvořit skupinu</Button></div>
-    </div></Panel><Panel title="Existující skupiny"><div className="panel-body stack">
-      {groups.isPending && <StatusMessage kind="loading" title="Načítám skupiny" />}
-      {groups.error && <StatusMessage kind="error" title="Skupiny nelze načíst">{groups.error.message}</StatusMessage>}
-      {groups.data?.groups.length === 0 && <StatusMessage kind="empty" title="Zatím nejsou vytvořené žádné skupiny." />}
-      {groups.data?.groups.map((group) => <article key={group.id} className="panel"><div className="panel-body"><div className="page-actions"><div><strong>{group.name}</strong><p>{group.members.length} členů</p></div><Button variant="danger" onClick={() => setDeleting(group)}>Odstranit</Button></div><ul>{group.members.map((member) => <li key={member.employment_id}>{member.display_label}</li>)}</ul></div></article>)}
+    <header className="page-heading"><div><p>{authoredText("Plán služeb")}</p><h1>{authoredText("Skupiny úvazků")}</h1></div></header>
+    <div className="split"><Panel title={authoredText("Nová skupina")}><div className="panel-body form-grid">
+      <Field label={authoredText("Název skupiny")}><input value={name} onChange={(event) => setName(event.target.value)} /></Field>
+      <div className="full"><p>{authoredText("Vyberte nejméně dva úvazky (")}{memberIds.length} {authoredText("vybráno).")}</p><div className="admin-chip-grid">{(employments.data?.available_employments ?? []).map((employment) => <label key={employment.id} className={`admin-chip admin-chip--checkbox ${memberIds.includes(employment.id) ? "admin-chip--active" : ""}`}><input type="checkbox" checked={memberIds.includes(employment.id)} onChange={(event) => toggle(employment.id, event.target.checked)} />{employment.display_label}</label>)}</div></div>
+      {create.error && <StatusMessage kind="error" title={authoredText("Skupinu nelze uložit")}>{create.error.message}</StatusMessage>}
+      <div className="full"><Button disabled={!name.trim() || memberIds.length < 2 || create.isPending} onClick={() => create.mutate()}>{authoredText("Vytvořit skupinu")}</Button></div>
+    </div></Panel><Panel title={authoredText("Existující skupiny")}><div className="panel-body stack">
+      {groups.isPending && <StatusMessage kind="loading" title={authoredText("Načítám skupiny")} />}
+      {groups.error && <StatusMessage kind="error" title={authoredText("Skupiny nelze načíst")}>{groups.error.message}</StatusMessage>}
+      {groups.data?.groups.length === 0 && <StatusMessage kind="empty" title={authoredText("Zatím nejsou vytvořené žádné skupiny.")} />}
+      {groups.data?.groups.map((group) => <article key={group.id} className="panel"><div className="panel-body"><div className="page-actions"><div><strong>{group.name}</strong><p>{group.members.length} {authoredText("členů")}</p></div><Button variant="danger" onClick={() => setDeleting(group)}>{authoredText("Odstranit")}</Button></div><ul>{group.members.map((member) => <li key={member.employment_id}>{member.display_label}</li>)}</ul></div></article>)}
     </div></Panel></div>
-    {deleting && <Modal title="Odstranit skupinu?" description={`Skupina „${deleting.name}“ bude odstraněna. Plány směn zůstanou beze změny.`} confirmLabel="Odstranit" danger onClose={() => setDeleting(null)} onConfirm={() => remove.mutate(deleting)} />}
+    {deleting && <Modal title={authoredText("Odstranit skupinu?")} description={authoredText("Skupina „{{name}}“ bude odstraněna. Plány směn zůstanou beze změny.").replace("{{name}}", () => deleting.name)} confirmLabel={authoredText("Odstranit")} danger onClose={() => setDeleting(null)} onConfirm={() => remove.mutate(deleting)} />}
   </div>;
 }

@@ -443,6 +443,10 @@ s původními routami a skutečným stažením běží v CML checkoutu.
 
 - Lokalizace nového CML UI překládá pouze vlastní statické texty; nikdy jména,
   API kódy nebo uložená data. Zaměstnanci i správci mají také ukrajinštinu a malajálamštinu. Časové buňky zůstávají 24hodinové ve všech jazycích.
+  Pro malajálamštinu uvádí stažení plánu jazyk dostupného anglického PDF.
+  V samostatném React rozhraní podporují zaměstnanci i správa malajálamštinu,
+  hindštinu jen zaměstnanecká plocha a reset. Správa i integrace při nepodporované
+  volbě použijí podporovaný jazyk prohlížeče, jinak češtinu.
   Parametr locale nativního PDF je omezen na cs/en/sk/de, výchozí cs. Jazyk ani
   překlad navigace nemění účet, rozsah oprávnění, výpočty nebo strukturu reportu.
 

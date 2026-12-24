@@ -1,15 +1,28 @@
 import {t,locale} from './i18n.js';
+import {malayalamErrors} from './translations.js';
 export const prefix='/sections/dochazka/';
 let role=null;
 export const setRole=v=>role=v;
 export async function api(path,{method='GET',body,blob=false}={}){
  const target=new URL(prefix+path,location.origin);if(role)target.searchParams.set('_role',role);
  let r;try{r=await fetch(target,{method,headers:body===undefined?{}:{'Content-Type':'application/json'},body:body===undefined?undefined:JSON.stringify(body),signal:AbortSignal.timeout(120000)});}catch{const e=Error(method==='GET'?t('Data nejsou dostupná.'):t('Výsledek zápisu není ověřený. Obnovte stav před dalším pokusem.'));e.uncertain=method!=='GET';throw e;}
- if(!r.ok){let data;try{data=await r.json();}catch{}const err=Error(data?.error?.message??data?.detail?.message??(typeof data?.detail==='string'?data.detail:null)??t('Požadavek nebyl povolen nebo se nepodařil.'));err.status=r.status;err.code=data?.error?.code;err.uncertain=method!=='GET'&&r.status>=500;throw err;}
+ if(!r.ok){
+  let data;
+  try{data=await r.json();}catch{/* Errors may have no JSON body. */}
+  const code=data?.error?.code??data?.detail?.code;
+  const message=data?.error?.message??data?.detail?.message??(typeof data?.detail==='string'?data.detail:null);
+  const fallback=t('Požadavek nebyl povolen nebo se nepodařil.');
+  let label=message??fallback;
+  if(locale==='ml'){
+   const translated=t(label);
+   label=Object.hasOwn(malayalamErrors,code)?malayalamErrors[code]:translated!==label?translated:fallback;
+  }
+  const err=Error(label);err.status=r.status;err.code=code;err.uncertain=method!=='GET'&&r.status>=500;throw err;
+ }
  if(r.status===204)return null;return blob?r.blob():r.json();
 }
 export function view(id,title,description){
- const main=document.querySelector('#content');main.dataset.view=id;main.replaceChildren();const crumb=document.createElement('div');crumb.className='crumb';crumb.textContent='KájovoCML Ng Lite  ›  KájovoDocházka';const label=document.createElement('div');label.className='eyebrow';label.textContent=id;const heading=document.createElement('h1');heading.textContent=title;const p=document.createElement('p');p.className='page-description';p.textContent=description;main.append(crumb,label,heading,p);parent.postMessage({type:'KAJOVO_VIEW',prefix,id,title,locale},location.origin);return main;
+ const main=document.querySelector('#content');main.dataset.view=id;main.replaceChildren();const crumb=document.createElement('div');crumb.className='crumb';crumb.textContent='KájovoCML Ng Lite  ›  KájovoDocházka';const label=document.createElement('div');label.className='eyebrow';label.textContent=id;const heading=document.createElement('h1');heading.textContent=title;document.title=title+" · KájovoDocházka";const p=document.createElement('p');p.className='page-description';p.textContent=description;main.append(crumb,label,heading,p);parent.postMessage({type:'KAJOVO_VIEW',prefix,id,title,locale},location.origin);return main;
 }
 let preparedDownload=null;
 const downloadRetry=t('Soubor je připravený. Pro stažení klikněte znovu na stejné tlačítko.');
