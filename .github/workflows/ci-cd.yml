@@ -172,9 +172,9 @@ jobs:
       DAGMAR_DISABLE_DOCS: "true"
       DAGMAR_E2E_SEED: "1"
       DAGMAR_E2E_REAL_BACKEND: "1"
-      DAGMAR_E2E_ADMIN_PASSWORD: AdminE2E-Strong-123
+      DAGMAR_E2E_ADMIN_PASSWORD: ${{ format('Fixture!ADMIN-{0}-{1}', github.run_id, github.run_attempt) }}
       DAGMAR_E2E_USER_EMAIL: employee.e2e@example.test
-      DAGMAR_E2E_USER_PASSWORD: EmployeeE2E-Strong-123
+      DAGMAR_E2E_USER_PASSWORD: ${{ format('Fixture!USER-{0}-{1}', github.run_id, github.run_attempt) }}
       VITE_API_PROXY: http://127.0.0.1:8101
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -195,7 +195,7 @@ jobs:
           python scripts/create_e2e_schema_baseline.py
           alembic upgrade head
           python scripts/seed_e2e.py
-          export DAGMAR_ADMIN_PASSWORD_HASH="$(python -c 'from app.security.passwords import hash_password; print(hash_password("AdminE2E-Strong-123").value)')"
+          export DAGMAR_ADMIN_PASSWORD_HASH="$(python -c 'import os; from app.security.passwords import hash_password; print(hash_password(os.environ["DAGMAR_E2E_ADMIN_PASSWORD"]).value)')"
           nohup uvicorn app.main:app --host 127.0.0.1 --port 8101 > /tmp/dagmar-e2e-backend.log 2>&1 &
           for attempt in $(seq 1 30); do
             curl -fsS http://127.0.0.1:8101/api/v1/health && break

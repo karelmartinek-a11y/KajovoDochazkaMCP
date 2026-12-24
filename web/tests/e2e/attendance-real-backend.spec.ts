@@ -1,14 +1,11 @@
+import { fixturePassword } from "./credentials";
 import { expect, test, type Page } from "@playwright/test";
 
 const realBackend = process.env.DAGMAR_E2E_REAL_BACKEND === "1";
 const employeeEmail =
   process.env.DAGMAR_E2E_USER_EMAIL ?? "employee.e2e@example.test";
-const employeePassword =
-  process.env.DAGMAR_E2E_USER_PASSWORD ?? "EmployeeE2E-Strong-123";
 const adminUsername =
   process.env.DAGMAR_E2E_ADMIN_USERNAME ?? "provoz@hotelchodovasc.cz";
-const adminPassword =
-  process.env.DAGMAR_E2E_ADMIN_PASSWORD ?? "AdminE2E-Strong-123";
 
 async function loginEmployee(page: Page) {
   await page.addInitScript(() => {
@@ -17,7 +14,7 @@ async function loginEmployee(page: Page) {
   });
   await page.goto("/app");
   await page.getByLabel("Pracovní e-mail").fill(employeeEmail);
-  await page.getByLabel("Heslo").fill(employeePassword);
+  await page.getByLabel("Heslo").fill(fixturePassword("USER"));
   await page.getByRole("button", { name: "Přihlásit se", exact: true }).click();
   await expect(page.getByRole("tab", { name: "Docházka" })).toBeVisible();
 }
@@ -30,7 +27,7 @@ async function loginAdmin(page: Page, next = "/admin/dochazka") {
   await page
     .getByLabel("Přihlašovací jméno administrátora")
     .fill(adminUsername);
-  await page.getByLabel("Heslo").fill(adminPassword);
+  await page.getByLabel("Heslo").fill(fixturePassword("ADMIN"));
   await page
     .getByRole("button", { name: "Přihlásit do administrace", exact: true })
     .click();

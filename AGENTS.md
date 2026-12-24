@@ -296,6 +296,12 @@ npm run build
 npm run test:e2e
 ```
 
+Skutečný izolovaný backend E2E a snímky vyžadují pro každý běh čerstvé
+syntetické hodnoty `DAGMAR_E2E_USER_PASSWORD` a `DAGMAR_E2E_ADMIN_PASSWORD`.
+Generuj je jen v místním procesu. Seed a Playwright musí zdědit stejné
+hodnoty. Nastav pro backend `DAGMAR_ADMIN_PASSWORD_HASH` výstupem
+`hash_password(...).value` z druhé hodnoty. Nepoužívej produkční údaje.
+
 Po generačních a build krocích ověř čistý strom:
 
 ```bash
@@ -347,7 +353,7 @@ Závěrečný report musí obsahovat:
   PostgreSQL souběh vyžaduje `CML_PROFILE_TEST_DATABASE_URL` s místní `_test` DB
   a používá pouze vlastní izolované schéma, nikoli existující zaměstnance.
 
-- Frontendový lint má záměrný přesný override `minimatch: 11.0.1` pro
+- Frontendový lint má záměrný přesný override `minimatch: 11.0.10` pro
   GHSA-g3hv-75wg-m249; nevracet zranitelné vnořené verze. Změna tohoto
   override vyžaduje npm audit, skutečný lint, typy, unit testy a build.
   Python lock se audituje v prostředí povoleném oddílem 6 v Pythonu 3.12; jeho připnuté závislosti mají

@@ -109,7 +109,9 @@ def main() -> None:
         raise SystemExit("Refusing to seed a database that is not an explicit local E2E target.")
 
     email = os.getenv("DAGMAR_E2E_USER_EMAIL", "employee.e2e@example.test")
-    password = os.getenv("DAGMAR_E2E_USER_PASSWORD", "EmployeeE2E-Strong-123")
+    password = os.getenv("DAGMAR_E2E_USER_PASSWORD")
+    if not password:
+        raise SystemExit("Set DAGMAR_E2E_USER_PASSWORD for the isolated fixture.")
     with get_sessionmaker()() as db:
         instance = Instance(
             id=str(uuid.uuid4()),

@@ -1,10 +1,9 @@
+import { fixturePassword } from "./credentials";
 import { expect, test, type Page } from "@playwright/test";
 import path from "node:path";
 
 const output = process.env.DAGMAR_DESIGN_OUTPUT;
-const employeeEmail = "employee.e2e@example.test";
-const employeePassword = "EmployeeE2E-Strong-123";
-const adminPassword = "AdminE2E-Strong-123";
+const employeeEmail = process.env.DAGMAR_E2E_USER_EMAIL ?? "employee.e2e@example.test";
 const languages = ["cs", "en", "sk", "de", "hi"] as const;
 const viewports = [
   { name: "desktop", width: 1440, height: 900 },
@@ -25,7 +24,7 @@ async function employeeLogin(page: Page, language: string) {
   await page.goto("/app");
   await setLanguage(page, language);
   await page.locator('input[type="email"]').fill(employeeEmail);
-  await page.locator('input[type="password"]').fill(employeePassword);
+  await page.locator('input[type="password"]').fill(fixturePassword("USER"));
   await page.locator("form button[type=submit]").click();
   await expect(page.getByTestId("attendance-day-2026-08-03")).toBeVisible();
 }
@@ -34,7 +33,7 @@ async function adminLogin(page: Page, language: string) {
   await page.goto("/admin/login?next=%2Fadmin%2Fdochazka");
   await setLanguage(page, language);
   await page.locator("form input").nth(0).fill("provoz@hotelchodovasc.cz");
-  await page.locator('form input[type="password"]').fill(adminPassword);
+  await page.locator('form input[type="password"]').fill(fixturePassword("ADMIN"));
   await page.locator("form button").click();
   await expect(page.getByTestId(/admin-attendance-/).first()).toBeVisible();
 }
