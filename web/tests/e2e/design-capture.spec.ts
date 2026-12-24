@@ -42,6 +42,8 @@ async function adminLogin(page: Page, language: string) {
 for (const language of languages) test(`capture ${language} responsive design views`, async ({ page }) => {
   test.setTimeout(60_000);
   test.skip(!output, "DAGMAR_DESIGN_OUTPUT is required.");
+  // The seeded attendance, shift plans and reference screenshots use August 2026.
+  await page.clock.setFixedTime(new Date("2026-08-15T12:00:00+02:00"));
   await page.goto("/integration-api");
   await setLanguage(page, language);
   for (const viewport of viewports) {
