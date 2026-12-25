@@ -247,7 +247,9 @@ def group_month(
         group = _accessible_group(
             db, group_id=group_id, auth=reader.require_member(), month_start=start, month_end=end
         )
-    plan = build_group_shift_plan_month(db, group, year, month)
+    plan = build_group_shift_plan_month(
+        db, group, year, month, viewer=None if reader.manager else reader.require_member()
+    )
     rows = sorted(
         (row for row in plan.rows if row.employment_id > after), key=lambda row: row.employment_id
     )

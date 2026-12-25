@@ -275,3 +275,7 @@ aktuálního CML checkoutu a CML_TEST_PYTHON na Python s projektovými závislos
 Pouze tato varianta dokládá i skutečné sdílené ikony a fonty. Výchozí CI testuje
 nativní obsah bez přístupu k jinému Git repozitáři. Testové účty i data jsou
 izolované; žádné produkční časové úseky nebo zámky test nemění.
+
+## Přístup přes KájovoCML
+
+Pro podepsané požadavky webu a MCP určuje přístup výhradně KájovoCML. Stav místního přihlášení (is_active, is_blocked a stav tokenu instance) nemění práva udělená v CML. Profil a instance zůstávají vazbou k datům a auditu. Při čtení i změně ověř vlastnictví a rozsah úvazků, při změně také časovou platnost pod zámkem. Nativní pověření si zachovávají vlastní omezení.

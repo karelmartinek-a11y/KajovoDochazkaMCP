@@ -315,6 +315,7 @@ def test_locked_time_mutation_rechecks_employment_and_user_activity() -> None:
         locked = lock_employment_for_time_mutation(db, employment.id)
 
         assert not locked_employment_has_active_user(db, locked)
+        assert not locked_employment_has_active_user(db, locked, cml_authorized=True)
 
         db.execute(
             update(Employment)
@@ -332,6 +333,7 @@ def test_locked_time_mutation_rechecks_employment_and_user_activity() -> None:
         )
 
         assert not locked_employment_has_active_user(db, locked)
+        assert locked_employment_has_active_user(db, locked, cml_authorized=True)
 
 
 def test_optional_total_and_confirmed_all_day_absence() -> None:

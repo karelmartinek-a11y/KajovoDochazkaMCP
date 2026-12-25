@@ -12,10 +12,10 @@ def resolve_identity(db, claims, selected_role):
     if claims['sub'] == 'KRMAR78':
         return {'state': {'cml_admin': AdminSession(username='cml:owner', issued_at=claims['iat'])}, 'public': {'admin': True, 'name': 'karmar78', 'languages': ['cs', 'en', 'sk', 'de', 'uk', 'ml']}}
     user = db.get(models.PortalUser, int(claims['nativeId']))
-    if user is None or not user.is_active or user.is_blocked:
+    if user is None:
         raise AssertionDenied('local_account_unavailable')
     instance = user.instance
-    if instance is None or instance.status != models.InstanceStatus.ACTIVE:
+    if instance is None:
         raise AssertionDenied('local_instance_unavailable')
     admin, employment_ids = attendance_access(claims)
     owned = {employment.id for employment in user.employments}

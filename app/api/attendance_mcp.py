@@ -36,7 +36,7 @@ from starlette.types import Receive, Scope, Send
 from app import __version__
 from app.api.deps import PortalUserAuth
 from app.api.v1.admin_export import ShiftPlanPdfRequestIn, build_csv_or_zip, build_pdf_export
-from app.db.models import InstanceStatus, PortalUser
+from app.db.models import PortalUser
 from app.security.attendance_oauth import (
     CML,
     ORIGIN,
@@ -361,17 +361,11 @@ class AttendanceMCP:
             if actor.user_id is not None
             else None
         )
-        if (
-            user is None
-            or not user.is_active
-            or user.is_blocked
-            or user.instance is None
-            or user.instance.status != InstanceStatus.ACTIVE
-        ):
+        if user is None or user.instance is None or actor.employment_ids is None:
             raise ToolError("attendance_scope_denied")
         return reads.AttendanceReader(
             manager=False,
-            member=PortalUserAuth(user.instance, user, actor.employment_ids),
+            member=PortalUserAuth(user.instance, user, actor.employment_ids, cml_authorized=True),
         )
 
     def _read(self, operation: Callable[[Session, reads.AttendanceReader], Result]) -> Result:

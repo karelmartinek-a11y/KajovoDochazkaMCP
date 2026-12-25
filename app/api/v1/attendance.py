@@ -53,7 +53,9 @@ router = APIRouter(tags=["attendance"])
 def _require_locked_active_employment(
     db: Session, employment: Employment, auth: PortalUserAuth
 ) -> None:
-    if employment.user_id != auth.user.id or not locked_employment_has_active_user(db, employment):
+    if employment.user_id != auth.user.id or not locked_employment_has_active_user(
+        db, employment, cml_authorized=auth.cml_authorized
+    ):
         raise_api_error(
             409,
             "employment_not_active",
@@ -171,7 +173,7 @@ def _employment(auth: PortalUserAuth, employment_id: int, db: Session) -> Employ
     if (
         employment is None
         or employment.user_id != auth.user.id
-        or not auth.user.is_active
+        or (not auth.cml_authorized and not auth.user.is_active)
         or (auth.employment_ids is not None and employment_id not in auth.employment_ids)
     ):
         raise_api_error(404, "employment_not_found", "Úvazek nebyl nalezen.")

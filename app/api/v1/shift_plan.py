@@ -130,8 +130,12 @@ def _ensure_day_in_employment_period(employment: Employment, day: dt.date) -> No
         )
 
 
-def _require_active_employment_for_edit(db: Session, employment: Employment) -> None:
-    if not locked_employment_has_active_user(db, employment):
+def _require_active_employment_for_edit(
+    db: Session, employment: Employment, auth: PortalUserAuth
+) -> None:
+    if employment.user_id != auth.user.id or not locked_employment_has_active_user(
+        db, employment, cml_authorized=auth.cml_authorized
+    ):
         raise_api_error(
             status.HTTP_409_CONFLICT,
             "employment_not_active",
@@ -169,12 +173,12 @@ def _accessible_group(
     )
     if (
         group is None
-        or not auth.user.is_active
+        or (not auth.cml_authorized and not auth.user.is_active)
         or not any(
             member.employment.user_id == auth.user.id
             and (auth.employment_ids is None or member.employment_id in auth.employment_ids)
             and member.employment.user is not None
-            and member.employment.user.is_active
+            and (auth.cml_authorized or member.employment.user.is_active)
             and employment_overlaps_month(member.employment, month_start, month_end)
             for member in group.members
         )
@@ -201,13 +205,14 @@ def portal_list_shift_plan_groups(
         .join(PortalUser, PortalUser.id == Employment.user_id)
         .where(
             Employment.user_id == auth.user.id,
-            PortalUser.is_active.is_(True),
             Employment.start_date < end,
             Employment.end_date.is_(None) | (Employment.end_date >= start),
         )
         .distinct()
         .order_by(EmploymentGroup.name.asc(), EmploymentGroup.id.asc())
     )
+    if not auth.cml_authorized:
+        query = query.where(PortalUser.is_active.is_(True))
     if auth.employment_ids is not None:
         query = query.where(Employment.id.in_(auth.employment_ids))
     groups = db.scalars(query).all()
@@ -245,7 +250,15 @@ def build_group_shift_plan_month(
         member
         for member in group.members
         if member.employment.user is not None
-        and member.employment.user.is_active
+        and (
+            member.employment.user.is_active
+            or (
+                viewer is not None
+                and viewer.cml_authorized
+                and member.employment.user_id == viewer.user.id
+                and (viewer.employment_ids is None or member.employment_id in viewer.employment_ids)
+            )
+        )
         and employment_overlaps_month(member.employment, start, end)
     ]
     days = [start + dt.timedelta(days=index) for index in range((end - start).days)]
@@ -329,7 +342,7 @@ def portal_upsert_shift_plan(
 ) -> OkOut:
     employment = _require_accessible_employment(body.employment_id, auth, db)
     employment = lock_employment_for_time_mutation(db, employment.id)
-    _require_active_employment_for_edit(db, employment)
+    _require_active_employment_for_edit(db, employment, auth)
 
     try:
         day = parse_yyyy_mm_dd(body.date)
@@ -467,7 +480,7 @@ def portal_upsert_day_status(
 ) -> OkOut:
     employment = _require_accessible_employment(body.employment_id, auth, db)
     employment = lock_employment_for_time_mutation(db, employment.id)
-    _require_active_employment_for_edit(db, employment)
+    _require_active_employment_for_edit(db, employment, auth)
 
     try:
         day = parse_yyyy_mm_dd(body.date)

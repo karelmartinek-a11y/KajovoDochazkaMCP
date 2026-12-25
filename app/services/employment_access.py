@@ -24,7 +24,9 @@ def lock_employment_for_time_mutation(db: Session, employment_id: int) -> Employ
     ).scalar_one()
 
 
-def locked_employment_has_active_user(db: Session, employment: Employment) -> bool:
+def locked_employment_has_active_user(
+    db: Session, employment: Employment, *, cml_authorized: bool = False
+) -> bool:
     """Lock and re-read the owning user after the employment mutation lock."""
     user_is_active = db.execute(
         select(PortalUser.is_active)
@@ -32,7 +34,11 @@ def locked_employment_has_active_user(db: Session, employment: Employment) -> bo
         .with_for_update()
         .execution_options(populate_existing=True)
     ).scalar_one_or_none()
-    return employment_is_valid_on_day(employment, prague_today()) and user_is_active is True
+    return (
+        employment_is_valid_on_day(employment, prague_today())
+        and user_is_active is not None
+        and (cml_authorized or user_is_active)
+    )
 
 
 def add_calendar_months(value: date, months: int) -> date:

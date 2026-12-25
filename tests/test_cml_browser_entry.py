@@ -55,7 +55,8 @@ def test_browser_cookie_and_bearer_cannot_bypass_current_cml_grants(monkeypatch,
         db.close()
 
 
-def test_signed_cml_uses_original_identity_and_data_after_browser_cutover(tmp_path, monkeypatch):
+@pytest.mark.parametrize("legacy_disabled", [False, True])
+def test_signed_cml_uses_original_identity_and_data_after_browser_cutover(tmp_path, monkeypatch, legacy_disabled):
     monkeypatch.setenv("CML_BROWSER_ENTRY_ONLY", "1")
     key, jwks = fixture_key()
     keyfile = tmp_path / "public.json"
@@ -65,6 +66,11 @@ def test_signed_cml_uses_original_identity_and_data_after_browser_cutover(tmp_pa
     engine = db.get_bind()
     monkeypatch.setattr("app.db.session.get_sessionmaker", lambda: sessionmaker(bind=engine))
     try:
+        if legacy_disabled:
+            user.is_active = False
+            user.is_blocked = True
+            user.instance.status = type(user.instance.status).REVOKED
+            db.commit()
         path = "/cml-web/api/v1/portal/session"
         signed = {"Origin": "https://kajovocml.hcasc.cz", "X-CML-Web-Prefix": "/sections/dochazka/", "X-CML-Web-Assertion": assertion(key, "dochazka", path=path, method="GET", body=b"", sub="user:" + str(uuid.uuid4()), nativeId=str(user.id), role="member", grant={"contract":"kajovo-web-grant/1","permissions":["attendance.self"],"dataScope":{"kind":"employments","employmentIds":[str(e.id) for e in user.employments]}})}
         assert client.get(path).status_code == 401
@@ -78,7 +84,8 @@ def test_signed_cml_uses_original_identity_and_data_after_browser_cutover(tmp_pa
         db.close()
 
 
-def test_cml_member_groups_only_share_the_plan_inside_granted_memberships(tmp_path, monkeypatch):
+@pytest.mark.parametrize("legacy_disabled", [False, True])
+def test_cml_member_groups_only_share_the_plan_inside_granted_memberships(tmp_path, monkeypatch, legacy_disabled):
     monkeypatch.setenv("CML_BROWSER_ENTRY_ONLY", "1")
     key, jwks = fixture_key()
     keyfile = tmp_path / "public.json"
@@ -119,6 +126,11 @@ def test_cml_member_groups_only_share_the_plan_inside_granted_memberships(tmp_pa
             Attendance(employment_id=peer.id, date=date(2026, 10, 3), status="SICKNESS"),
         ])
         db.commit()
+        if legacy_disabled:
+            user.is_active = False
+            user.is_blocked = True
+            user.instance.status = type(user.instance.status).REVOKED
+            db.commit()
         subject = "user:" + str(uuid.uuid4())
 
         def signed(path, method="GET", owner=False):

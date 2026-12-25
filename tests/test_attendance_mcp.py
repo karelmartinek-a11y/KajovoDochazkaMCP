@@ -258,8 +258,9 @@ def test_owner_oauth_mcp_pkce_audience_and_revocation(
     asyncio.run(run())
 
 
+@pytest.mark.parametrize("legacy_disabled", [False, True])
 def test_signed_member_mcp_only_sees_granted_attendance_and_planned_group_data(
-    tmp_path, monkeypatch
+    tmp_path, monkeypatch, legacy_disabled
 ):
     client, db, user = _client()
     try:
@@ -295,6 +296,11 @@ def test_signed_member_mcp_only_sees_granted_attendance_and_planned_group_data(
             ]
         )
         db.commit()
+        if legacy_disabled:
+            user.is_active = False
+            user.is_blocked = True
+            user.instance.status = type(user.instance.status).REVOKED
+            db.commit()
         claims = {
             "sub": "user:" + str(uuid.uuid4()),
             "nativeId": str(user.id),
