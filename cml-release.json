@@ -1,0 +1,8 @@
+{
+  "name": "KájovoDocházka",
+  "styles": [
+    "app/web_ui/ui.css",
+    "web/src/styles.css"
+  ],
+  "version": "v.2026.12.26.01.46.beta"
+}

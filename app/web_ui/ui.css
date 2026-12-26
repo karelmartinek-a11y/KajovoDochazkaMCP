@@ -290,3 +290,22 @@ html[lang=ml] :is(button,.button,label,h1,h2,h3,th){overflow-wrap:anywhere}
 .batch-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.75rem}
 .batch-form .field{min-width:0}
 @media screen{#content .panel .panel-body>.team-matrix.table-scroll:not(.print-paper .table-scroll){max-height:none}}
+/* CML release */
+@media screen {
+  html::after {
+    content: "KájovoDocházka v.2026.12.26.01.46.beta";
+    position: fixed;
+    right: max(5px, env(safe-area-inset-right, 0px));
+    bottom: max(4px, env(safe-area-inset-bottom, 0px));
+    z-index: 2147483647;
+    pointer-events: none;
+    user-select: none;
+    font: 500 10px/1.35 system-ui, sans-serif;
+    color: #fff;
+    background: rgb(15 23 42 / 85%);
+    padding: 1px 5px;
+    border-radius: 4px;
+    white-space: nowrap;
+  }
+}
+/* end CML release */

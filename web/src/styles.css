@@ -569,3 +569,22 @@ html { scroll-padding-bottom:calc(5.2rem + env(safe-area-inset-bottom)); }
 }
 
 html[lang="ml"] body, html[lang="ml"] :is(button,input,select,textarea,.print-sheet,h1,h2,h3) { font-family: "Montserrat","Noto Sans Malayalam",sans-serif; }
+/* CML release */
+@media screen {
+  html::after {
+    content: "KájovoDocházka v.2026.12.26.01.46.beta";
+    position: fixed;
+    right: max(5px, env(safe-area-inset-right, 0px));
+    bottom: max(4px, env(safe-area-inset-bottom, 0px));
+    z-index: 2147483647;
+    pointer-events: none;
+    user-select: none;
+    font: 500 10px/1.35 system-ui, sans-serif;
+    color: #fff;
+    background: rgb(15 23 42 / 85%);
+    padding: 1px 5px;
+    border-radius: 4px;
+    white-space: nowrap;
+  }
+}
+/* end CML release */
