@@ -459,3 +459,7 @@ Názvy souvisejících služeb ověř v [registru KájovoCML](https://github.com
 ## Nasazovací přístup na CML3
 
 Pro KajovoDochazkaMCP ověř z developerského Macu `ops/cml3 check`. Cíl ověření je `dagmar-backend`. Profil `CML3-dev` používá přes WireGuard účet `cml3-dev`. Správní operace spouštěj z Macu pomocí `cml3-sudo`. Přihlášení SSH roota je zakázané. Před nasazením publikuj otestovaný commit na GitHub main a porovnej vzdálené SHA. Dodrž [postup přenosu](docs/CML3.md) a pravidla vydání tohoto projektu.
+
+## E-mailové notifikace docházky
+
+Zachovej podepsanou cestu CML `attendance-email/1` oddělenou od přístupu k úvazkům. Osobní změna nikdy nesmí nastavit ani zrušit povinný režim. Upravitelné předměty a těla zpráv nemění plánování, příjemce ani číslování pokusů. Regrese jsou v `tests/test_attendance_reminders.py` a `tests/test_cml_web.py`.

@@ -220,3 +220,56 @@ def test_attendance_personal_receipts_track_only_own_committed_web_changes(tmp_p
         assert call('GET',history,sub='user:'+str(uuid.uuid4()),nativeId='1',role='member').json()=={'items':[],'next':None}
         assert call('GET',history+'?cursor=1&cursor=2').status_code==400
     engine.dispose()
+
+
+def test_attendance_email_signed_scope(tmp_path, monkeypatch):
+    from app.db.models import Base
+
+    key, jwks = fixture_key()
+    keyfile = tmp_path / "key.json"
+    keyfile.write_text(json.dumps(jwks))
+    monkeypatch.setenv("CML_WEB_JWKS_PATH", str(keyfile))
+    engine = create_engine("sqlite://", connect_args={"check_same_thread": False}, poolclass=StaticPool)
+    Base.metadata.create_all(engine)
+    app = FastAPI()
+    app.add_middleware(CmlWebBoundary, audience="dochazka", session_factory=sessionmaker(bind=engine),
+                       resolve_identity=None, ui_root=tmp_path)
+    client = TestClient(app)
+    target = str(uuid.uuid4())
+
+    def request(area, data=None, other=target, path="/cml-web/api/attendance-email"):
+        raw = json.dumps(data).encode() if data is not None else b""
+        method = "POST" if raw else "GET"
+        scope = {"area": area}
+        if area != "settings":
+            scope.update(target=other, nativeId=None)
+        token = assertion(key, "dochazka", path, method, raw,
+                          sub="user:" + target if area == "self" else "KRMAR78",
+                          role="member" if area == "self" else "admin",
+                          grant={"contract": "attendance-email/1", "dataScope": scope})
+        return client.request(method, path, content=raw, headers={
+            "Origin": "https://kajovocml.hcasc.cz", "X-CML-Web-Assertion": token,
+            "X-CML-Web-Prefix": "/sections/dochazka/", "X-CSRF-Token": "a" * 43,
+            "Content-Type": "application/json"})
+
+    assert request("self").json() == {"mode": "on", "revision": 0}
+    assert request("self", other=str(uuid.uuid4())).status_code == 401
+    assert request("self", path="/cml-web/api/profiles").status_code == 401
+    required = {"mode": "required", "revision": 0}
+    assert request("self", required).status_code == 403
+    assert request("users", required).status_code == 200
+    assert request("self", {"mode": "off", "revision": 1}).status_code == 403
+    assert request("self").json()["mode"] == "required"
+    assert request("users", {"mode": "on", "revision": 1}).status_code == 200
+    assert request("self", {"mode": "off", "revision": 1}).status_code == 409
+    assert request("self", {"mode": "off", "revision": 2}).status_code == 200
+    assert request("users").json()["mode"] == "off"
+    templates = request("settings").json()
+    assert len(templates) == 3
+    for kind in templates:
+        payload = dict(type=kind, revision=0, subject="Příchod", body="Text\n" + kind)
+        assert request("self", payload).status_code == 422
+        assert request("settings", {**payload, "subject": "X\nBcc: y"}).status_code == 422
+        assert request("settings", payload).status_code == 200
+        assert request("settings", payload).status_code == 409
+        assert request("settings").json()[kind]["body"] == payload["body"]

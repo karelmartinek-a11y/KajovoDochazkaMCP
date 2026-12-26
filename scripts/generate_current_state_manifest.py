@@ -401,6 +401,11 @@ def build_manifest() -> dict[str, object]:
                 ],
             },
             {
+                "id": "attendance_email",
+                "rule": "Signed account preferences and three editable templates preserve reminder timing.",
+                "tests": ["tests/test_attendance_reminders.py", "tests/test_cml_web.py"],
+            },
+            {
                 "id": "route_contract",
                 "rule": "Frontend routes and backend endpoints match the active runtime registration.",
                 "tests": [

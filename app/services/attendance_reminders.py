@@ -20,16 +20,28 @@ from app.db.models import (
     ShiftPlan,
 )
 from app.security.crypto import decrypt_secret
+from app.services.attendance_email import (
+    ARRIVAL_REMINDER,
+    ARRIVAL_SUBJECT,
+    DEPARTURE_SUBJECT,
+    PREVIOUS_DAY_DEPARTURE_REMINDER,
+    SAME_DAY_DEPARTURE_REMINDER,
+    message_for,
+)
 from app.services.employment_access import employment_is_valid_on_day
 from app.services.prague_time import combine_prague, combine_prague_hhmm, prague_now
 
-logger = logging.getLogger(__name__)
+__all__ = [
+    "ARRIVAL_REMINDER",
+    "ARRIVAL_SUBJECT",
+    "DEPARTURE_SUBJECT",
+    "PREVIOUS_DAY_DEPARTURE_REMINDER",
+    "SAME_DAY_DEPARTURE_REMINDER",
+    "process_attendance_reminders",
+    "run_attendance_reminders_once",
+]
 
-ARRIVAL_REMINDER = "missing_arrival"
-SAME_DAY_DEPARTURE_REMINDER = "missing_departure_after_shift"
-PREVIOUS_DAY_DEPARTURE_REMINDER = "missing_departure_previous_day"
-ARRIVAL_SUBJECT = "Nemas zapsany prichod"
-DEPARTURE_SUBJECT = "Jsi jeste v praci? Nemas zapsan odchod"
+logger = logging.getLogger(__name__)
 
 ReminderSender = Callable[[str, str, str], None]
 SCHEDULER_ADVISORY_LOCK = 248613
@@ -239,11 +251,12 @@ def process_attendance_reminders(
                 key = (employment.id, today, ARRIVAL_REMINDER, sequence_no)
                 if key in already_sent:
                     continue
-                sender(
-                    user.email,
-                    ARRIVAL_SUBJECT,
-                    "Nemas zapsany prichod.\n\nProsim zkontroluj dnesni dochazku.",
+                message = message_for(
+                    db, user.id, ARRIVAL_REMINDER, first_at + timedelta(minutes=10 * (sequence_no - 1))
                 )
+                if message is None:
+                    continue
+                sender(user.email, *message)
                 _record_sent(db, employment, today, ARRIVAL_REMINDER, sequence_no, user.email)
                 already_sent.add(key)
                 sent_count += 1
@@ -261,12 +274,12 @@ def process_attendance_reminders(
                 key = (employment.id, today, SAME_DAY_DEPARTURE_REMINDER, sequence_no)
                 if key in already_sent:
                     continue
-                sender(
-                    user.email,
-                    DEPARTURE_SUBJECT,
-                    "Mas naplanovane ukonceni smeny, ale stale nemas zapsan odchod.\n\n"
-                    "Jsi jeste v praci, nebo jsi jen zapomnel zapsat odchod? Prosim zkontroluj dnesni dochazku.",
+                message = message_for(
+                    db, user.id, SAME_DAY_DEPARTURE_REMINDER, first_at + timedelta(minutes=10 * (sequence_no - 1))
                 )
+                if message is None:
+                    continue
+                sender(user.email, *message)
                 _record_sent(
                     db, employment, today, SAME_DAY_DEPARTURE_REMINDER, sequence_no, user.email
                 )
@@ -284,12 +297,12 @@ def process_attendance_reminders(
                 key = (employment.id, yesterday, PREVIOUS_DAY_DEPARTURE_REMINDER, sequence_no)
                 if key in already_sent:
                     continue
-                sender(
-                    user.email,
-                    DEPARTURE_SUBJECT,
-                    "Vcera mas zapsan prichod bez odchodu.\n\n"
-                    "Nezapomnel(a) jsi dopsat vcerejsi odchod z prace? Prosim zkontroluj dochazku za predchozi den.",
+                message = message_for(
+                    db, user.id, PREVIOUS_DAY_DEPARTURE_REMINDER, first_at + timedelta(minutes=10 * (sequence_no - 1))
                 )
+                if message is None:
+                    continue
+                sender(user.email, *message)
                 _record_sent(
                     db,
                     employment,

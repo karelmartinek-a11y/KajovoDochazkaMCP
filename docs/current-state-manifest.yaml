@@ -833,6 +833,14 @@
       ]
     },
     {
+      "id": "attendance_email",
+      "rule": "Signed account preferences and three editable templates preserve reminder timing.",
+      "tests": [
+        "tests/test_attendance_reminders.py",
+        "tests/test_cml_web.py"
+      ]
+    },
+    {
       "id": "route_contract",
       "rule": "Frontend routes and backend endpoints match the active runtime registration.",
       "tests": [
@@ -1043,10 +1051,10 @@
     "public_instance_registration"
   ],
   "normative_ssot": {
-    "line_count": 2126,
+    "line_count": 2132,
     "path": "docs/SSOT_CURRENT.md",
     "revision": "FORENSIC-FINAL-2026-08-03",
-    "sha256": "25ba8c8180605f60886632839009a5371b9e0c9747c79aca06ed2b4c9216ed74"
+    "sha256": "a03bc9e2771ef4a7589be76751ad9e7a95a6f3d82fc3b7108bf94f06b4df12e0"
   },
   "production": {
     "api_base_path": "/api/v1/",

@@ -968,3 +968,16 @@ class CmlAttendanceActivity(Base):
     at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
     __table_args__ = (Index("ix_cml_attendance_activity_actor_id", "actor", "id"),)
+
+
+class AttendanceEmailRevision(Base):
+    """The composite primary key serializes concurrent edits, including the first one."""
+
+    __tablename__ = "attendance_email_revision"
+    __table_args__ = (Index("ix_attendance_email_native", "native_id"),)
+    key: Mapped[str] = mapped_column(String(64), primary_key=True)
+    revision: Mapped[int] = mapped_column(Integer, primary_key=True)
+    native_id: Mapped[int | None] = mapped_column(Integer)
+    value: Mapped[dict[str, Any]] = mapped_column(JSON)
+    actor: Mapped[str] = mapped_column(String(48))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())

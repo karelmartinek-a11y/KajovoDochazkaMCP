@@ -572,7 +572,7 @@ html[lang="ml"] body, html[lang="ml"] :is(button,input,select,textarea,.print-sh
 /* CML release */
 @media screen {
   html::after {
-    content: "KájovoDocházka v.2026.12.26.01.46.beta";
+    content: "KájovoDocházka v.2026.12.26.19.53.beta";
     position: fixed;
     right: max(5px, env(safe-area-inset-right, 0px));
     bottom: max(4px, env(safe-area-inset-bottom, 0px));

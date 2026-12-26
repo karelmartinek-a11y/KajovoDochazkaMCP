@@ -15,7 +15,12 @@ from sqlalchemy import text
 from sqlalchemy.exc import IntegrityError
 from starlette.responses import FileResponse, HTMLResponse, JSONResponse, Response
 
-from app.security.cml_assertion import AssertionDenied, WebVerifier, central_administrator
+from app.security.cml_assertion import (
+    AssertionDenied,
+    WebVerifier,
+    central_administrator,
+    email_scope,
+)
 
 
 def central_write_authorized(claims):
@@ -55,7 +60,15 @@ class CmlWebBoundary:
             except IntegrityError as exc:
                 db.rollback()
                 raise AssertionDenied('assertion_replayed') from exc
+            if email_scope(claims) is not None:
+                return None
             return self.resolve_identity(db, claims, selected_role)
+
+    def _email_settings(self, grant, actor, body):
+        from app.services.attendance_email import update
+
+        with self.session_factory() as db:
+            return update(db, grant, actor, body)
 
     async def __call__(self, scope, receive, send):
         if scope['type'] == 'http':
@@ -100,6 +113,15 @@ class CmlWebBoundary:
             suffix = scope['path'][len('/cml-web/'):]
             if any(v in raw_path.lower() for v in ('%2e', '%2f', '%5c', '%25')) or '..' in suffix.split('/') or '\\' in suffix:
                 raise AssertionDenied('path_denied')
+            grant = email_scope(claims)
+            if grant is not None:
+                if scope['method'] == 'POST' and (not body or len(body) > 65536):
+                    raise AssertionDenied('email_payload_denied')
+                result, status = await asyncio.to_thread(
+                    self._email_settings, grant, claims['sub'], bytes(body) if scope['method'] == 'POST' else b''
+                )
+                await JSONResponse(result, status_code=status, headers={'Cache-Control': 'no-store'})(scope, receive, send)
+                return
             if suffix == 'api/profiles' or suffix.startswith('api/profiles/'):
                 from app.services.cml_profiles import ProfileFault, ProfileProvisioner
                 if (claims['sub'] != 'KRMAR78' and not central_administrator(claims)) or query:

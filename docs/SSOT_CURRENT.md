@@ -2124,3 +2124,9 @@ V Plánu služeb otevře pravé tlačítko na buňce dne v matici nebo na řádk
 Po nastavení, změně i zrušení plánované nepřítomnosti se zachová pozice stránky a obě osy posunu tabulky.
 
 Malajálamština (`ml`, volba „മലയാളം“) je dostupná zaměstnancům i správě docházky. Webové tiskové náhledy používají zvolený jazyk. Přímý serverový export plánu do PDF s volbou malajálamštiny používá angličtinu a tlačítko uvádí jazyk souboru.
+
+## E-mailové notifikace docházky
+
+CML předává na podepsanou cestu `/cml-web/api/attendance-email` oblast self, users nebo settings. GET vrací aktuální stav, POST vyžaduje jeho revizi. Docházka ukládá změny podle účtu, aktéra a času. Nový i dosud neupravený účet má zapnuto. Povinné zapnutí nastavuje a ruší pouze správce uživatelů. Vazba na existující úvazky vychází z podepsaného nativního ID, u později založených profilů také z účtenky založení.
+
+Správce nastavení mění samostatně předmět a prostý text připomínky příchodu, odchodu po směně a včerejšího odchodu. Před odesláním se použije poslední uložená revize. Při vypnutí se zprávy neodesílají ani nedohánějí po opětovném zapnutí. Časy, počet pokusů, příjemci i evidence odeslání zůstávají stejné.

@@ -35,6 +35,32 @@ def central_administrator(claims):
     return valid and claims.get('role')=='admin' and 'nativeId' in claims and claims['nativeId'] is None and 'authzPolicy' not in claims and claims.get('grant')=={'contract':'kajovo-user-administration/1','permissions':['users.access'],'dataScope':{'kind':'service'}}
 
 
+def email_scope(claims: dict[str, Any]) -> dict[str, Any] | None:
+    """This purpose-specific grant is valid only on its dedicated signed path."""
+    grant = claims.get("grant")
+    if not isinstance(grant, dict) or grant.get("contract") != "attendance-email/1":
+        return None
+    if claims["path"] != "/cml-web/api/attendance-email" or claims["method"] not in ("GET", "POST"):
+        raise AssertionDenied("email_path_denied")
+    scope = grant.get("dataScope")
+    if not isinstance(scope, dict) or claims.get("nativeId") is not None:
+        raise AssertionDenied("email_scope_denied")
+    area = scope.get("area")
+    if area == "settings" and set(scope) == {"area"} and claims["role"] == "admin":
+        return scope
+    target, native = scope.get("target"), scope.get("nativeId")
+    if not isinstance(target, str) or not re.fullmatch(r"owner|[a-f0-9-]{36}", target):
+        raise AssertionDenied("email_target_denied")
+    if native is not None and (type(native) is not int or native < 1):
+        raise AssertionDenied("email_native_denied")
+    actor = claims["sub"]
+    if area == "self" and target == ("owner" if actor == "KRMAR78" else actor[5:]):
+        return scope
+    if area == "users" and claims["role"] == "admin" and (target != "owner" or actor == "KRMAR78"):
+        return scope
+    raise AssertionDenied("email_scope_denied")
+
+
 class WebVerifier:
     def __init__(self, audience: str, jwks: dict[str, Any]):
         self.audience = audience
@@ -74,7 +100,7 @@ class WebVerifier:
                 raise AssertionDenied("invalid_subject")
             if claims.get("role") not in {"admin", "member"}:
                 raise AssertionDenied("invalid_role")
-            if subject != "KRMAR78" and not central_administrator(claims) and (not isinstance(claims.get("nativeId"), str) or not re.fullmatch(r"[1-9][0-9]*", claims["nativeId"])):
+            if email_scope(claims) is None and subject != "KRMAR78" and not central_administrator(claims) and (not isinstance(claims.get("nativeId"), str) or not re.fullmatch(r"[1-9][0-9]*", claims["nativeId"])):
                 raise AssertionDenied("native_identity_required")
             if not isinstance(claims.get("csrf"), str) or not re.fullmatch(r"[A-Za-z0-9_-]{43}", claims["csrf"]):
                 raise AssertionDenied("invalid_csrf")

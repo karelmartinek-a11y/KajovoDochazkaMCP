@@ -83,3 +83,5 @@ git status --short
 ```
 
 GitHub repozitář pro KájovoDocházkaMCP je [KajovoDochazkaMCP](https://github.com/karelmartinek-a11y/KajovoDochazkaMCP).
+
+Nastavení e-mailových urgencí spravuje CML přes [podepsanou cestu Docházky](docs/SSOT_CURRENT.md#e-mailové-notifikace-docházky). Migrace 0036 přidává historii voleb a textů. Nevyžaduje změny směn ani docházkových dat.
