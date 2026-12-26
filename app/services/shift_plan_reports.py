@@ -3,9 +3,9 @@ from __future__ import annotations
 import io
 from dataclasses import dataclass
 from datetime import date, timedelta
-from pathlib import Path
+from math import pi
 
-from PIL import Image, ImageDraw, ImageFont
+import cairocffi as cairo
 from sqlalchemy import select
 from sqlalchemy.orm import Session, joinedload
 
@@ -65,14 +65,6 @@ METRIC_LABELS = {
     "weekend": "Víkend",
     "public_holiday": "Svátek",
 }
-FONT_CANDIDATES = [
-    Path("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"),
-    Path("/usr/share/fonts/truetype/liberation2/LiberationSans-Regular.ttf"),
-    Path("/usr/share/fonts/truetype/liberation/LiberationSans-Regular.ttf"),
-    Path("/Library/Fonts/Arial Unicode.ttf"),
-    Path("/System/Library/Fonts/Supplemental/Arial Unicode.ttf"),
-    Path("/System/Library/Fonts/Supplemental/Arial.ttf"),
-]
 
 
 @dataclass(frozen=True)
@@ -262,21 +254,6 @@ def _tone_for_day(value: date) -> str:
     if value.weekday() >= 5:
         return "weekend"
     return "work"
-
-
-def _font_path() -> Path:
-    for candidate in FONT_CANDIDATES:
-        if candidate.exists():
-            return candidate
-    raise RuntimeError("Není dostupné žádné podporované systémové písmo pro PDF export plánu směn.")
-
-
-def _load_font(size: int) -> ImageFont.FreeTypeFont | ImageFont.ImageFont:
-    path = _font_path()
-    try:
-        return ImageFont.truetype(str(path), size=size, layout_engine=ImageFont.Layout.BASIC)
-    except OSError:
-        return ImageFont.load_default()
 
 
 def build_shift_plan_report(
@@ -516,38 +493,77 @@ def report_to_payload(report: ShiftPlanReport) -> dict[str, object]:
     }
 
 
+def _color(draw: cairo.Context, fill: str) -> None:
+    red, green, blue = bytes.fromhex(fill.removeprefix("#"))
+    draw.set_source_rgb(red / 255, green / 255, blue / 255)
+
+
+def _rectangle(
+    draw: cairo.Context, box: tuple[int, int, int, int], *, fill: str,
+    radius: int = 0, outline: str | None = None, width: int = 1,
+) -> None:
+    x, y, right, bottom = box
+    draw.new_path()
+    if radius:
+        draw.arc(right - radius, y + radius, radius, -pi / 2, 0)
+        draw.arc(right - radius, bottom - radius, radius, 0, pi / 2)
+        draw.arc(x + radius, bottom - radius, radius, pi / 2, pi)
+        draw.arc(x + radius, y + radius, radius, pi, 3 * pi / 2)
+        draw.close_path()
+    else:
+        draw.rectangle(x, y, right - x, bottom - y)
+    _color(draw, fill)
+    if outline:
+        draw.fill_preserve()
+        _color(draw, outline)
+        draw.set_line_width(width)
+        draw.stroke()
+    else:
+        draw.fill()
+
+
+def _text_bounds(draw: cairo.Context, lines: list[str]) -> tuple[float, float, float, float]:
+    step = draw.font_extents()[2] + 3
+    extents = [draw.text_extents(line) for line in lines]
+    left = min(e[0] for e in extents)
+    top = min(i * step + e[1] for i, e in enumerate(extents))
+    right = max(e[0] + e[2] for e in extents)
+    bottom = max(i * step + e[1] + e[3] for i, e in enumerate(extents))
+    return left, top, right, bottom
+
+
 def _fit_text_box(
-    draw: ImageDraw.ImageDraw, text: str, width: int, height: int, size: int
-) -> tuple[str, ImageFont.FreeTypeFont | ImageFont.ImageFont]:
+    draw: cairo.Context, text: str, width: int, height: int, size: int
+) -> tuple[str, int]:
     """Wrap complete text using measured glyph widths, then fit its cell height."""
     for font_size in range(size, 9, -1):
-        font = _load_font(font_size)
+        draw.set_font_size(font_size)
         lines: list[str] = []
         for paragraph in text.split("\n"):
             line = ""
             for word in paragraph.split():
                 candidate = f"{line} {word}" if line else word
-                if draw.textlength(candidate, font=font) <= width:
+                if draw.text_extents(candidate)[4] <= width:
                     line = candidate
                     continue
                 if line:
                     lines.append(line)
                     line = ""
                 for character in word:
-                    if line and draw.textlength(line + character, font=font) > width:
+                    if line and draw.text_extents(line + character)[4] > width:
                         lines.append(line)
                         line = ""
                     line += character
             lines.append(line)
         wrapped = "\n".join(lines)
-        left, top, right, bottom = draw.multiline_textbbox((0, 0), wrapped, font=font, spacing=3)
+        left, top, right, bottom = _text_bounds(draw, lines)
         if right - left <= width and bottom - top <= height:
-            return wrapped, font
+            return wrapped, font_size
     raise ValueError("print_capacity_exceeded")
 
 
 def _draw_text_box(
-    draw: ImageDraw.ImageDraw,
+    draw: cairo.Context,
     box: tuple[int, int, int, int],
     text: str,
     *,
@@ -557,9 +573,14 @@ def _draw_text_box(
     if not text:
         return
     x, y, right, bottom = box
-    wrapped, font = _fit_text_box(draw, text, right - x, bottom - y, size)
-    left_offset, top_offset, _, _ = draw.multiline_textbbox((0, 0), wrapped, font=font, spacing=3)
-    draw.multiline_text((x - left_offset, y - top_offset), wrapped, font=font, fill=fill, spacing=3)
+    wrapped, _ = _fit_text_box(draw, text, right - x, bottom - y, size)
+    lines = wrapped.split("\n")
+    left_offset, top_offset, _, _ = _text_bounds(draw, lines)
+    step = draw.font_extents()[2] + 3
+    _color(draw, fill)
+    for index, line in enumerate(lines):
+        draw.move_to(x - left_offset, y - top_offset + index * step)
+        draw.show_text(line)
 
 
 def render_shift_plan_report_pdf(report: ShiftPlanReport, locale: str = "cs") -> bytes:
@@ -568,7 +589,15 @@ def render_shift_plan_report_pdf(report: ShiftPlanReport, locale: str = "cs") ->
 
     translate("")
     month_label = report.month_label if locale == "cs" else f"{MONTHS[locale][report.month - 1]} {report.year}"
-    images: list[Image.Image] = []
+    if not report.pages:
+        raise RuntimeError("Nepodařilo se vytvořit žádnou stránku PDF exportu plánu směn.")
+    buffer = io.BytesIO()
+    scale = 72 / PDF_DPI
+    surface = cairo.PDFSurface(buffer, PAGE_WIDTH * scale, PAGE_HEIGHT * scale)
+    surface.restrict_to_version(cairo.PDF_VERSION_1_4)
+    draw = cairo.Context(surface)
+    draw.scale(scale, scale)
+    draw.select_font_face("DejaVu Sans")
     page_count = max(1, len(report.pages))
     days_count = max(1, len(report.day_headers))
     usable_width = PAGE_WIDTH - 2 * PAGE_MARGIN_X
@@ -583,9 +612,8 @@ def render_shift_plan_report_pdf(report: ShiftPlanReport, locale: str = "cs") ->
     right = x0 + table_width
 
     for page in report.pages:
-        image = Image.new("RGB", (PAGE_WIDTH, PAGE_HEIGHT), "white")
-        draw = ImageDraw.Draw(image)
-        draw.rounded_rectangle(
+        _rectangle(
+            draw,
             (x0, PAGE_MARGIN_Y, right, table_top - 24),
             radius=20,
             outline="#111111",
@@ -604,7 +632,7 @@ def render_shift_plan_report_pdf(report: ShiftPlanReport, locale: str = "cs") ->
             f"{translate('Strana')} {page.page_number}/{page_count}\nKájovoDocházka",
             size=16,
         )
-        draw.rectangle((x0, table_top, right, table_top + row_height), fill="#efebe2")
+        _rectangle(draw, (x0, table_top, right, table_top + row_height), fill="#efebe2")
         _draw_text_box(
             draw,
             (x0 + 12, table_top + 12, summary_x - 12, table_top + row_height - 12),
@@ -626,7 +654,7 @@ def render_shift_plan_report_pdf(report: ShiftPlanReport, locale: str = "cs") ->
                 if header["tone"] == "weekend"
                 else "#f7f3ea"
             )
-            draw.rectangle((x, table_top, x + day_width, table_top + row_height), fill=fill)
+            _rectangle(draw, (x, table_top, x + day_width, table_top + row_height), fill=fill)
             _draw_text_box(
                 draw,
                 (x + 5, table_top + 10, x + day_width - 5, table_top + 65),
@@ -676,9 +704,9 @@ def render_shift_plan_report_pdf(report: ShiftPlanReport, locale: str = "cs") ->
                     if cell.tone == "holiday"
                     else "#f7f7f7"
                     if cell.tone == "weekend"
-                    else "white"
+                    else "#ffffff"
                 )
-                draw.rectangle((left, top, cell_right, bottom), fill=fill)
+                _rectangle(draw, (left, top, cell_right, bottom), fill=fill)
                 # A day stays in one column: stack complete neutral times instead of
                 # squeezing two subcolumns into an unreadable fraction of an A4 page.
                 times = "\n".join(
@@ -704,17 +732,20 @@ def render_shift_plan_report_pdf(report: ShiftPlanReport, locale: str = "cs") ->
                     size=12,
                     fill="#555555",
                 )
+        draw.new_path()
+        draw.set_line_width(1)
+        _color(draw, "#111111")
         for index in range(EMPLOYMENTS_PER_PAGE + 2):
             y = table_top + index * row_height
-            draw.line((x0, y, right, y), fill="#111111", width=1)
+            draw.move_to(x0, y)
+            draw.line_to(right, y)
         for x in [x0, summary_x, *[days_x + index * day_width for index in range(days_count + 1)]]:
-            draw.line(
-                (x, table_top, x, table_top + (EMPLOYMENTS_PER_PAGE + 1) * row_height),
-                fill="#111111",
-                width=1,
-            )
+            draw.move_to(x, table_top)
+            draw.line_to(x, table_top + (EMPLOYMENTS_PER_PAGE + 1) * row_height)
+        draw.stroke()
         legend_top = PAGE_HEIGHT - LEGEND_HEIGHT - FOOTER_HEIGHT
-        draw.rounded_rectangle(
+        _rectangle(
+            draw,
             (x0, legend_top, right, PAGE_HEIGHT - FOOTER_HEIGHT - 12),
             radius=16,
             outline="#111111",
@@ -734,12 +765,8 @@ def render_shift_plan_report_pdf(report: ShiftPlanReport, locale: str = "cs") ->
             size=13,
             fill="#555555",
         )
-        images.append(image)
-    if not images:
-        raise RuntimeError("Nepodařilo se vytvořit žádnou stránku PDF exportu plánu směn.")
-    buffer = io.BytesIO()
-    first, rest = images[0], images[1:]
-    first.save(buffer, format="PDF", save_all=True, append_images=rest, resolution=PDF_DPI)
+        draw.show_page()
+    surface.finish()
     return buffer.getvalue()
 
 

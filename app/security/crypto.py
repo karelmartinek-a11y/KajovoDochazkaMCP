@@ -1,31 +1,61 @@
 from __future__ import annotations
 
 import base64
-import hashlib
+import secrets
 
 from cryptography.fernet import Fernet, InvalidToken
+from cryptography.hazmat.primitives import hashes, hmac
+from cryptography.hazmat.primitives.kdf.argon2 import Argon2id
+from cryptography.hazmat.primitives.kdf.hkdf import HKDF
 
-_ENC_PREFIX = "enc:v1:"
+_PREFIX = "enc:v2:"
+_SALT_BYTES = 16
 
 
-def _fernet_from_secret(secret: str) -> Fernet:
-    digest = hashlib.sha256(secret.encode("utf-8")).digest()
-    key = base64.urlsafe_b64encode(digest)
-    return Fernet(key)
+def _fernet(secret: str, salt: bytes) -> Fernet:
+    key = Argon2id(salt=salt, length=32, iterations=3, lanes=4, memory_cost=64 * 1024)
+    return Fernet(base64.urlsafe_b64encode(key.derive(secret.encode())))
 
 
 def encrypt_secret(value: str, *, secret: str) -> str:
-    token = _fernet_from_secret(secret).encrypt(value.encode("utf-8")).decode("utf-8")
-    return f"{_ENC_PREFIX}{token}"
+    salt = secrets.token_bytes(_SALT_BYTES)
+    token = _fernet(secret, salt).encrypt(value.encode())
+    return _PREFIX + base64.urlsafe_b64encode(salt + token).decode("ascii")
 
 
 def decrypt_secret(value: str | None, *, secret: str) -> str | None:
     if not value:
         return None
-    if not value.startswith(_ENC_PREFIX):
-        return value
-    token = value[len(_ENC_PREFIX) :]
     try:
-        return _fernet_from_secret(secret).decrypt(token.encode("utf-8")).decode("utf-8")
-    except InvalidToken as exc:
-        raise ValueError("Neplatný šifrovaný secret.") from exc
+        if value.startswith(_PREFIX):
+            raw = base64.b64decode(value[len(_PREFIX) :], altchars=b"-_", validate=True)
+            return _fernet(secret, raw[:_SALT_BYTES]).decrypt(raw[_SALT_BYTES:]).decode()
+    except (InvalidToken, ValueError):
+        pass
+    raise ValueError("Neplatný šifrovaný údaj.")
+
+
+def _browser_key(secret: str, purpose: bytes) -> bytes:
+    kdf = HKDF(algorithm=hashes.SHA256(), length=32, salt=None, info=b"dagmar/oauth/v2/" + purpose)
+    return kdf.derive(secret.encode())
+
+
+def browser_binding(cookie: str, *, secret: str) -> str:
+    mac = hmac.HMAC(_browser_key(secret, b"binding"), hashes.SHA256())
+    mac.update(cookie.encode())
+    return mac.finalize().hex()
+
+
+def oauth_browser_cookie(previous: str | None, *, secret: str, ttl: int) -> str:
+    """Keep simultaneous logins bound to the same authenticated browser cookie."""
+    cipher = Fernet(base64.urlsafe_b64encode(_browser_key(secret, b"cookie")))
+    if previous:
+        try:
+            raw = base64.b64decode(previous, altchars=b"-_", validate=True)
+            if base64.urlsafe_b64encode(raw).decode("ascii") != previous:
+                raise InvalidToken
+            cipher.decrypt(previous, ttl=ttl)
+            return previous
+        except (InvalidToken, ValueError):
+            pass
+    return cipher.encrypt(secrets.token_bytes(32)).decode("ascii")

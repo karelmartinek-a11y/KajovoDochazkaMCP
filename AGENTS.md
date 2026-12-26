@@ -194,7 +194,7 @@ Pokud se baseline kódu a cílový stav SSOT rozcházejí, jde o implementační
 - Nezjednodušuj scope, nenahrazuj produkční logiku mocky, placeholdery, demo daty ani dočasnými zkratkami.
 - Široké přepisy souborů prováděj jen s konkrétním důvodem a následnou regresní validací.
 - Buildy, generátory a skripty nesmí zanechat neočekávané změny ve verzovaných souborech.
-- Bezpečnostní minimum pro OIDC/PDF je `PyJWT>=2.15.1` a `Pillow>=13.0.0`; frontendový schema parser používá `Zod>=4.6.7`. Závislosti se aktualizují spolu s oběma hashovanými Python locky a npm lockem a oba audity musí projít bez potlačení nálezů.
+- U přihlášení ověř vazbu prohlížeče, podpis správce a omezenou cestu klíče Apple. Před nasazením ověř převod SMTP a výsledků OAuth podle docs/CML3.md. OIDC vyžaduje `PyJWT>=2.15.1` a vektorový export PDF používá `cairocffi==1.7.1` s Cairo a DejaVu Sans; frontendový schema parser používá `Zod>=4.6.7`. Závislosti se aktualizují spolu s oběma hashovanými Python locky a npm lockem a oba audity musí projít bez potlačení nálezů.
 - Nginx runtime test kopíruje skutečné konfigurace přes Docker API do izolovaného kontejneru; nespoléhá na bind mount hostitelských cest. Migrační regrese ověřuje odmítnutí nevratného downgradu z headu a zachování revision i eventů.
 - Python dependency kontrakt tvoří hashované `requirements-prod.lock` a `requirements-dev.lock`; Místní testy i příprava artefaktu pro deploy používají `pip==26.0` a nesmějí řešit široké rozsahy za běhu.
 - Produkční backend se nasazuje pouze z otestovaného wheelu vytvořeného v prostředí povoleném oddílem 6 a lokálního wheelhouse po ověření SHA-256 manifestu; produkční server nesmí stahovat balíčky ani sestavovat runtime z Git checkoutu.

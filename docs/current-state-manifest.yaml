@@ -828,6 +828,7 @@
       "rule": "Admin uses session plus CSRF, employee uses bearer token, integrations use dgi_ bearer tokens.",
       "tests": [
         "tests/test_admin_auth.py",
+        "tests/test_security_upgrade.py",
         "tests/test_integration_contract.py",
         "web/tests/api.test.ts"
       ]
@@ -1028,6 +1029,8 @@
     "app/main.py",
     "app/config.py",
     "app/services/external_auth.py",
+    "app/security/crypto.py",
+    "app/services/shift_plan_reports.py",
     "app/services/attendance_reminders.py",
     "web/src/api/client.ts",
     "web/src/pages/EmployeePage.tsx",
@@ -1051,10 +1054,10 @@
     "public_instance_registration"
   ],
   "normative_ssot": {
-    "line_count": 2132,
+    "line_count": 2134,
     "path": "docs/SSOT_CURRENT.md",
     "revision": "FORENSIC-FINAL-2026-08-03",
-    "sha256": "a03bc9e2771ef4a7589be76751ad9e7a95a6f3d82fc3b7108bf94f06b4df12e0"
+    "sha256": "b4d4a316c868049064b0d420e07a7f452ce76a7f2af680616ff4f9b44f69f5ee"
   },
   "production": {
     "api_base_path": "/api/v1/",

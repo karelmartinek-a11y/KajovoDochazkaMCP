@@ -1,8 +1,8 @@
 from unittest.mock import Mock
 
+import cairocffi as cairo
 import pytest
 from fastapi import HTTPException
-from PIL import Image, ImageChops, ImageDraw
 
 from app.api.v1 import admin_export
 from app.services.shift_plan_reports import _draw_text_box, _fit_text_box
@@ -25,20 +25,21 @@ from app.services.shift_plan_reports import _draw_text_box, _fit_text_box
     ],
 )
 def test_pdf_text_fits_its_cell_without_losing_content(text, width, height, size) -> None:
-    image = Image.new("RGB", (500, 250), "white")
-    draw = ImageDraw.Draw(image)
+    image = cairo.RecordingSurface(cairo.CONTENT_COLOR_ALPHA, None)
+    draw = cairo.Context(image)
+    draw.select_font_face("DejaVu Sans")
     wrapped, font = _fit_text_box(draw, text, width, height, size)
     assert "".join(wrapped.split()) == "".join(text.split())
-    assert getattr(font, "size", 10) >= 10
+    assert font >= 10
     _draw_text_box(draw, (20, 20, 20 + width, 20 + height), text, size=size)
-    bounds = ImageChops.difference(image, Image.new("RGB", image.size, "white")).getbbox()
-    assert bounds is not None
-    assert bounds[0] >= 20 and bounds[1] >= 20
-    assert bounds[2] <= 20 + width and bounds[3] <= 20 + height
+    x, y, ink_width, ink_height = image.ink_extents()
+    assert ink_width > 0 and ink_height > 0
+    assert x >= 20 and y >= 20
+    assert x + ink_width <= 20 + width and y + ink_height <= 20 + height
 
 
 def test_unreadable_pdf_content_fails_closed() -> None:
-    draw = ImageDraw.Draw(Image.new("RGB", (100, 100), "white"))
+    draw = cairo.Context(cairo.RecordingSurface(cairo.CONTENT_COLOR_ALPHA, None))
     with pytest.raises(ValueError, match="print_capacity_exceeded"):
         _fit_text_box(draw, "Nečitelný text", 1, 1, 16)
 

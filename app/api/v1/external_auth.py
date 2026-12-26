@@ -35,6 +35,7 @@ from app.services.external_auth import (
     ProviderClaims,
     consume_transaction,
     exchange_and_validate,
+    matches_browser,
     provider_enabled,
     safe_return_path,
     start_transaction,
@@ -241,7 +242,7 @@ def login_start(
     )
     db.commit()
     response = RedirectResponse(started.authorization_url, status_code=303)
-    _set_browser_cookie(response, started.browser_secret, settings)
+    _set_browser_cookie(response, started.browser_cookie, settings)
     response.headers["Cache-Control"] = "no-store"
     return response
 
@@ -294,7 +295,7 @@ def _start_link(
         content=StartOut(authorization_url=started.authorization_url).model_dump_json(),
         media_type="application/json",
     )
-    _set_browser_cookie(response, started.browser_secret, settings)
+    _set_browser_cookie(response, started.browser_cookie, settings)
     response.headers["Cache-Control"] = "no-store"
     return response
 
@@ -525,6 +526,7 @@ def _handle_callback(
             provider=provider,
             state=state,
             browser_secret=request.cookies.get(BROWSER_COOKIE),
+            settings=settings,
         )
         if provider_error:
             raise ExternalAuthError(
@@ -605,7 +607,6 @@ def _handle_callback(
                 )
                 set_admin_session(
                     response,
-                    username=str(transaction.admin_username or settings.admin_username).lower(),
                     settings=settings,
                 )
         response.headers["Cache-Control"] = "no-store"
@@ -689,8 +690,7 @@ def consume_login_result(
         or transaction.result_consumed_at is not None
         or transaction.result_expires_at is None
         or utc_aware(transaction.result_expires_at) <= now
-        or not browser_secret
-        or transaction.browser_hash != _hash(browser_secret)
+        or not matches_browser(transaction.browser_hash, browser_secret, settings)
         or not transaction.result_payload
     ):
         response.delete_cookie(RESULT_COOKIE, path="/api/v1/auth/result")

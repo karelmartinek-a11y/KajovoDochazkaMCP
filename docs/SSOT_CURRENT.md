@@ -155,6 +155,8 @@ Aktivní API registruje [app/main.py](../app/main.py) z routerů v `app/api/v1/`
 - browserový login vrací pouze display name, `employment_id` a `available_employments`; credential je vydán výhradně jako HttpOnly cookie a `/api/v1/portal/session` obnovuje bezpečná metadata po reloadu;
 - zaměstnanec může pracovat jen s úvazkem, ke kterému má přístup;
 - integrační klienti mají endpointové scopes a jednotně vynucený deny-by-default datový rozsah pro seznamy i přímé ID operace;
+- podepsaná cookie správce obsahuje roli, čas vydání a náhodné ID. Jméno určuje server. Starý podpis se jménem platí do expirace jen při shodě s nakonfigurovaným správcem.
+- Přihlášení a propojení OAuth sdílejí krátkodobou šifrovanou cookie vydanou serverem. Transakce ukládá její HMAC. Jednorázové výsledky OAuth a SMTP heslo používají Fernet s Argon2id a náhodnou solí pro každý záznam. Převod původních údajů upravuje [nasazení](CML3.md).
 - externí Google a Apple login slouží jen k ověření již propojeného interního účtu.
 
 
@@ -196,9 +198,9 @@ KájovoDagmar je produkční docházkový a směnový systém pro jednu organiza
 - přímé `argon2-cffi` pro nové password/token hashe a přímé `bcrypt` pouze pro ověření a následný rehash historických hesel; `itsdangerous` a HMAC pro podepsané hodnoty, PyJWT a `cryptography` pro OIDC a tajemství;
 - `slowapi` a vlastní integrační rate limiting;
 - `httpx` pro externí HTTP;
-- Pillow 13 nebo novější kompatibilní verze pro serverové PDF plánu služeb; OIDC používá PyJWT nejméně 2.15.1 a frontendový parser API Zod nejméně 4.6.7;
+- Cairo přes cairocffi 1.7.1 a písmo DejaVu Sans pro vektorové PDF plánu služeb; OIDC používá PyJWT nejméně 2.15.1 a frontendový parser API Zod nejméně 4.6.7;
 - pytest, Ruff a mypy jako povinné validační nástroje;
-- package metadata: `kajovodagmar`, verze `1.0.0`, proprietary license.
+- package metadata: `kajovodagmar`, verze podle `pyproject.toml`, proprietary license.
 
 ### Frontend
 

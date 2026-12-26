@@ -4,7 +4,7 @@ reviewer: design-agent
 scope:
   - "Malajálamština a hindské popisky, výběr jazyka na tabletu, mobilní náhled tisku."
   - "Kanonické potvrzení zápisu plánu před další editací stejného dne, readonly obou polí a zachování fokusu při opožděném potvrzení."
-  - "Revalidace skutečného API po Zod 4.6.7 a nativního PDF rendereru po Pillow 13.0.0."
+  - "Revalidace skutečného API po Zod 4.6.7 a nativního PDF rendereru s Cairo."
   - "Přímá editace a mazání osamoceného času v zaměstnaneckém a administrátorském plánu."
   - "Měsíční součet plánovaných hodin v obou detailech, také při skryté celkové metrice a u úkolového úvazku."
   - "Zachování horizontálního scrollu zaměstnaneckého detailu docházky/plánu a skupinového plánu."
@@ -34,7 +34,7 @@ evidence:
   inherited_coverage:
     - "42 pending/readOnly variant: employee a group cs/en/sk/de/hi, admin cs/en/sk/de, každá ve třech šířkách. Obě pole stejného dne readonly do skutečného kanonického GET; ostatní dny zůstávají editovatelné."
     - "Delayed reálný API read-back: employee/group/admin zachovaly08:00 po prvním potvrzení, focusnext, následné16:03, uložený celý8,1h interval a persistence po reloadu. Opožděné potvrzení nepřevzalo fokus ani draft09:00 z jiného dne ve všech třech pohledech."
-    - "Zod 4.6.7: reálný login, validace API odpovědí, součty a persistence po smazání. Pillow 13.0.0: nativní PDF přes autentizované API, plných pět úvazků a 31 dní na jediné A4 landscape bez překryvů, včetně dlouhé identity a všech pěti metrik."
+    - "Zod 4.6.7: reálný login, validace API odpovědí, součty a persistence po smazání. Cairo generuje PDF přes autentizované API. Kontroly pokrývají čtyři jazyky, měsíce s 28 až 31 dny a stránkování po pěti úvazcích."
     - "Zaměstnanecký plán, skupinový plán a sdílený docházkový detail: cs/en/sk/de/hi ve všech třech šířkách a print media."
     - "Administrátorský plán a samostatný tiskový náhled: všechny čtyři podporované administrátorské jazyky cs/en/sk/de ve všech třech šířkách a print/PDF."
     - "Nezávislý součet 8,1 h u externího úvazku se skrytou total metrikou i úkolového úvazku."
@@ -59,7 +59,7 @@ evidence:
 resolved_findings:
   - "P1 skupinového sticky sloupce vyřešen: TH/TD zachovávají tabulkovou geometrii a mají vnitřní grid wrappery, dlouhá identita se zalamuje uvnitř vlastní buňky a neprůhledné sticky pozadí zakrývá odscrollovaný obsah. Ověřeno při horizontálním scrollu na17.den ve všech šířkách a jazycích včetně pending stavu."
   - "Časový race plánu vyřešen potvrzeným kanonickým read-backem a readonly obou polí stejného dne do dokončení. ClockInput zachovává novou kanonickou hodnotu i případný fokus a draft jiného dne při opožděném potvrzení."
-  - "P1 nativního PDF vyřešen: identita a součty se měřeně zalamují uvnitř buněk, neutrální časy jsou svisle v jednom denním sloupci, společná hlavička a legenda nepřetékají. Samostatný plánový součet je viditelný i pro hidden-total a TASK. Ověřeno skutečným API s Pillow 13: pillow13-fixed-native-api-page1.png a pillow13-fixed-five-employments-page1.png."
+  - "P1 nativního PDF vyřešen: identita a součty se měřeně zalamují uvnitř buněk, neutrální časy jsou svisle v jednom denním sloupci, společná hlavička a legenda nepřetékají. Samostatný plánový součet je viditelný i pro hidden-total a TASK."
   - "Absolutní sr-only stav ClockInput unikal zaměstnaneckým scroll wrapperům. position:relative na obou wrapperech zachovává scroll tabulky a odstranilo page overflow; ověřeno všemi šířkami a jazyky."
 limitations:
   - "P2 mimo tento rozsah: nezměněný samostatný tisk plánu s extrémně dlouhým jménem/názvem a pěti metrikami může pokračovat na další A4 stránce. Data zůstávají dostupná; tento záznam nepotvrzuje jedno-stránkový fit takového tisku."

@@ -11,13 +11,13 @@ Google klient musí být typu Web application a potřebuje jen scopes `openid em
 
 ## Secrets a zapnutí
 
-Proměnné jsou popsány v `.env.example`. Poskytovatel je ve výchozím stavu vypnutý. Při zapnutí backend při startu ověří úplnost kritické konfigurace; Apple navíc vyžaduje čitelný `.p8` soubor mimo repozitář. Doporučené umístění je `/etc/dagmar/secrets/apple-signin-key.p8`, vlastník uživatel backendové služby a oprávnění `0600`.
+Proměnné jsou popsány v `.env.example`. Poskytovatel je ve výchozím stavu vypnutý. Při zapnutí backend při startu ověří úplnost kritické konfigurace; Apple navíc vyžaduje čitelný `.p8` soubor mimo repozitář. Jediné povolené umístění je `/etc/dagmar/secrets/apple-signin-key.p8` bez symbolického odkazu, vlastník uživatel backendové služby a oprávnění `0600`.
 
 Apple client secret se generuje serverově jako krátkodobý ES256 JWT. Google client secret, Apple privátní klíč ani žádný poskytovatelský token se neposílají do frontendu nebo logů.
 
 ## Bezpečnostní model
 
-OAuth transakce jsou v PostgreSQL, mají 10minutovou expiraci, kryptografický `state`, `nonce`, browser binding, explicitní `employee/admin` a `login/link` kontext a jednorázové spotřebování. Google používá PKCE S256. ID tokeny se ověřují proti discovery/JWKS včetně podpisu, `iss`, `aud`, `exp`, `iat`, `nonce` a `azp`. JWKS respektují cache a při neznámém `kid` se jednou obnoví. Produkční discovery, metadata endpointy, JWKS i redirecty procházejí přesným HTTPS allowlistem oficiálních Google/Apple hostů a cest; userinfo, porty, IP adresy, localhost, private/link-local cíle a cizí redirecty se odmítají.
+OAuth transakce jsou v PostgreSQL, mají 10minutovou expiraci, kryptografický `state`, `nonce`, browser binding, explicitní `employee/admin` a `login/link` kontext a jednorázové spotřebování. Cookie pro vazbu prohlížeče vydává server pomocí Fernetu s odděleným klíčem. Souběžné přihlášení může znovu použít platnou cookie. Transakce ukládá pouze její HMAC a po přechodu přijme také původní vazbu do expirace rozpracované transakce. Google používá PKCE S256. ID tokeny se ověřují proti discovery/JWKS včetně podpisu, `iss`, `aud`, `exp`, `iat`, `nonce` a `azp`. JWKS respektují cache a při neznámém `kid` se jednou obnoví. Produkční discovery, metadata endpointy, JWKS i redirecty procházejí přesným HTTPS allowlistem oficiálních Google/Apple hostů a cest; userinfo, porty, IP adresy, localhost, private/link-local cíle a cizí redirecty se odmítají.
 
 Propojení i odpojení vyžaduje aktuální interní heslo. Povolené návratové cesty jsou pevně omezené na `/app`, `/admin/prehled` a `/admin/ucet`. Externí token se nikdy nestává Dagmar autorizací.
 

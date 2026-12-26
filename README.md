@@ -26,7 +26,8 @@ Strojově čitelný manifest je v [docs/current-state-manifest.yaml](docs/curren
 - API namespace: `/api/v1/`
 - backend bind: `127.0.0.1:8101`
 - PostgreSQL publish address: `127.0.0.1:5433`
-- admin autentizace: session cookie + CSRF
+- admin autentizace používá podepsanou roli a CSRF. Přechod na šifrování v2 popisuje [postup vydání](docs/CML3.md).
+- Serverové PDF plánu vyžaduje systémové Cairo a DejaVu Sans.
 - zaměstnanecká autentizace: bearer token
 - integrační autentizace: samostatný `dgi_` bearer token
 - Docházka MCP na `https://dagmar.hcasc.cz/mcp` s čtecím OAuth, samostatně schvalovaným zápisem průchodů a směn, správou skupin a souborovými exporty pro správce

@@ -293,7 +293,7 @@ html[lang=ml] :is(button,.button,label,h1,h2,h3,th){overflow-wrap:anywhere}
 /* CML release */
 @media screen {
   html::after {
-    content: "KájovoDocházka v.2026.12.26.19.53.beta";
+    content: "KájovoDocházka v.2026.12.26.21.40.beta";
     position: fixed;
     right: max(5px, env(safe-area-inset-right, 0px));
     bottom: max(4px, env(safe-area-inset-bottom, 0px));

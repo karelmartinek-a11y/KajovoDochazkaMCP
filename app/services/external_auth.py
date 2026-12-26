@@ -2,7 +2,9 @@ from __future__ import annotations
 
 import base64
 import hashlib
+import os
 import secrets
+import stat
 import time
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
@@ -15,8 +17,9 @@ import jwt
 from sqlalchemy import delete, select
 from sqlalchemy.orm import Session
 
-from app.config import Settings, validate_external_endpoint_url
+from app.config import APPLE_KEY_PATH, Settings, validate_external_endpoint_url
 from app.db.models import OAuthTransaction
+from app.security.crypto import browser_binding, oauth_browser_cookie
 
 Provider = Literal["google", "apple"]
 Portal = Literal["employee", "admin"]
@@ -48,12 +51,21 @@ class ProviderClaims:
 class StartedTransaction:
     transaction: OAuthTransaction
     state: str
-    browser_secret: str
+    browser_cookie: str
     authorization_url: str
 
 
 def _sha256(value: str) -> str:
     return hashlib.sha256(value.encode("utf-8")).hexdigest()
+
+
+def matches_browser(expected: str, cookie: str | None, settings: Settings) -> bool:
+    if not cookie:
+        return False
+    if secrets.compare_digest(expected, browser_binding(cookie, secret=settings.session_secret)):
+        return True
+    # In-flight transactions predating v2 expire under the original short TTL.
+    return len(cookie) == 43 and secrets.compare_digest(expected, _sha256(cookie))
 
 
 def utc_aware(value: datetime) -> datetime:
@@ -282,17 +294,17 @@ def start_transaction(
         delete(OAuthTransaction).where(OAuthTransaction.expires_at < now - timedelta(hours=1))
     )
     state = secrets.token_urlsafe(32)
-    browser_secret = (
-        browser_secret
-        if browser_secret and len(browser_secret) >= 32
-        else secrets.token_urlsafe(32)
+    browser_cookie = oauth_browser_cookie(
+        browser_secret,
+        secret=settings.session_secret,
+        ttl=settings.external_auth_transaction_ttl_seconds,
     )
     nonce = secrets.token_urlsafe(32)
     verifier = secrets.token_urlsafe(64) if provider == "google" else None
     transaction = OAuthTransaction(
         id=secrets.token_urlsafe(32),
         state_hash=_sha256(state),
-        browser_hash=_sha256(browser_secret),
+        browser_hash=browser_binding(browser_cookie, secret=settings.session_secret),
         provider=provider,
         purpose=purpose,
         portal=portal,
@@ -308,13 +320,13 @@ def start_transaction(
     return StartedTransaction(
         transaction=transaction,
         state=state,
-        browser_secret=browser_secret,
+        browser_cookie=browser_cookie,
         authorization_url=authorization_url(provider, state, nonce, verifier, settings),
     )
 
 
 def consume_transaction(
-    db: Session, *, provider: Provider, state: str, browser_secret: str | None
+    db: Session, *, provider: Provider, state: str, browser_secret: str | None, settings: Settings
 ) -> OAuthTransaction:
     now = datetime.now(UTC)
     transaction = db.execute(
@@ -330,9 +342,7 @@ def consume_transaction(
         transaction.consumed_at = now
         db.commit()
         raise ExternalAuthError("transaction_expired")
-    if not browser_secret or not secrets.compare_digest(
-        transaction.browser_hash, _sha256(browser_secret)
-    ):
+    if not matches_browser(transaction.browser_hash, browser_secret, settings):
         raise ExternalAuthError("browser_binding_failed")
     transaction.consumed_at = now
     db.add(transaction)
@@ -344,7 +354,12 @@ def consume_transaction(
 def _apple_client_secret(settings: Settings) -> str:
     now = int(time.time())
     try:
-        with open(str(settings.apple_private_key_path), encoding="utf-8") as key_file:
+        if not settings.apple_signin_enabled or settings.apple_private_key_path != APPLE_KEY_PATH:
+            raise ExternalAuthError("provider_invalid_configuration")
+        fd = os.open(APPLE_KEY_PATH, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
+        with os.fdopen(fd, encoding="utf-8") as key_file:
+            if not stat.S_ISREG(os.fstat(fd).st_mode):
+                raise ExternalAuthError("provider_invalid_configuration")
             private_key = key_file.read()
         return str(
             jwt.encode(

@@ -15,6 +15,7 @@ def _format_deploy_tag(dt: datetime) -> str:
     return f"{dt.year % 100:02d}{dt.month:02d}{dt.day:02d}{dt.hour:02d}{dt.minute:02d}"
 
 
+APPLE_KEY_PATH = "/etc/dagmar/secrets/apple-signin-key.p8"
 _ENV_VALUES = ("production", "staging", "development")
 _SAMESITE_VALUES = ("lax", "strict")
 ADMIN_IDENTITY_EMAIL = "provoz@hotelchodovasc.cz"
@@ -243,7 +244,11 @@ class Settings(BaseModel):
             ]
             if missing:
                 raise ValueError(f"Sign in with Apple je zapnutý, ale chybí: {', '.join(missing)}")
-            if not os.path.isfile(str(self.apple_private_key_path)):
+            if (
+                self.apple_private_key_path != APPLE_KEY_PATH
+                or os.path.islink(APPLE_KEY_PATH)
+                or not os.path.isfile(APPLE_KEY_PATH)
+            ):
                 raise ValueError("DAGMAR_APPLE_PRIVATE_KEY_PATH neodkazuje na čitelný soubor.")
             if self.apple_callback_url and self.apple_callback_url != expected_callbacks["apple"]:
                 raise ValueError(

@@ -19,3 +19,11 @@ Příkaz zkontroluje shodu plného SHA s HEAD a vzdáleným main a vrátí soukr
 ## Přepnutí a návrat
 
 Pod zámkem služby znovu ověř dosavadní vydání, podpis, původ a otisk artefaktu v chráněné pracovní kopii, vlastní závislosti a `runtime_guard deploy`. Zachovej návratové vydání i aktivní svazky. Po přepnutí ověř procesy, verzi, veřejný web, OAuth a autorizované čtení přes MCP. Před úklidem starého vydání použij `check-retirement`. Při selhání se řiď pravidly návratu v [AGENTS.md](../AGENTS.md). Ověř nové zápisy a zachovej audit.
+
+### Přechod na šifrování v2
+
+Ověř dostupnost systémového Cairo a DejaVu Sans. Pod zámkem cíle ověř zálohu PostgreSQL a zastav zapisující službu. Při přechodu z verze 1.0.5 spusť v prostředí nového vydání jednorázově funkci `scripts.upgrade_envelopes.upgrade_envelopes(session, settings, read_legacy=decoder)` uvnitř `get_sessionmaker().begin()`. Jako decoder poskytni funkci `decrypt_secret` z ověřeného souboru `app/security/crypto.py` návratového vydání. Je určena pouze k převodu starých záznamů. Běžící aplikace předchozí vydání nepoužívá.
+
+Převod ověří každý změněný údaj zpětným čtením v transakci. Opakování platné údaje v2 nemění. Při chybě transakci vrať a obnov provoz původního vydání. Po potvrzení ověř v nové relaci čitelnost a počet změn při opakovaném průchodu, který musí být nulový. Nevypisuj hodnoty ani parametry SQL.
+
+Při návratu ke kódu 1.0.5 zastav zápisy, načti aktuální hodnoty v2 v paměti a převeď je pod stejným zámkem do formátu podporovaného návratovým vydáním. Ověř shodu zpětným čtením před potvrzením. Nikdy neobnovuj plošně starší databázi přes novější změny.

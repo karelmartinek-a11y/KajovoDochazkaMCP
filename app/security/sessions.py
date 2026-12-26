@@ -79,7 +79,6 @@ def _cookie_cfg_from_settings(settings: Settings) -> SessionCookieConfig:
 def set_admin_session(
     response: Response,
     *,
-    username: str,
     settings: Settings | None = None,
 ) -> None:
     """Issue the stateless, signed admin session cookie."""
@@ -87,7 +86,7 @@ def set_admin_session(
     settings = settings or get_settings()
     issued_at = int(time.time())
     payload = json.dumps(
-        {"u": username, "iat": issued_at, "jti": generate_session_id()},
+        {"role": "admin", "iat": issued_at, "jti": generate_session_id()},
         separators=(",", ":"),
     )
     sig = _sign(payload, settings.session_secret)
@@ -137,12 +136,15 @@ def get_admin_session(
         return AdminSession(username=None, issued_at=int(time.time()))
 
     expected_sig = _sign(payload, settings.session_secret)
-    if not hmac.compare_digest(expected_sig, sig):
+    if not sig.isascii() or not hmac.compare_digest(expected_sig, sig):
         return AdminSession(username=None, issued_at=int(time.time()))
 
     try:
         data = json.loads(payload)
-        username = str(data.get("u") or "")
+        username = settings.admin_username.strip().lower()
+        # Previously issued cookies carry the configured name until their normal expiry.
+        if data.get("role") != "admin" and data.get("u") != username:
+            return AdminSession(username=None, issued_at=int(time.time()))
         issued_at = int(data.get("iat") or 0)
     except (AttributeError, TypeError, ValueError, json.JSONDecodeError):
         return AdminSession(username=None, issued_at=int(time.time()))
@@ -197,7 +199,7 @@ def get_portal_session(request: Request, settings: Settings) -> PortalSession:
         payload = base64.urlsafe_b64decode(payload_b64 + "==").decode("utf-8")
     except (UnicodeError, ValueError):
         return invalid
-    if not hmac.compare_digest(_sign(payload, settings.session_secret), signature):
+    if not signature.isascii() or not hmac.compare_digest(_sign(payload, settings.session_secret), signature):
         return invalid
     try:
         data = json.loads(payload)

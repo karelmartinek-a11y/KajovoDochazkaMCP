@@ -230,7 +230,7 @@ async def admin_login(
     clear_user_lockout(db, actor_type="admin", principal=configured_user)
     db.commit()
     _audit_admin_login(request, "admin_login_succeeded")
-    set_admin_session(response=response, username=configured_user, settings=settings)
+    set_admin_session(response=response, settings=settings)
     csrf = csrf_issue_token(request=request, response=response, settings=settings)
     return {"ok": True, "csrf_token": csrf}
 

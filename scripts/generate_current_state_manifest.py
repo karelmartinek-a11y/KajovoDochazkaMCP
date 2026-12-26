@@ -345,6 +345,8 @@ def build_manifest() -> dict[str, object]:
             "app/main.py",
             "app/config.py",
             "app/services/external_auth.py",
+            "app/security/crypto.py",
+            "app/services/shift_plan_reports.py",
             "app/services/attendance_reminders.py",
             "web/src/api/client.ts",
             "web/src/pages/EmployeePage.tsx",
@@ -396,6 +398,7 @@ def build_manifest() -> dict[str, object]:
                 "rule": "Admin uses session plus CSRF, employee uses bearer token, integrations use dgi_ bearer tokens.",
                 "tests": [
                     "tests/test_admin_auth.py",
+                    "tests/test_security_upgrade.py",
                     "tests/test_integration_contract.py",
                     "web/tests/api.test.ts",
                 ],
