@@ -1,0 +1,6 @@
+.attendance-templates { padding:16px; }
+.attendance-templates dialog { width:min(36rem,94vw); max-height:90dvh; padding:20px; border-radius:14px; }
+.attendance-templates form, .attendance-templates label { display:grid; gap:10px; min-width:0; }
+.attendance-templates input, .attendance-templates textarea { width:100%; min-width:0; font:inherit; }
+.attendance-templates textarea { padding:10px; resize:vertical; line-height:1.55; }
+.attendance-templates .actions { display:flex; gap:10px; flex-wrap:wrap; }

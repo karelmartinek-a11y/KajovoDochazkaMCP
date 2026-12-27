@@ -114,6 +114,16 @@ class CmlWebBoundary:
             if any(v in raw_path.lower() for v in ('%2e', '%2f', '%5c', '%25')) or '..' in suffix.split('/') or '\\' in suffix:
                 raise AssertionDenied('path_denied')
             grant = email_scope(claims)
+            if suffix == 'api/attendance-email/view':
+                if query or scope['method'] != 'GET' or (grant is None or grant.get('area') != 'settings'):
+                    raise AssertionDenied('settings_view_denied')
+                view = {
+                    'contract': 'kajovo-settings-view/1',
+                    'script': (self.ui_root / 'attendance-templates.js').read_text(encoding='utf-8'),
+                    'style': (self.ui_root / 'attendance-templates.css').read_text(encoding='utf-8'),
+                }
+                await JSONResponse(view, headers={'Cache-Control': 'no-store'})(scope, receive, send)
+                return
             if grant is not None:
                 if scope['method'] == 'POST' and (not body or len(body) > 65536):
                     raise AssertionDenied('email_payload_denied')

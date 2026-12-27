@@ -40,7 +40,8 @@ def email_scope(claims: dict[str, Any]) -> dict[str, Any] | None:
     grant = claims.get("grant")
     if not isinstance(grant, dict) or grant.get("contract") != "attendance-email/1":
         return None
-    if claims["path"] != "/cml-web/api/attendance-email" or claims["method"] not in ("GET", "POST"):
+    view = claims["path"] == "/cml-web/api/attendance-email/view" and claims["method"] == "GET"
+    if not view and (claims["path"] != "/cml-web/api/attendance-email" or claims["method"] not in ("GET", "POST")):
         raise AssertionDenied("email_path_denied")
     scope = grant.get("dataScope")
     if not isinstance(scope, dict) or claims.get("nativeId") is not None:
@@ -48,6 +49,8 @@ def email_scope(claims: dict[str, Any]) -> dict[str, Any] | None:
     area = scope.get("area")
     if area == "settings" and set(scope) == {"area"} and claims["role"] == "admin":
         return scope
+    if view:
+        raise AssertionDenied("email_scope_denied")
     target, native = scope.get("target"), scope.get("nativeId")
     if not isinstance(target, str) or not re.fullmatch(r"owner|[a-f0-9-]{36}", target):
         raise AssertionDenied("email_target_denied")

@@ -4,6 +4,7 @@ import hashlib
 import json
 import time
 import uuid
+from pathlib import Path
 
 import pytest
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
@@ -233,7 +234,7 @@ def test_attendance_email_signed_scope(tmp_path, monkeypatch):
     Base.metadata.create_all(engine)
     app = FastAPI()
     app.add_middleware(CmlWebBoundary, audience="dochazka", session_factory=sessionmaker(bind=engine),
-                       resolve_identity=None, ui_root=tmp_path)
+                       resolve_identity=None, ui_root=Path(__file__).parents[1] / "app/web_ui")
     client = TestClient(app)
     target = str(uuid.uuid4())
 
@@ -264,6 +265,11 @@ def test_attendance_email_signed_scope(tmp_path, monkeypatch):
     assert request("self", {"mode": "off", "revision": 1}).status_code == 409
     assert request("self", {"mode": "off", "revision": 2}).status_code == 200
     assert request("users").json()["mode"] == "off"
+    view = "/cml-web/api/attendance-email/view"
+    assert request("self", path=view).status_code == 401
+    assert request("users", path=view).status_code == 401
+    assert request("settings", {"x": 1}, path=view).status_code == 401
+    assert request("settings", path=view).json()["contract"] == "kajovo-settings-view/1"
     templates = request("settings").json()
     assert len(templates) == 3
     for kind in templates:
