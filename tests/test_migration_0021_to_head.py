@@ -335,8 +335,18 @@ def test_revision_0021_data_survives_event_migration_to_head(
         assert integration_scope_audit[0]["data_scope_mode"] == "ALL_EMPLOYMENTS"
         assert integration_scope_audit[1]["data_scope_mode"] == "SELECTED_EMPLOYEES"
 
-        # Head deliberately removes direction metadata irreversibly; a rejected
-        # downgrade must leave both the revision and existing events intact.
+        # A rejected downgrade must preserve selections, the revision and all events.
+        engine = sa.create_engine(temp_url)
+        with engine.begin() as connection:
+            connection.execute(sa.text(
+                "INSERT INTO shift_plan_selections (year, month, empty) VALUES (2026, 10, true)"
+            ))
+        with pytest.raises(RuntimeError, match="Explicit empty shift selections"):
+            command.downgrade(cfg, "2026_12_26_0036")
+        with engine.begin() as connection:
+            assert connection.scalar(sa.text("SELECT empty FROM shift_plan_selections"))
+            connection.execute(sa.text("DELETE FROM shift_plan_selections WHERE year=2026 AND month=10"))
+        engine.dispose()
         engine = sa.create_engine(temp_url)
         with engine.connect() as connection:
             events_before = connection.execute(
@@ -347,7 +357,7 @@ def test_revision_0021_data_survives_event_migration_to_head(
             command.downgrade(cfg, "2026_07_31_0022")
         engine = sa.create_engine(temp_url)
         with engine.connect() as connection:
-            assert connection.execute(sa.text("SELECT version_num FROM alembic_version")).scalar_one() == "2026_12_26_0036"
+            assert connection.execute(sa.text("SELECT version_num FROM alembic_version")).scalar_one() == "2026_12_31_0037"
             assert connection.execute(
                 sa.text("SELECT id, employment_id, occurred_at FROM attendance_events ORDER BY id")
             ).all() == events_before

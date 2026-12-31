@@ -76,7 +76,7 @@ export const translations={
     "Afternoon",
     "Popoludnie",
     "Nachmittag",
-    "दोपहर", "Добрий день.", "ഉച്ചതിരിഞ്ഞ്"],
+    "दोपहर", "Після обіду", "ഉച്ചതിരിഞ്ഞ്"],
   "Průchod": [
     "Time entry",
     "Priechod",
@@ -496,7 +496,7 @@ export const translations={
     "Close",
     "Zavrieť",
     "Schließen",
-    "बंद करें", "Близько", "അടുത്ത്"],
+    "बंद करें", "Закрити", "അടയ്ക്കുക"],
   "Obnovit přehled": [
     "Refresh overview",
     "Obnoviť prehľad",

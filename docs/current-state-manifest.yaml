@@ -1,4 +1,112 @@
 {
+  "attendance_mcp": {
+    "attendance-email/1": {
+      "self": [
+        "attendance_email_preference_get",
+        "attendance_email_preference_set"
+      ],
+      "settings": [
+        "attendance_email_templates_get",
+        "attendance_email_template_set"
+      ],
+      "users": [
+        "attendance_email_preference_get",
+        "attendance_email_preference_set"
+      ]
+    },
+    "views": {
+      "dochazka.admin.attendance": [
+        "attendance_employments_list",
+        "attendance_activity_list",
+        "attendance_month_get",
+        "attendance_sheet_get",
+        "attendance_event_create",
+        "attendance_event_update",
+        "attendance_event_delete",
+        "attendance_day_status_set",
+        "attendance_operation_get",
+        "attendance_month_lock_set",
+        "attendance_batch_fill",
+        "attendance_breaks_add"
+      ],
+      "dochazka.admin.export": [
+        "attendance_employments_list",
+        "attendance_report_export",
+        "shift_plan_export"
+      ],
+      "dochazka.admin.groups": [
+        "attendance_employments_list",
+        "shift_groups_list",
+        "shift_group_month_get",
+        "employment_group_get",
+        "employment_group_create",
+        "employment_group_update",
+        "employment_group_rename",
+        "employment_group_members_set",
+        "employment_group_delete",
+        "attendance_operation_get"
+      ],
+      "dochazka.admin.integrations": [
+        "attendance_integration_guide"
+      ],
+      "dochazka.admin.overview": [
+        "attendance_overview_get"
+      ],
+      "dochazka.admin.plan": [
+        "attendance_employments_list",
+        "shift_plan_month_get",
+        "shift_plan_update",
+        "shift_plan_day_status_set",
+        "attendance_operation_get",
+        "attendance_month_lock_set",
+        "attendance_batch_fill",
+        "shift_plan_selection_get",
+        "shift_plan_selection_set"
+      ],
+      "dochazka.admin.prints": [
+        "attendance_employments_list",
+        "attendance_print_preview",
+        "attendance_print_export",
+        "shift_plan_export"
+      ],
+      "dochazka.employee.attendance": [
+        "attendance_employments_list",
+        "attendance_activity_list",
+        "attendance_month_get",
+        "attendance_sheet_get",
+        "attendance_event_create",
+        "attendance_event_update",
+        "attendance_event_delete",
+        "attendance_day_status_set",
+        "attendance_operation_get"
+      ],
+      "dochazka.employee.groups": [
+        "shift_groups_list",
+        "shift_group_month_get"
+      ],
+      "dochazka.employee.plan": [
+        "attendance_employments_list",
+        "shift_plan_month_get",
+        "shift_plan_update",
+        "shift_plan_day_status_set",
+        "attendance_operation_get"
+      ],
+      "dochazka.employee.public-docs": [
+        "attendance_integration_guide"
+      ],
+      "dochazka.print.plan": [
+        "attendance_employments_list",
+        "attendance_print_preview",
+        "shift_plan_export"
+      ],
+      "dochazka.print.summary": [
+        "attendance_employments_list",
+        "attendance_print_preview",
+        "attendance_print_export",
+        "attendance_report_export"
+      ]
+    }
+  },
   "backend_endpoints": [
     {
       "auth_mode": "public",
@@ -1018,6 +1126,8 @@
     }
   ],
   "generated_from": [
+    "app/web_ui/ui-manifest.json",
+    "app/api/attendance_mcp.py",
     "app/main.py",
     "app/api/v1/",
     "web/src/App.tsx",
@@ -1054,10 +1164,10 @@
     "public_instance_registration"
   ],
   "normative_ssot": {
-    "line_count": 2134,
+    "line_count": 2154,
     "path": "docs/SSOT_CURRENT.md",
     "revision": "FORENSIC-FINAL-2026-08-03",
-    "sha256": "b4d4a316c868049064b0d420e07a7f452ce76a7f2af680616ff4f9b44f69f5ee"
+    "sha256": "057a364972260ddd4357ab4bc4c4ca54c0bfb93547442784c17c0cdb3a4f3aa8"
   },
   "production": {
     "api_base_path": "/api/v1/",

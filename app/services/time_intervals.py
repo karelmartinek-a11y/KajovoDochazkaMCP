@@ -177,6 +177,13 @@ def missing_break_event_groups(
         session_end = session[-1].end
         if session_end <= range_start or session_start >= range_end:
             continue
+        if len(session) == 1:
+            # Account for the duration of earlier pauses when placing later ones.
+            # A second pass must never split the final block again.
+            boundaries = automatic_break_events(session_start, session_end)
+            if boundaries:
+                additions.append(boundaries)
+            continue
         gross_minutes = int((session_end - session_start).total_seconds() // 60)
         _segments, required_breaks = break_segments(gross_minutes)
         existing_break_minutes = sum(

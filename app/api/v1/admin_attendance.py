@@ -12,11 +12,15 @@ from sqlalchemy.orm import Session, selectinload
 
 from app.api.deps import require_admin
 from app.api.errors import raise_api_error
-from app.api.v1.attendance import AttendanceMonthOut, _build_month
+from app.api.v1.attendance import AttendanceMonthOut, build_months
 from app.db.models import AttendanceEvent, Employment
 from app.db.session import get_db
 from app.security.csrf import require_csrf
-from app.services.attendance_events import add_closed_interval_with_breaks, add_event_with_breaks
+from app.services.attendance_events import (
+    add_closed_interval_with_breaks,
+    add_event_with_breaks,
+    events_for_days,
+)
 from app.services.attendance_mcp_operations import commit_attendance_mutation
 from app.services.attendance_mutations import (
     changed_event_days,
@@ -144,12 +148,14 @@ def list_month_sheets(
 ) -> AdminAttendanceMonthListOut:
     start = date(year, month, 1)
     end = date(year + 1, 1, 1) if month == 12 else date(year, month + 1, 1)
-    employments = _load_month_employments(db, start=start, end=end)
+    employments = [
+        item for item in _load_month_employments(db, start=start, end=end)
+        if item.user is not None and item.user.is_active
+    ]
+    reports = build_months(db, employments, year, month)
     sheets: list[AdminAttendanceSheetOut] = []
     for employment in employments:
-        if employment.user is None or not employment.user.is_active:
-            continue
-        month_data = _build_month(db, employment, year, month)
+        month_data = reports[employment.id]
         sheets.append(
             AdminAttendanceSheetOut(
                 **month_data.model_dump(),
@@ -195,13 +201,12 @@ def add_missing_breaks(
         year=body.year,
         month=body.month,
     )
-    events = list(
-        db.execute(
-            select(AttendanceEvent)
-            .where(AttendanceEvent.employment_id == employment.id)
-            .order_by(AttendanceEvent.occurred_at, AttendanceEvent.id)
-        ).scalars()
+    month_events = select(AttendanceEvent).where(
+        AttendanceEvent.employment_id == employment.id,
+        AttendanceEvent.occurred_at >= range_start,
+        AttendanceEvent.occurred_at < range_end,
     )
+    events = list(db.scalars(month_events))
     before_intervals = interval_signatures(events)
     existing_times = {prague_now(event.occurred_at) for event in events}
     inserted_pairs = 0
@@ -226,13 +231,7 @@ def add_missing_breaks(
         inserted_pairs += len(pairs)
         for pair in pairs:
             for occurred_at in pair:
-                ensure_month_unlocked(
-                    db,
-                    lock_type=LockType.ATTENDANCE,
-                    employment_id=employment.id,
-                    year=occurred_at.year,
-                    month=occurred_at.month,
-                )
+                # All additions lie in the locked local month checked above.
                 db.add(
                     AttendanceEvent(
                         employment_id=employment.id,
@@ -242,11 +241,7 @@ def add_missing_breaks(
                 existing_times.add(occurred_at)
                 inserted_events += 1
     db.flush()
-    after_events = list(
-        db.execute(
-            select(AttendanceEvent).where(AttendanceEvent.employment_id == employment.id)
-        ).scalars()
-    )
+    after_events = list(db.scalars(month_events)) if inserted_events else events
     changed_days = changed_event_days(before_intervals, interval_signatures(after_events))
     try:
         ensure_days_have_no_status(db, employment_id=employment.id, days=changed_days)
@@ -265,12 +260,13 @@ def add_missing_breaks(
     sync_employment_metric_months(db, employment=employment, months=affected_months)
     if inserted_events:
         record_attendance_activity(db, activity_actor, "add_breaks")
-    db.commit()
-    return AddBreaksOut(
+    result = AddBreaksOut(
         affected_intervals=affected_intervals,
         inserted_pairs=inserted_pairs,
         inserted_events=inserted_events,
     )
+    commit_attendance_mutation(db, counts=result.model_dump(exclude={"ok"}))
+    return result
 
 
 @router.post("/api/v1/admin/attendance/events", response_model=AdminAttendanceEventOut)
@@ -301,16 +297,8 @@ def create_event(
             "employment_period_mismatch",
             "Zvolené datum neleží v období platnosti vybraného úvazku.",
         )
-    existing_events = list(
-        db.execute(
-            select(AttendanceEvent).where(AttendanceEvent.employment_id == employment.id)
-        ).scalars()
-    )
-    if body.only_if_empty and any(
-        prague_now(item.occurred_at).date() in mutation_dates for item in existing_events
-    ):
+    if body.only_if_empty and events_for_days(db, employment.id, *mutation_dates):
         raise_api_error(409, "attendance_day_occupied", "Den již obsahuje průchody.")
-    before_intervals = interval_signatures(existing_events)
     event = AttendanceEvent(
         employment_id=employment.id, occurred_at=body.occurred_at
     )
@@ -334,16 +322,8 @@ def create_event(
         raise_api_error(
             409, "attendance_event_conflict", "Průchod se překrývá s existujícím průchodem."
         )
-    after_events = list(
-        db.execute(
-            select(AttendanceEvent).where(AttendanceEvent.employment_id == employment.id)
-        ).scalars()
-    )
-    changed_days = changed_event_days(
-        before_intervals,
-        interval_signatures(after_events),
-        timestamps=tuple(value for value in (occurred_at, paired_occurred_at) if value is not None),
-    )
+    # All inserted events, including physical breaks, belong to these local dates.
+    changed_days = set(mutation_dates)
     try:
         ensure_days_have_no_status(db, employment_id=employment.id, days=changed_days)
     except ValueError:
@@ -432,16 +412,7 @@ def update_event(
             "employment_period_mismatch",
             "Zvolené datum neleží v období platnosti vybraného úvazku.",
         )
-    events = list(
-        db.execute(
-            select(AttendanceEvent)
-            .where(AttendanceEvent.employment_id == employment.id, AttendanceEvent.id != event.id)
-            .order_by(AttendanceEvent.occurred_at, AttendanceEvent.id)
-        ).scalars()
-    )
-    before_intervals = interval_signatures([*events, event])
     event.occurred_at = body.occurred_at
-    ordered = sorted([*events, event], key=lambda item: (prague_now(item.occurred_at), item.id))
     try:
         db.flush()
     except IntegrityError:
@@ -449,11 +420,7 @@ def update_event(
         raise_api_error(
             409, "attendance_event_conflict", "Průchod se překrývá s existujícím průchodem."
         )
-    changed_days = changed_event_days(
-        before_intervals,
-        interval_signatures(ordered),
-        timestamps=(previous_occurred_at, next_occurred_at),
-    )
+    changed_days = {previous_occurred_at.date(), next_occurred_at.date()}
     try:
         ensure_days_have_no_status(db, employment_id=employment.id, days=changed_days)
     except ValueError:
@@ -500,11 +467,7 @@ def delete_event(
     if not employment_is_currently_valid(employment) or employment.user is None or not employment.user.is_active:
         raise_api_error(404, "employment_not_found", "Úvazek nebyl nalezen.")
     occurred_at = prague_now(event.occurred_at)
-    events = list(
-        db.execute(
-            select(AttendanceEvent).where(AttendanceEvent.employment_id == employment.id)
-        ).scalars()
-    )
+    events = events_for_days(db, employment.id, prague_now(event.occurred_at).date())
     before_intervals = interval_signatures(events)
     deleted_ids = {event.id}
     timestamps = [occurred_at]

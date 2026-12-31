@@ -29,7 +29,7 @@ from ...services.employment_access import (
     lock_employment_for_time_mutation,
     locked_employment_has_active_user,
 )
-from ...services.locks import LockType, ensure_month_unlocked, is_month_locked
+from ...services.locks import LockType, ensure_month_unlocked, load_locked_employment_ids
 from ...services.month_summary import build_month_summaries
 from ...services.time_intervals import shift_plan_days, shift_plan_months, shift_plans_overlap
 from ...utils.timeparse import parse_hhmm_or_none, parse_yyyy_mm_dd
@@ -231,9 +231,7 @@ def portal_get_group_shift_plan_month(
         raise_api_error(status.HTTP_400_BAD_REQUEST, "invalid_month", "Neplatný měsíc.")
     start, end = _month_range(year, month)
     group = _accessible_group(db, group_id=group_id, auth=auth, month_start=start, month_end=end)
-    return build_group_shift_plan_month(
-        db, group, year, month, viewer=auth, include_attendance=auth.employment_ids is None
-    )
+    return build_group_shift_plan_month(db, group, year, month, viewer=auth)
 
 
 def build_group_shift_plan_month(
@@ -243,7 +241,6 @@ def build_group_shift_plan_month(
     month: int,
     *,
     viewer: PortalUserAuth | None = None,
-    include_attendance: bool = False,
 ) -> GroupShiftPlanMonthOut:
     start, end = _month_range(year, month)
     active_members = [
@@ -269,7 +266,10 @@ def build_group_shift_plan_month(
         year=year,
         month=month,
         use_persisted=False,
-        include_attendance=include_attendance,
+        include_attendance=False,
+    )
+    locked_ids = load_locked_employment_ids(
+        db, lock_type=LockType.SHIFT_PLAN, employment_ids=list(summaries), year=year, month=month
     )
     rows: list[GroupShiftPlanRowOut] = []
     for member in sorted(
@@ -312,13 +312,7 @@ def build_group_shift_plan_month(
                 is_own_employment=viewer is not None
                 and employment.user_id == viewer.user.id
                 and (viewer.employment_ids is None or employment.id in viewer.employment_ids),
-                shift_plan_locked=is_month_locked(
-                    db,
-                    lock_type=LockType.SHIFT_PLAN,
-                    employment_id=employment.id,
-                    year=year,
-                    month=month,
-                ),
+                shift_plan_locked=employment.id in locked_ids,
                 display_metrics=display_metrics_for_employment(employment),
                 days=[day_out(day) for day in days],
                 planned_minutes=summary.planned_minutes,
@@ -418,7 +412,9 @@ def portal_upsert_shift_plan(
             status=status_value,
         )
     )
-    other_plans_query = select(ShiftPlan).where(ShiftPlan.employment_id == employment.id)
+    other_plans_query = select(ShiftPlan).where(
+        ShiftPlan.employment_id == employment.id, ShiftPlan.date == day
+    )
     if existing is not None:
         other_plans_query = other_plans_query.where(ShiftPlan.id != existing.id)
     other_plans = list(db.execute(other_plans_query).scalars())

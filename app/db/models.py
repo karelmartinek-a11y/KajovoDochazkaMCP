@@ -439,6 +439,14 @@ class ShiftPlan(Base):
     )
 
 
+class ShiftPlanSelection(Base):
+    __tablename__ = "shift_plan_selections"
+
+    year: Mapped[int] = mapped_column(Integer, primary_key=True)
+    month: Mapped[int] = mapped_column(Integer, primary_key=True)
+    empty: Mapped[bool] = mapped_column(Boolean, nullable=False)
+
+
 class ShiftPlanMonthInstance(Base):
     __tablename__ = "shift_plan_month_instances"
 

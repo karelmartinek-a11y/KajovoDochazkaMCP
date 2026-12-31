@@ -147,25 +147,6 @@ def _record_sent(
     db.commit()
 
 
-def _try_advisory_lock(db: Session) -> bool:
-    bind = db.get_bind()
-    if bind is None or bind.dialect.name != "postgresql":
-        return True
-    return bool(
-        db.execute(
-            text("SELECT pg_try_advisory_lock(:key)"), {"key": SCHEDULER_ADVISORY_LOCK}
-        ).scalar()
-    )
-
-
-def _release_advisory_lock(db: Session) -> None:
-    bind = db.get_bind()
-    if bind is None or bind.dialect.name != "postgresql":
-        return
-    db.execute(text("SELECT pg_advisory_unlock(:key)"), {"key": SCHEDULER_ADVISORY_LOCK})
-    db.commit()
-
-
 def process_attendance_reminders(
     db: Session,
     settings: Settings,
@@ -320,18 +301,27 @@ def process_attendance_reminders(
 def run_attendance_reminders_once(
     settings: Settings, session_factory: Callable[[], Session], *, now: datetime | None = None
 ) -> int:
-    with session_factory() as db:
-        try:
-            if not _try_advisory_lock(db):
-                return 0
-            return process_attendance_reminders(db, settings, now=now)
-        # process-boundary: the background worker must survive one failed scheduler iteration.
-        except Exception:
-            logger.exception("Attendance reminder processing failed.")
-            return 0
-        finally:
-            try:
-                _release_advisory_lock(db)
-            # process-boundary: cleanup failure must not terminate the background worker.
-            except Exception:
-                logger.exception("Attendance reminder advisory lock release failed.")
+    try:
+        with session_factory() as db:
+            if db.get_bind().dialect.name != "postgresql":
+                return process_attendance_reminders(db, settings, now=now)
+            # Each successful delivery commits separately. Pin the scheduler lock
+            # to a different transaction so a pool checkout cannot lose it.
+            with db.begin():
+                acquired = db.scalar(
+                    text("SELECT pg_try_advisory_xact_lock(:key)"),
+                    {"key": SCHEDULER_ADVISORY_LOCK},
+                )
+                if not acquired:
+                    return 0
+                with session_factory() as worker:
+                    return process_attendance_reminders(worker, settings, now=now)
+    # process-boundary: the worker must survive a failed scheduler iteration.
+    except Exception as error:
+        # SMTP and database exception messages may contain employee data.
+        safe = RuntimeError(type(error).__name__)
+        logger.exception(
+            "Attendance reminder processing failed.",
+            exc_info=(RuntimeError, safe, error.__traceback__),
+        )
+        return 0

@@ -35,6 +35,7 @@ def create_event(
     employment_id: int,
     occurred_at: datetime,
     paired_occurred_at: datetime | None,
+    only_if_empty: bool = False,
 ) -> None:
     if reader.manager:
         admin_attendance.create_event(
@@ -42,6 +43,7 @@ def create_event(
                 employment_id=employment_id,
                 occurred_at=occurred_at,
                 paired_occurred_at=paired_occurred_at,
+                only_if_empty=only_if_empty,
             ),
             _admin=AdminSession(subject, 0),
             _=None,
@@ -164,6 +166,7 @@ def update_shift_plan(
     departure_time: str | None,
     status: PlanStatus | None,
     confirm_delete_conflicts: bool,
+    only_if_empty: bool = False,
 ) -> None:
     if reader.manager:
         admin_shift_plan._admin_upsert_shift_plan_impl(
@@ -175,6 +178,7 @@ def update_shift_plan(
                 departure_time=departure_time,
                 status=status,
                 confirm_delete_conflicts=confirm_delete_conflicts,
+                only_if_empty=only_if_empty,
             ),
         )
     else:

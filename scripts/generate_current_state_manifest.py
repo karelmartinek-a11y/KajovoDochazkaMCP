@@ -137,6 +137,52 @@ def _auth_mode(route: APIRoute) -> str:
     return "public"
 
 
+def _attendance_mcp() -> dict[str, object]:
+    """Business operations of each view shipped inside the backend wheel."""
+    choose = "attendance_employments_list"
+    receipt = "attendance_operation_get"
+    attendance = [
+        choose, "attendance_activity_list", "attendance_month_get", "attendance_sheet_get", "attendance_event_create",
+        "attendance_event_update", "attendance_event_delete", "attendance_day_status_set", receipt,
+    ]
+    plan = [choose, "shift_plan_month_get", "shift_plan_update", "shift_plan_day_status_set", receipt]
+    group = ["shift_groups_list", "shift_group_month_get"]
+    manager = ["attendance_month_lock_set", "attendance_batch_fill"]
+    preview = [choose, "attendance_print_preview"]
+    guide = ["attendance_integration_guide"]
+    views = {
+        "dochazka.employee.attendance": attendance,
+        "dochazka.employee.plan": plan,
+        "dochazka.employee.groups": group,
+        "dochazka.employee.public-docs": guide,
+        "dochazka.admin.overview": ["attendance_overview_get"],
+        "dochazka.admin.attendance": [*attendance, *manager, "attendance_breaks_add"],
+        "dochazka.admin.plan": [*plan, *manager, "shift_plan_selection_get", "shift_plan_selection_set"],
+        "dochazka.admin.groups": [
+            choose, *group, "employment_group_get", "employment_group_create",
+            "employment_group_update", "employment_group_rename", "employment_group_members_set",
+            "employment_group_delete", receipt,
+        ],
+        "dochazka.admin.export": [choose, "attendance_report_export", "shift_plan_export"],
+        "dochazka.admin.prints": [*preview, "attendance_print_export", "shift_plan_export"],
+        "dochazka.print.plan": [*preview, "shift_plan_export"],
+        "dochazka.print.summary": [*preview, "attendance_print_export", "attendance_report_export"],
+        "dochazka.admin.integrations": guide,
+    }
+    source = json.loads((ROOT / "app/web_ui/ui-manifest.json").read_text(encoding="utf-8"))
+    ids = [view["id"] for view in source["views"]]
+    if set(ids) != views.keys() or len(ids) != len(views):
+        raise ValueError("Check MCP coverage for every CML UI view")
+    return {
+        "views": views,
+        "attendance-email/1": {
+            "settings": ["attendance_email_templates_get", "attendance_email_template_set"],
+            "self": ["attendance_email_preference_get", "attendance_email_preference_set"],
+            "users": ["attendance_email_preference_get", "attendance_email_preference_set"],
+        },
+    }
+
+
 def build_manifest() -> dict[str, object]:
     app = _build_app()
     backend_routes: list[dict[str, object]] = []
@@ -171,7 +217,10 @@ def build_manifest() -> dict[str, object]:
     backend_routes.sort(key=lambda item: str(item["path"]))
 
     return {
+        "attendance_mcp": _attendance_mcp(),
         "generated_from": [
+            "app/web_ui/ui-manifest.json",
+            "app/api/attendance_mcp.py",
             "app/main.py",
             "app/api/v1/",
             "web/src/App.tsx",

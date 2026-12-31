@@ -29,7 +29,11 @@ from app.security.integration_rate_limit import (
     integration_health_rate_limit,
     integration_openapi_rate_limit,
 )
-from app.services.attendance_events import add_closed_interval_with_breaks, add_event_with_breaks
+from app.services.attendance_events import (
+    add_closed_interval_with_breaks,
+    add_event_with_breaks,
+    events_for_days,
+)
 from app.services.attendance_mutations import (
     changed_event_days,
     ensure_days_have_no_status,
@@ -433,14 +437,6 @@ def create_attendance_event(
             "employment_period_mismatch",
             "Zvolené datum neleží v období platnosti vybraného úvazku.",
         )
-    existing_events = list(
-        db.execute(
-            select(models.AttendanceEvent).where(
-                models.AttendanceEvent.employment_id == employment.id
-            )
-        ).scalars()
-    )
-    before_intervals = interval_signatures(existing_events)
     event = models.AttendanceEvent(
         employment_id=employment.id, occurred_at=payload.occurred_at
     )
@@ -470,18 +466,8 @@ def create_attendance_event(
             "attendance_event_conflict",
             "Průchod koliduje s existující historií.",
         )
-    after_events = list(
-        db.execute(
-            select(models.AttendanceEvent).where(
-                models.AttendanceEvent.employment_id == employment.id
-            )
-        ).scalars()
-    )
-    changed_days = changed_event_days(
-        before_intervals,
-        interval_signatures(after_events),
-        timestamps=tuple(value for value in (local, paired_local) if value is not None),
-    )
+    # All inserted events, including physical breaks, belong to these local dates.
+    changed_days = set(mutation_dates)
     try:
         ensure_days_have_no_status(db, employment_id=employment.id, days=changed_days)
     except ValueError:
@@ -537,15 +523,6 @@ def update_attendance_event(
             "employment_period_mismatch",
             "Zvolené datum neleží v období platnosti vybraného úvazku.",
         )
-    existing_events = list(
-        db.execute(
-            select(models.AttendanceEvent).where(
-                models.AttendanceEvent.employment_id == employment.id,
-                models.AttendanceEvent.id != event.id,
-            )
-        ).scalars()
-    )
-    before_intervals = interval_signatures([*existing_events, event])
     event.occurred_at = payload.occurred_at
     try:
         db.flush()
@@ -556,12 +533,7 @@ def update_attendance_event(
             "attendance_event_conflict",
             "Průchod koliduje s existující historií.",
         )
-    after_events = [*existing_events, event]
-    changed_days = changed_event_days(
-        before_intervals,
-        interval_signatures(after_events),
-        timestamps=(previous_occurred_at, next_occurred_at),
-    )
+    changed_days = {previous_occurred_at.date(), next_occurred_at.date()}
     try:
         ensure_days_have_no_status(db, employment_id=employment.id, days=changed_days)
     except ValueError:
@@ -607,13 +579,7 @@ def delete_attendance_event(
         raise_integration_error(status.HTTP_404_NOT_FOUND, "not_found", "Průchod nebyl nalezen.")
     if not employment_is_currently_valid(employment) or employment.user is None or not employment.user.is_active:
         raise_integration_error(status.HTTP_404_NOT_FOUND, "not_found", "Průchod nebyl nalezen.")
-    events = list(
-        db.execute(
-            select(models.AttendanceEvent).where(
-                models.AttendanceEvent.employment_id == employment.id
-            )
-        ).scalars()
-    )
+    events = events_for_days(db, employment.id, prague_now(event.occurred_at).date())
     before_intervals = interval_signatures(events)
     deleted_ids = {event.id}
     timestamps = [prague_now(event.occurred_at)]

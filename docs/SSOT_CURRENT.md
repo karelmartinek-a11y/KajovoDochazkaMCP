@@ -2132,3 +2132,23 @@ Malajálamština (`ml`, volba „മലയാളം“) je dostupná zaměstnanc
 CML předává na podepsanou cestu `/cml-web/api/attendance-email` oblast self, users nebo settings. GET vrací aktuální stav, POST vyžaduje jeho revizi. Docházka ukládá změny podle účtu, aktéra a času. Nový i dosud neupravený účet má zapnuto. Povinné zapnutí nastavuje a ruší pouze správce uživatelů. Vazba na existující úvazky vychází z podepsaného nativního ID, u později založených profilů také z účtenky založení.
 
 Správce nastavení mění samostatně předmět a prostý text připomínky příchodu, odchodu po směně a včerejšího odchodu. Před odesláním se použije poslední uložená revize. Při vypnutí se zprávy neodesílají ani nedohánějí po opětovném zapnutí. Časy, počet pokusů, příjemci i evidence odeslání zůstávají stejné.
+
+## Web KájovoDocházka a katalogy MCP
+
+Mapu všech obrazovek v `app/web_ui/ui-manifest.json` na nástroje obsahuje
+`attendance_mcp.views` v [manifestu](current-state-manifest.yaml).
+[Kontrakt nástrojů](backend-api-contract.md#nástroje-mcp-pro-web-kájovodocházka)
+určuje přístup a význam jednotlivých akcí. Osobní historie obsahuje jen potvrzené
+změny přihlášeného subjektu. Skupinový přehled ve všech rozhraních sdílí pouze
+plán. Skutečné nepřítomnosti, jejich kredity a průchody kolegů do něj nepatří.
+
+Výběr v plánu rozlišuje dosud nenastavený měsíc a záměrně prázdný seznam.
+Migrace `2026_12_31_0037` přidává tabulku `shift_plan_selections` s primárním
+klíčem roku a měsíce. Řádek serializuje souběžné náhrady seznamu. Stávající
+výběry a směny zůstávají zachované. Návrat přes tuto migraci je blokovaný,
+pokud by zanikla informace o výslovně prázdném výběru.
+
+Podklady pro tisk, PDF, CSV i ZIP používají měsíční údaje backendu v pražském
+čase. PDF detailu ani souhrnu nedopočítává chybějící údaje. Při více než osmi
+průchodech za den detail označí úvazek a datum a nabídne úplný CSV export.
+Souhrn a CSV zůstávají dostupné. Úkolový úvazek zachovává plánované hodiny.

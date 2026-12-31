@@ -95,3 +95,36 @@ def test_postgres_receipt_serializes_retries_and_rolls_back_failed_mutation():
         with admin.connect() as connection:
             connection.execute(text(f'DROP SCHEMA "{schema}" CASCADE'))
         admin.dispose()
+
+
+def test_postgres_reminder_lock_survives_each_worker_commit(monkeypatch):
+    from app.services import attendance_reminders as reminders
+
+    raw = os.getenv("CML_PROFILE_TEST_DATABASE_URL")
+    if not raw:
+        pytest.skip("Explicit local PostgreSQL profile test database required")
+    url = make_url(raw)
+    assert url.get_backend_name() == "postgresql"
+    assert url.host in {"127.0.0.1", "localhost"}
+    assert url.database and url.database.endswith("_test")
+    engine = create_engine(url)
+    sessions = sessionmaker(bind=engine)
+    lock = text("SELECT pg_try_advisory_xact_lock(:key)")
+    params = {"key": reminders.SCHEDULER_ADVISORY_LOCK}
+
+    def simulate_delivery(worker, settings, *, now):
+        for _ in range(2):
+            worker.execute(text("SELECT 1"))
+            worker.commit()
+            with sessions() as contender:
+                assert not contender.scalar(lock, params)
+        return 2
+
+    monkeypatch.setattr(reminders, "process_attendance_reminders", simulate_delivery)
+    try:
+        assert reminders.run_attendance_reminders_once(None, sessions) == 2
+        with sessions() as contender:
+            assert contender.scalar(lock, params)
+            assert reminders.run_attendance_reminders_once(None, sessions) == 0
+    finally:
+        engine.dispose()

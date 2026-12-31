@@ -3,7 +3,9 @@ from __future__ import annotations
 
 import csv
 import io
+import re
 import zipfile
+from collections import Counter
 from collections.abc import Iterable
 from datetime import date, datetime
 from typing import Literal
@@ -15,12 +17,11 @@ from sqlalchemy import or_, select
 from sqlalchemy.orm import Session, joinedload
 
 from ...api.errors import raise_api_error
-from ...api.v1.attendance import _build_month
+from ...api.v1.attendance import AttendanceMonthOut, _build_month, build_months
 from ...db.models import Employment
 from ...db.session import get_db
 from ...security.csrf import require_csrf
 from ...services.attendance_mcp_exports import load as load_mcp_export
-from ...services.employment_access import employment_is_currently_valid
 from ...services.prague_time import PRAGUE_TIMEZONE
 from ...services.shift_plan_reports import (
     build_shift_plan_report,
@@ -43,12 +44,15 @@ class ShiftPlanReportRequestIn(BaseModel):
 class ShiftPlanPdfRequestIn(ShiftPlanReportRequestIn):
     locale: Literal["cs", "en", "sk", "de"] = "cs"
 
+
 def _month_range(month_yyyy_mm: str) -> tuple[date, date]:
     try:
+        if not re.fullmatch(r"[0-9]{4}-[0-9]{2}", month_yyyy_mm):
+            raise ValueError
         y_str, m_str = month_yyyy_mm.split("-", 1)
         y = int(y_str)
         m = int(m_str)
-        if not (1 <= m <= 12):
+        if not (1 <= m <= 12 and 2000 <= y <= 2100):
             raise ValueError
     except ValueError as exc:
         raise HTTPException(status_code=400, detail="Invalid month. Expected YYYY-MM") from exc
@@ -67,14 +71,23 @@ def _employment_display_name(employment: Employment) -> str:
     return f"{user_name} - {type_label} - {employment.title}"
 
 
+def _csv_text(value: str) -> str:
+    """Keep user-controlled text literal when opened in a spreadsheet."""
+    if value.startswith(("\t", "\r", "\n")) or value.lstrip().startswith(("=", "+", "-", "@")):
+        return "'" + value
+    return value
+
+
 def _csv_for_employment(
     *,
     db: Session,
     employment: Employment,
     start: date,
     end: date,
+    month_data: AttendanceMonthOut | None = None,
 ) -> bytes:
-    month_data = _build_month(db, employment, start.year, start.month)
+    if month_data is None:
+        month_data = _build_month(db, employment, start.year, start.month)
     metric_labels = {
         "total": "odpracovano_h",
         "afternoon": "odpoledni_h",
@@ -154,8 +167,8 @@ def _csv_for_employment(
             continue
         w.writerow(
             [
-                user_name,
-                employment.title,
+                _csv_text(user_name),
+                _csv_text(employment.title),
                 employment.employment_type,
                 day.date,
                 day.effective_status or "",
@@ -208,7 +221,7 @@ def _load_relevant_employments(db: Session, start: date, end: date) -> list[Empl
     relevant = [
         employment
         for employment in candidates
-        if employment_is_currently_valid(employment) and employment.user is not None and employment.user.is_active
+        if employment.user is not None and employment.user.is_active
     ]
     relevant.sort(key=lambda item: (item.user.name if item.user else "", item.start_date, item.id))
     return relevant
@@ -261,7 +274,6 @@ def build_csv_or_zip(
         )
         if (
             not employment
-            or not employment_is_currently_valid(employment)
             or employment.user is None
             or not employment.user.is_active
             or employment.start_date >= end
@@ -277,12 +289,19 @@ def build_csv_or_zip(
 
     employments = _load_relevant_employments(db, start, end)
 
+    reports = build_months(db, employments, start.year, start.month)
+    names = {item.id: filename_safe(_employment_display_name(item)) for item in employments}
+    counts = Counter(name.casefold() for name in names.values())
     zip_buf = io.BytesIO()
     with zipfile.ZipFile(zip_buf, mode="w", compression=zipfile.ZIP_DEFLATED) as z:
         for employment in employments:
-            display = _employment_display_name(employment)
-            fname = f"{filename_safe(display)}_{month}.csv"
-            csv_bytes = _csv_for_employment(db=db, employment=employment, start=start, end=end)
+            name = names[employment.id]
+            # Put the ID after the period to disambiguate even sanitized names.
+            suffix = f"_{employment.id}" if counts[name.casefold()] > 1 else ""
+            fname = f"{name}_{month}{suffix}.csv"
+            csv_bytes = _csv_for_employment(
+                db=db, employment=employment, start=start, end=end, month_data=reports[employment.id]
+            )
             z.writestr(fname, csv_bytes)
 
     zip_bytes = zip_buf.getvalue()

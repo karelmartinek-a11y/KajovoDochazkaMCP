@@ -12,6 +12,7 @@ from sqlalchemy.orm import Session
 
 from app.db.models import AttendanceEmailRevision as Revision
 from app.db.models import CmlProfileProvision
+from app.services.attendance_mcp_operations import commit_attendance_mutation
 
 ARRIVAL_REMINDER = "missing_arrival"
 SAME_DAY_DEPARTURE_REMINDER = "missing_departure_after_shift"
@@ -90,7 +91,7 @@ def update(
         )
     )
     try:
-        db.commit()
+        commit_attendance_mutation(db, counts={"revision": expected + 1})
     except IntegrityError:
         db.rollback()
         return {"error": "VERSION_CONFLICT"}, 409

@@ -118,8 +118,12 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     settings = settings or get_settings()
     settings.ensure_canonical_domain()
     settings.validate_external_auth()
-    attendance_mcp = AttendanceMCP(session_factory)
-    public_mcp = AttendanceMCP(session_factory, PUBLIC_ORIGIN)
+
+    def version_info() -> tuple[str, str]:
+        return settings.environment, _deployed_backend_tag(settings)
+
+    attendance_mcp = AttendanceMCP(session_factory, version_info=version_info)
+    public_mcp = AttendanceMCP(session_factory, PUBLIC_ORIGIN, version_info=version_info)
 
     @asynccontextmanager
     async def lifespan(app: FastAPI):

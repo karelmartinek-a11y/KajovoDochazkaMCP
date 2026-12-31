@@ -6,6 +6,22 @@ MONTHS = {
     "de": "Januar Februar März April Mai Juni Juli August September Oktober November Dezember".split(),
 }
 WORDS = {
+    "PRŮCHOD": ("ENTRY", "PRIECHOD", "BUCHUNG"),
+    "Datum": ("Date", "Dátum", "Datum"),
+    "Stav": ("Status", "Stav", "Status"),
+    "Celkem": ("Total", "Spolu", "Gesamt"),
+    "Noční práce": ("Night work", "Nočná práca", "Nachtarbeit"),
+    "Práce o víkendu": ("Weekend work", "Práca cez víkend", "Wochenendarbeit"),
+    "Práce ve svátku": ("Holiday work", "Práca vo sviatok", "Feiertagsarbeit"),
+    "na dobu neurčitou": ("open-ended", "na dobu neurčitú", "unbefristet"),
+    "Plánované hodiny": ("Planned hours", "Plánované hodiny", "Geplante Stunden"),
+    "Souhrnná docházka": ("Attendance summary", "Súhrnná dochádzka", "Zeiterfassung im Überblick"),
+    "Tento přehled pro Vás vytiskla KájovoDagmar - Vaše virtuální asistentka": (
+        "Printed for you by KájovoDagmar - your virtual assistant",
+        "Tento prehľad pre Vás vytlačila KájovoDagmar - Vaša virtuálna asistentka",
+        "Diese Übersicht wurde für Sie von KájovoDagmar gedruckt - Ihrer virtuellen Assistentin",
+    ),
+    "Překročena kapacita tisku": ("Print capacity exceeded", "Prekročená kapacita tlače", "Druckkapazität überschritten"),
     "Plán směn": ("Shift schedule", "Plán zmien", "Dienstplan"),
     "Měsíc": ("Month", "Mesiac", "Monat"),
     "Vygenerováno": ("Generated", "Vygenerované", "Erstellt"),
@@ -35,6 +51,27 @@ WORDS = {
     "Šedé buňky označují víkend, béžové státní svátek.": ("Grey cells mark weekends; beige cells mark public holidays.", "Sivé bunky označujú víkend, béžové štátny sviatok.", "Graue Zellen markieren Wochenenden, beige Zellen Feiertage."),
     "Hodiny: P plán, O odpoledne, N noc, V víkend, S svátek; DOV dovolená, NEM nemoc, PAR paragraf.": ("Hours: P scheduled, O afternoon, N night, V weekend, S public holiday; DOV annual leave, NEM sickness, PAR statutory leave.", "Hodiny: P plán, O popoludnie, N noc, V víkend, S sviatok; DOV dovolenka, NEM choroba, PAR paragraf.", "Stunden: P geplant, O Nachmittag, N Nacht, V Wochenende, S Feiertag; DOV Urlaub, NEM Krankheit, PAR gesetzliche Freistellung."),
     "Výstup je optimalizovaný pro A4 na šířku a stránkuje po nejvýše pěti úvazcích.": ("Optimized for A4 landscape, with up to five employments per page.", "Výstup je optimalizovaný pre A4 na šírku, najviac päť úväzkov na stranu.", "Für A4 quer optimiert, mit höchstens fünf Arbeitsverhältnissen pro Seite."),
+    "Nový rok / Den obnovy samostatného českého státu": (
+        "New Year's Day / Restoration of Czech Independence Day",
+        "Nový rok / Deň obnovy samostatného českého štátu",
+        "Neujahr / Tag der Wiederherstellung des selbständigen tschechischen Staates",
+    ),
+    "Den slovanských věrozvěstů Cyrila a Metoděje": (
+        "Saints Cyril and Methodius Day", "Sviatok svätého Cyrila a Metoda",
+        "Tag der Slawenapostel Kyrill und Method",
+    ),
+    "Den upálení mistra Jana Husa": (
+        "Jan Hus Day", "Deň upálenia majstra Jána Husa", "Gedenktag für Jan Hus",
+    ),
+    "Den vzniku samostatného československého státu": (
+        "Czechoslovak Independence Day", "Deň vzniku samostatného československého štátu",
+        "Tag der Gründung der unabhängigen Tschechoslowakei",
+    ),
+    "Den boje za svobodu a demokracii a Mezinárodní den studentstva": (
+        "Struggle for Freedom and Democracy Day and International Students' Day",
+        "Deň boja za slobodu a demokraciu a Medzinárodný deň študentstva",
+        "Tag des Kampfes für Freiheit und Demokratie und Internationaler Studententag",
+    ),
     "Nový rok": ("New Year's Day", "Nový rok", "Neujahr"),
     "Svátek práce": ("Labour Day", "Sviatok práce", "Tag der Arbeit"),
     "Den vítězství": ("Victory Day", "Deň víťazstva", "Tag des Sieges"),

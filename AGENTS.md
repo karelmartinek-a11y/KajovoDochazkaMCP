@@ -103,6 +103,8 @@ CML přiděluje `attendance.self` s výslovnými ID vlastních úvazků, nebo `a
 
 Docházka MCP používá oficiální SDK, přesný cíl `https://dagmar.hcasc.cz/mcp` a OAuth `attendance:read` schválené podepsaným vlastníkem CML. Zápis vyžaduje výslovně schválené `attendance:manage`. Opakovaný zápis musí nést původní `operation_id` a stejný obsah. Účtenka a změna se potvrzují v jediné transakci. Podepsaný vstup `/cml-web/mcp` používá aktuální rozsah přihlášeného člena. V obou případech skupinový nástroj vrací pouze plán směn. Nové MCP oprávnění je oddělené od integračních tokenů `dgi_`.
 
+Při změně funkcí v `app/web_ui/` udržuj mapu `attendance_mcp.views` v generátoru manifestu a porovnej ji přes skutečný MCP SDK s katalogy jednotlivých rolí. Vstup `/cml-web/api/attendance-email/mcp` předává výhradně podepsaná oprávnění `attendance-email/1`. Změny e-mailových šablon a preferencí nesmějí být dostupné z obecného docházkového oprávnění. Přímý export docházky i plánu ověř s Cairo a DejaVu Sans. Zachovej prázdný výběr plánu podle měsíce a ochranu souběžných úprav skupin.
+
 Samostatný produkční HTTPS vhost musí načíst přesné MCP trasy z `ops/nginx/dagmar-attendance-mcp.conf`. Pokud už načítá `dagmar-location.conf`, jsou v něm zahrnuté. Po nasazení ověř veřejné OAuth metadata a výzvu 401 na `/mcp` s produkčním omezovačem požadavků.
 
 Správu skupin a souborové exporty vidí jen správce. Změna členství vyžaduje aktuální `membership_version` a účtenku operace. Exportní odkazy nesou jen ID souboru. Stažení ověřuje totožného aktéra, platnost a jeho aktuální správcovskou roli v CML.
@@ -353,7 +355,7 @@ Závěrečný report musí obsahovat:
   PostgreSQL souběh vyžaduje `CML_PROFILE_TEST_DATABASE_URL` s místní `_test` DB
   a používá pouze vlastní izolované schéma, nikoli existující zaměstnance.
 
-- Frontendový lint má záměrný přesný override `minimatch: 11.0.10` pro
+- Frontendový lint má záměrný přesný override `minimatch: 11.0.31` pro
   GHSA-g3hv-75wg-m249; nevracet zranitelné vnořené verze. Změna tohoto
   override vyžaduje npm audit, skutečný lint, typy, unit testy a build.
   Python lock se audituje v prostředí povoleném oddílem 6 v Pythonu 3.12; jeho připnuté závislosti mají

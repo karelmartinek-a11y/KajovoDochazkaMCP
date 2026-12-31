@@ -20,6 +20,7 @@ from app.services.employment_groups import (
     create_group,
     get_group,
     list_groups,
+    membership_version,
     remove_members,
     rename_group,
     replace_members,
@@ -42,6 +43,7 @@ class EmploymentGroupOut(BaseModel):
     id: int
     name: str
     members: list[EmploymentGroupMemberOut]
+    membership_version: str
 
 
 class EmploymentGroupListOut(BaseModel):
@@ -59,7 +61,14 @@ class EmploymentGroupCreateIn(BaseModel):
 
 
 class EmploymentGroupNameIn(BaseModel):
+    model_config = {"extra": "forbid"}
     name: str = Field(max_length=160)
+
+
+class EmploymentGroupEditIn(EmploymentGroupNameIn):
+    employment_ids: list[int] = Field(min_length=2)
+    expected_name: str = Field(max_length=160)
+    expected_membership_version: str = Field(pattern=r"^[a-f0-9]{64}$")
 
 
 class EmploymentGroupMembersIn(BaseModel):
@@ -91,6 +100,7 @@ def _to_out(group: EmploymentGroup) -> EmploymentGroupOut:
     return EmploymentGroupOut(
         id=group.id,
         name=group.name,
+        membership_version=membership_version(group),
         members=[
             EmploymentGroupMemberOut(
                 employment_id=member.employment_id,
@@ -145,24 +155,31 @@ def admin_create_employment_group(
 @router.put("/api/v1/admin/employment-groups/{group_id}", response_model=EmploymentGroupOut)
 def admin_update_employment_group(
     group_id: int,
-    body: EmploymentGroupNameIn,
+    body: EmploymentGroupEditIn | EmploymentGroupNameIn,
     _admin=Depends(require_admin),
     _: None = Depends(require_csrf),
     db: Session = Depends(get_db),
 ) -> EmploymentGroupOut:
     try:
+        if isinstance(body, EmploymentGroupEditIn):
+            current = get_group(db, group_id, lock=True)
+            if current is None:
+                raise_api_error(404, "group_not_found", "Skupina nebyla nalezena.")
+            if (current.name != body.expected_name
+                    or membership_version(current) != body.expected_membership_version):
+                raise_api_error(409, "group_changed", "Skupina se změnila. Obnovte seznam skupin.")
         group = rename_group(db, group_id=group_id, name=body.name)
+        if isinstance(body, EmploymentGroupEditIn):
+            group = replace_members(db, group_id=group_id, member_ids=body.employment_ids)
+        result = _to_out(group)
         commit_attendance_mutation(db, group_id=group.id)
+        return result
     except EmploymentGroupError as error:
         db.rollback()
         _error(error)
-    if group is None:
-        raise_api_error(
-            status.HTTP_500_INTERNAL_SERVER_ERROR,
-            "data_integrity_error",
-            "Skupinu se nepodařilo po změně načíst.",
-        )
-    return _to_out(group)
+    except IntegrityError:
+        db.rollback()
+        raise_api_error(409, "group_changed", "Skupina se změnila. Obnovte seznam skupin.")
 
 
 @router.put("/api/v1/admin/employment-groups/{group_id}/members", response_model=EmploymentGroupOut)
@@ -175,16 +192,10 @@ def admin_replace_employment_group_members(
 ) -> EmploymentGroupOut:
     try:
         group = replace_members(db, group_id=group_id, member_ids=body.employment_ids)
-        commit_attendance_mutation(db, group_id=group.id if group is not None else None)
+        commit_attendance_mutation(db, group_id=group.id)
     except EmploymentGroupError as error:
         db.rollback()
         _error(error)
-    if group is None:
-        raise_api_error(
-            status.HTTP_500_INTERNAL_SERVER_ERROR,
-            "data_integrity_error",
-            "Skupinu se nepodařilo po změně načíst.",
-        )
     return _to_out(group)
 
 

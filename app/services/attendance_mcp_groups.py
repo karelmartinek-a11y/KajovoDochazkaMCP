@@ -1,6 +1,5 @@
 """Group memberships exposed to the same administrators who manage the CML view."""
 
-import hashlib
 from typing import Literal
 
 from pydantic import BaseModel
@@ -10,13 +9,14 @@ from app.api.errors import raise_api_error
 from app.api.v1 import admin_employment_groups as admin
 from app.db.models import EmploymentGroup
 from app.security.sessions import AdminSession
-from app.services.employment_groups import get_group
+from app.services.employment_groups import get_group, membership_version
 
 
 class GroupDetail(BaseModel):
     group_id: int
     name: str
     employment_ids: list[int]
+    members: list[admin.EmploymentGroupMemberOut]
     membership_version: str
     next_after: int | None = None
 
@@ -32,11 +32,6 @@ def _member_ids(group: EmploymentGroup) -> list[int]:
     return sorted(member.employment_id for member in group.members)
 
 
-def _membership_version(group: EmploymentGroup, ids: list[int]) -> str:
-    identifier = f"{group.id}:" + ",".join(map(str, ids))
-    return hashlib.sha256(identifier.encode()).hexdigest()
-
-
 def group_details(db: Session, group_id: int, after: int, limit: int) -> GroupDetail:
     group = _load(db, group_id)
     ids = _member_ids(group)
@@ -45,7 +40,10 @@ def group_details(db: Session, group_id: int, after: int, limit: int) -> GroupDe
         group_id=group.id,
         name=group.name,
         employment_ids=page[:limit],
-        membership_version=_membership_version(group, ids),
+        members=[
+            item for item in admin._to_out(group).members if item.employment_id in page[:limit]
+        ],
+        membership_version=membership_version(group),
         next_after=page[limit - 1] if len(page) > limit else None,
     )
 
@@ -81,7 +79,7 @@ def edit_members(
     employment_ids: list[int],
 ) -> None:
     group = _load(db, group_id, lock=True)
-    if expected_membership_version != _membership_version(group, _member_ids(group)):
+    if expected_membership_version != membership_version(group):
         raise_api_error(409, "group_changed", "Složení se změnilo. Znovu načti skupinu.")
     authorized = AdminSession(subject, 0)
     if action == "delete":

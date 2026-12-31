@@ -22,19 +22,24 @@ def record_attendance_activity(db: Session, actor: str | None, action: str) -> N
 
 def read_attendance_activity(session_factory, actor, cursor):
     with session_factory() as db:
-        query = select(CmlAttendanceActivity).where(CmlAttendanceActivity.actor == actor)
-        if cursor is not None:
-            query = query.where(CmlAttendanceActivity.id < cursor)
-        rows = list(db.scalars(query.order_by(CmlAttendanceActivity.id.desc()).limit(101)))
-        return {
-            "items": [
-                {
-                    "seq": row.id,
-                    "at": row.at.replace(tzinfo=row.at.tzinfo or UTC).isoformat(),
-                    "action": row.action,
-                    "status": "saved",
-                }
-                for row in rows[:100]
-            ],
-            "next": str(rows[99].id) if len(rows) > 100 else None,
-        }
+        return activity_page(db, actor, cursor)
+
+
+def activity_page(db: Session, actor: str, cursor: int | None):
+    """Page the authenticated subject's own committed changes, newest first."""
+    query = select(CmlAttendanceActivity).where(CmlAttendanceActivity.actor == actor)
+    if cursor is not None:
+        query = query.where(CmlAttendanceActivity.id < cursor)
+    rows = list(db.scalars(query.order_by(CmlAttendanceActivity.id.desc()).limit(101)))
+    return {
+        "items": [
+            {
+                "seq": row.id,
+                "at": row.at.replace(tzinfo=row.at.tzinfo or UTC).isoformat(),
+                "action": row.action,
+                "status": "saved",
+            }
+            for row in rows[:100]
+        ],
+        "next": str(rows[99].id) if len(rows) > 100 else None,
+    }

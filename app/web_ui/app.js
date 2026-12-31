@@ -46,10 +46,10 @@ async function refreshClocks(){
 function clock(value,options){return clockEditor(value,{...options,state,render:refreshClocks,error,el});}
 
 async function attendance(staged){
- const generation=state.generation,isAdmin=state.identity.admin,id=isAdmin?'dochazka.admin.attendance':'dochazka.employee.attendance',main=staged??heading(id,isAdmin?t('Docházkové listy'):t('Moje docházka'),t('Zkontrolujte skutečné průchody, hodinové metriky a zámek vybraného měsíce.'));
+ const generation=state.generation,period=monthQuery(),isAdmin=state.identity.admin,id=isAdmin?'dochazka.admin.attendance':'dochazka.employee.attendance',main=staged??heading(id,isAdmin?t('Docházkové listy'):t('Moje docházka'),t('Zkontrolujte skutečné průchody, hodinové metriky a zámek vybraného měsíce.'));
  let sheets,employments;
  if(isAdmin){sheets=(await api('api/v1/admin/attendance/month?'+monthQuery())).data;employments=sheets.map(s=>({id:s.employment_id,label:s.employment_label}));}
- else{employments=await api('api/v1/attendance/employments?'+monthQuery());if(employments.length){if(!employments.some(e=>e.id===state.employment))state.employment=employments[0].id;sheets=[await api('api/v1/attendance?'+monthQuery()+'&employment_id='+state.employment)];}else sheets=[];}
+ else{employments=await api('api/v1/attendance/employments?'+period);if(generation!==state.generation)return;if(employments.length){if(!employments.some(e=>e.id===state.employment))state.employment=employments[0].id;sheets=[await api('api/v1/attendance?'+period+'&employment_id='+state.employment)];}else sheets=[];}
  if(state.generation!==generation)return;
  if(isAdmin){
   const ids=workspace.attendanceIds??employments.map(e=>e.id);
@@ -355,7 +355,36 @@ function teamDay(row,day,kind,openDetail){
 
 async function groups(){
  const main=heading('dochazka.admin.groups',t('Skupiny úvazků'),t('Skupiny sdílejí plán služeb. Docházka a přístupy k dalším úvazkům zůstávají oddělené.'));const {groups}=await api('api/v1/admin/employment-groups');
- const editor=async group=>{const {available_employments}=await api('api/v1/admin/shift-plan?'+monthQuery());modal(group?t('Upravit skupinu'):t('Nová skupina'),close=>{const form=el('form',{},field(t('Název'),'name','text',group?.name??'',{required:true}),available_employments.map(e=>el('label',{class:'check-field'},el('input',{name:'employment',type:'checkbox',value:e.id,checked:!!group?.members.some(m=>m.employment_id===e.id)}),e.display_label)),el('button',{type:'submit',class:'primary'},t('Uložit')));form.addEventListener('submit',async e=>{e.preventDefault();try{const name=formData(form).name,ids=[...form.querySelectorAll('[name=employment]:checked')].map(n=>+n.value);if(group){await api('api/v1/admin/employment-groups/'+group.id,{method:'PUT',body:{name}});await api('api/v1/admin/employment-groups/'+group.id+'/members',{method:'PUT',body:{employment_ids:ids}});}else await api('api/v1/admin/employment-groups',{method:'POST',body:{name,employment_ids:ids}});close();await render();}catch(err){showError(form,err);}});return form;});};
+ const generation=state.generation;
+ const editor=async group=>{
+  try{
+   const {available_employments:choices}=await api('api/v1/admin/shift-plan?'+monthQuery());
+   if(generation!==state.generation)return;
+   const members=new Set(group?.members.map(m=>m.employment_id));
+   const visible=new Set(choices.map(e=>e.id));
+   const outside=[...members].filter(id=>!visible.has(id));
+   modal(group?t('Upravit skupinu'):t('Nová skupina'),close=>{
+    const submit=el('button',{type:'submit',class:'primary'},t('Uložit'));
+    const form=el('form',{},field(t('Název'),'name','text',group?.name??'',{required:true}),
+     choices.map(e=>el('label',{class:'check-field'},el('input',{name:'employment',type:'checkbox',value:e.id,checked:members.has(e.id)}),e.display_label)),submit);
+    form.addEventListener('submit',async e=>{
+     e.preventDefault();
+     if(submit.disabled)return;
+     submit.disabled=true;
+     try{
+      const data=new FormData(form);
+      const body={name:data.get('name'),employment_ids:[...outside,...data.getAll('employment').map(Number)]};
+      if(group){
+       await api('api/v1/admin/employment-groups/'+group.id,{method:'PUT',body:{...body,expected_name:group.name,expected_membership_version:group.membership_version}});
+      }else await api('api/v1/admin/employment-groups',{method:'POST',body});
+      if(form.isConnected)close();
+      if(generation===state.generation)await render();
+     }catch(err){submit.disabled=false;showError(form,err);}
+    });
+    return form;
+   });
+  }catch(err){if(generation===state.generation)error(err);}
+ };
  main.append(button(t('Nová skupina'),()=>editor()),panel(t('Skupiny'),table([t('Název'),t('Členové'),t('Akce')],groups.map(g=>[g.name,g.members.map(m=>el('p',{},m.display_label)),el('div',{class:'actions'},button(t('Upravit'),()=>editor(g)),button(t('Odstranit'),()=>confirm(t('Odstranit skupinu'),t('Úvazky ani jejich data nebudou odstraněny.'),async()=>{await api('api/v1/admin/employment-groups/'+g.id,{method:'DELETE'});await render();})))]))));
 }
 async function render({propagate=false}={}){const root=document.querySelector('#content'),previous=propagate?[...root.childNodes]:null;const generation=++state.generation;try{let task;if(state.view==='attendance')task=attendance;else if(!state.identity.admin&&['groups','group-plan'].includes(state.view))task=memberGroups;else if(['plan','group-plan'].includes(state.view))task=plan;else if(state.view==='groups')task=groups;else if(['overview','integrations','public-docs'].includes(state.view))task=()=>adminInfo({state,heading,render});else if(['prints','export','print-plan','print-summary'].includes(state.view))task=()=>printing({state,heading,error,render});else throw Error(t('Požadovaný pohled neexistuje.'));const pending=task();document.querySelector('#content').dataset.generation=String(generation);await pending;}catch(e){if(propagate){if(generation===state.generation)root.replaceChildren(...previous);throw e;}if(generation===state.generation)error(e);}}

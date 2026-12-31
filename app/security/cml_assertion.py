@@ -41,7 +41,8 @@ def email_scope(claims: dict[str, Any]) -> dict[str, Any] | None:
     if not isinstance(grant, dict) or grant.get("contract") != "attendance-email/1":
         return None
     view = claims["path"] == "/cml-web/api/attendance-email/view" and claims["method"] == "GET"
-    if not view and (claims["path"] != "/cml-web/api/attendance-email" or claims["method"] not in ("GET", "POST")):
+    mcp = claims["path"] == "/cml-web/api/attendance-email/mcp" and claims["method"] in {"GET", "POST", "DELETE"}
+    if not view and not mcp and (claims["path"] != "/cml-web/api/attendance-email" or claims["method"] not in ("GET", "POST")):
         raise AssertionDenied("email_path_denied")
     scope = grant.get("dataScope")
     if not isinstance(scope, dict) or claims.get("nativeId") is not None:

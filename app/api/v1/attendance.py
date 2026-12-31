@@ -1,7 +1,7 @@
 # ruff: noqa: B008
 from __future__ import annotations
 
-from datetime import date, datetime, timedelta
+from datetime import date, datetime
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, Query
@@ -12,9 +12,13 @@ from sqlalchemy.orm import Session
 
 from app.api.deps import PortalUserAuth, require_portal_user_auth
 from app.api.errors import raise_api_error
-from app.db.models import AttendanceEvent, Employment, ShiftPlan
+from app.db.models import AttendanceEvent, Employment
 from app.db.session import get_db
-from app.services.attendance_events import add_closed_interval_with_breaks, add_event_with_breaks
+from app.services.attendance_events import (
+    add_closed_interval_with_breaks,
+    add_event_with_breaks,
+    events_for_days,
+)
 from app.services.attendance_mcp_operations import commit_attendance_mutation
 from app.services.attendance_mutations import (
     changed_event_days,
@@ -41,8 +45,8 @@ from app.services.employment_access import (
     lock_employment_for_time_mutation,
     locked_employment_has_active_user,
 )
-from app.services.locks import LockType, ensure_month_unlocked, is_month_locked
-from app.services.month_summary import build_month_summary
+from app.services.locks import LockType, ensure_month_unlocked, load_locked_employment_ids
+from app.services.month_summary import MonthSummary, build_month_summaries
 from app.services.personal_activity import attendance_actor, record_attendance_activity
 from app.services.prague_time import PRAGUE_TIMEZONE, prague_now
 from app.services.time_metrics import DailyMetrics, MetricValue
@@ -192,73 +196,43 @@ def _month_range(year: int, month: int) -> tuple[date, date]:
     return start, end
 
 
-def _day_events(db: Session, employment_id: int, start: date, end: date) -> list[AttendanceEvent]:
-    range_start = datetime.combine(start, datetime.min.time(), tzinfo=PRAGUE_TIMEZONE)
-    range_end = datetime.combine(end, datetime.min.time(), tzinfo=PRAGUE_TIMEZONE)
-    previous = db.execute(
-        select(AttendanceEvent)
-        .where(
-            AttendanceEvent.employment_id == employment_id,
-            AttendanceEvent.occurred_at < range_start,
-        )
-        .order_by(AttendanceEvent.occurred_at.desc(), AttendanceEvent.id.desc())
-        .limit(1)
-    ).scalar_one_or_none()
-    current = list(
-        db.execute(
-            select(AttendanceEvent)
-            .where(
-                AttendanceEvent.employment_id == employment_id,
-                AttendanceEvent.occurred_at >= range_start,
-                AttendanceEvent.occurred_at < range_end,
-            )
-            .order_by(AttendanceEvent.occurred_at, AttendanceEvent.id)
-        ).scalars()
-    )
-    following = db.execute(
-        select(AttendanceEvent)
-        .where(
-            AttendanceEvent.employment_id == employment_id, AttendanceEvent.occurred_at >= range_end
-        )
-        .order_by(AttendanceEvent.occurred_at, AttendanceEvent.id)
-        .limit(1)
-    ).scalar_one_or_none()
-    return [*([previous] if previous else []), *current, *([following] if following else [])]
-
-
 def _build_month(db: Session, employment: Employment, year: int, month: int) -> AttendanceMonthOut:
-    start, end = _month_range(year, month)
-    events = _day_events(db, employment.id, start, end)
-    plan_rows = list(
-        db.execute(
-            select(ShiftPlan).where(
-                ShiftPlan.employment_id == employment.id,
-                ShiftPlan.date >= start,
-                ShiftPlan.date < end,
-            )
-        ).scalars()
+    return build_months(db, [employment], year, month)[employment.id]
+
+
+def build_months(
+    db: Session, employments: list[Employment], year: int, month: int
+) -> dict[int, AttendanceMonthOut]:
+    summaries = build_month_summaries(
+        db, employments=employments, year=year, month=month, use_persisted=False
     )
-    plans = {item.date: item for item in plan_rows if item.date >= start}
-    summary = build_month_summary(
-        db, employment=employment, year=year, month=month, use_persisted=False
-    )
-    summary_days = {item.date: item for item in summary.day_summaries}
-    ordered_events = sorted(events, key=lambda item: (prague_now(item.occurred_at), item.id))
-    deletion_partners: dict[int, int] = {}
-    for index, event in enumerate(ordered_events[:-1]):
-        following = ordered_events[index + 1]
-        if prague_now(event.occurred_at).date() == prague_now(following.occurred_at).date():
-            deletion_partners[event.id] = following.id
+    locks = {
+        kind: load_locked_employment_ids(
+            db, lock_type=kind, employment_ids=list(summaries), year=year, month=month
+        )
+        for kind in LockType
+    }
+    return {
+        item.id: _month_out(item, summaries[item.id], locks)
+        for item in employments
+    }
+
+
+def _month_out(
+    employment: Employment, summary: MonthSummary, locks: dict[LockType, set[int]]
+) -> AttendanceMonthOut:
     days: list[AttendanceDayOut] = []
-    for offset in range((end - start).days):
-        day = start + timedelta(days=offset)
-        day_events = [event for event in events if prague_now(event.occurred_at).date() == day]
-        day_summary = summary_days[day]
+    for day_summary in summary.day_summaries:
+        day = day_summary.date
+        day_events = day_summary.events
+        deletion_partners = {
+            event.id: following.id for event, following in zip(day_events, day_events[1:], strict=False)
+        }
         attendance = day_summary.attendance
         worked_metrics = day_summary.worked
         planned_metrics = day_summary.planned
         status_value = attendance.status if attendance else None
-        plan_for_day = plans.get(day)
+        plan_for_day = day_summary.plan
         holiday_label = czech_public_holiday_label(day)
         calendar_tone = "holiday" if holiday_label else "weekend" if day.weekday() >= 5 else "work"
         effective_status = status_value or (
@@ -310,12 +284,8 @@ def _build_month(db: Session, employment: Employment, year: int, month: int) -> 
         if summary.planned
         else None,
         status_metrics=_status_metrics_out(summary.status_metrics),
-        attendance_locked=is_month_locked(
-            db, lock_type=LockType.ATTENDANCE, employment_id=employment.id, year=year, month=month
-        ),
-        shift_plan_locked=is_month_locked(
-            db, lock_type=LockType.SHIFT_PLAN, employment_id=employment.id, year=year, month=month
-        ),
+        attendance_locked=employment.id in locks[LockType.ATTENDANCE],
+        shift_plan_locked=employment.id in locks[LockType.SHIFT_PLAN],
     )
 
 
@@ -407,12 +377,6 @@ def create_attendance_event(
             "employment_period_mismatch",
             "Zvolené datum neleží v období platnosti vybraného úvazku.",
         )
-    existing_events = list(
-        db.execute(
-            select(AttendanceEvent).where(AttendanceEvent.employment_id == employment.id)
-        ).scalars()
-    )
-    before_intervals = interval_signatures(existing_events)
     event = AttendanceEvent(
         employment_id=employment.id, occurred_at=occurred_at
     )
@@ -436,16 +400,8 @@ def create_attendance_event(
         raise_api_error(
             409, "attendance_event_conflict", "Průchod se překrývá s existujícím průchodem."
         )
-    after_events = list(
-        db.execute(
-            select(AttendanceEvent).where(AttendanceEvent.employment_id == employment.id)
-        ).scalars()
-    )
-    changed_days = changed_event_days(
-        before_intervals,
-        interval_signatures(after_events),
-        timestamps=tuple(value for value in (occurred_at, paired_occurred_at) if value is not None),
-    )
+    # All inserted events, including physical breaks, belong to these local dates.
+    changed_days = set(mutation_dates)
     try:
         ensure_days_have_no_status(db, employment_id=employment.id, days=changed_days)
         affected_months = months_for_days(changed_days)
@@ -523,16 +479,7 @@ def update_attendance_event(
             "employment_period_mismatch",
             "Zvolené datum neleží v období platnosti vybraného úvazku.",
         )
-    events = list(
-        db.execute(
-            select(AttendanceEvent)
-            .where(AttendanceEvent.employment_id == employment.id, AttendanceEvent.id != event.id)
-            .order_by(AttendanceEvent.occurred_at, AttendanceEvent.id)
-        ).scalars()
-    )
-    before_intervals = interval_signatures([*events, event])
     event.occurred_at = occurred_at
-    ordered = sorted([*events, event], key=lambda item: (prague_now(item.occurred_at), item.id))
     try:
         db.flush()
     except IntegrityError:
@@ -540,11 +487,7 @@ def update_attendance_event(
         raise_api_error(
             409, "attendance_event_conflict", "Průchod se překrývá s existujícím průchodem."
         )
-    changed_days = changed_event_days(
-        before_intervals,
-        interval_signatures(ordered),
-        timestamps=(previous_occurred_at, occurred_at),
-    )
+    changed_days = {previous_occurred_at.date(), occurred_at.date()}
     try:
         ensure_days_have_no_status(db, employment_id=employment.id, days=changed_days)
         affected_months = months_for_days(changed_days)
@@ -600,11 +543,7 @@ def delete_attendance_event(
     ).scalar_one_or_none()
     if event is None:
         raise_api_error(404, "attendance_event_not_found", "Průchod nebyl nalezen.")
-    events = list(
-        db.execute(
-            select(AttendanceEvent).where(AttendanceEvent.employment_id == employment.id)
-        ).scalars()
-    )
+    events = events_for_days(db, employment.id, prague_now(event.occurred_at).date())
     before_intervals = interval_signatures(events)
     occurred_at = prague_now(event.occurred_at)
     deleted_ids = {event.id}
@@ -696,11 +635,7 @@ def upsert_attendance_status(
                 year=year,
                 month=month,
             )
-    before_events = list(
-        db.execute(
-            select(AttendanceEvent).where(AttendanceEvent.employment_id == employment.id)
-        ).scalars()
-    )
+    before_events = events_for_days(db, employment.id, day)
     before_intervals = interval_signatures(before_events)
     conflicts = replace_day_status(
         db,
@@ -717,11 +652,7 @@ def upsert_attendance_status(
             "V tomto dni už existuje plán směny nebo docházka. Potvrzením budou stávající údaje smazány.",
         )
     db.flush()
-    after_events = list(
-        db.execute(
-            select(AttendanceEvent).where(AttendanceEvent.employment_id == employment.id)
-        ).scalars()
-    )
+    after_events = events_for_days(db, employment.id, day)
     changed_days = changed_event_days(
         before_intervals, interval_signatures(after_events), timestamps=()
     ) | {day}

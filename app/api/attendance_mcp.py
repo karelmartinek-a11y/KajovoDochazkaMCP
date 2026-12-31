@@ -2,10 +2,12 @@
 
 from __future__ import annotations
 
+import json
 from collections.abc import Callable
 from contextvars import ContextVar
 from dataclasses import dataclass
 from datetime import date
+from functools import partial
 from typing import Annotated, Any, Literal, TypeVar, cast
 
 from fastapi import HTTPException
@@ -24,7 +26,7 @@ from mcp.server.context import CallNext, HandlerResult, ServerRequestContext
 from mcp.server.mcpserver.exceptions import ToolError
 from mcp.server.transport_security import TransportSecuritySettings
 from mcp.types import ToolAnnotations
-from pydantic import UUID4, AnyHttpUrl, AwareDatetime, Field
+from pydantic import UUID4, AnyHttpUrl, AwareDatetime, BaseModel, Field, StrictBool
 from sqlalchemy.orm import Session
 from starlette.concurrency import run_in_threadpool
 from starlette.datastructures import FormData, Headers
@@ -35,6 +37,7 @@ from starlette.types import Receive, Scope, Send
 
 from app import __version__
 from app.api.deps import PortalUserAuth
+from app.api.v1 import admin_attendance, admin_employment_groups, admin_shift_plan
 from app.api.v1.admin_export import ShiftPlanPdfRequestIn, build_csv_or_zip, build_pdf_export
 from app.db.models import PortalUser
 from app.security.attendance_oauth import (
@@ -48,6 +51,7 @@ from app.security.attendance_oauth import (
     manage_access_digest,
 )
 from app.security.sessions import AdminSession
+from app.services import attendance_email
 from app.services import attendance_mcp_exports as exports
 from app.services import attendance_mcp_groups as groups
 from app.services import attendance_mcp_reads as reads
@@ -58,6 +62,8 @@ from app.services.attendance_mcp_operations import (
     operation_status,
 )
 from app.services.locks import LockType
+from app.services.personal_activity import activity_page
+from app.services.prague_time import combine_prague_hhmm
 
 RESOURCE_METADATA = "/.well-known/oauth-protected-resource/mcp"
 AUTH_METADATA = "/.well-known/oauth-authorization-server/attendance-oauth"
@@ -83,17 +89,33 @@ MANAGE_TOOLS = frozenset(
     }
 )
 ADMIN_READ_TOOLS = frozenset(
-    {"employment_group_get", "attendance_report_export", "shift_plan_export"}
+    {
+        "employment_group_get",
+        "attendance_report_export",
+        "shift_plan_export",
+        "attendance_print_export",
+        "attendance_overview_get",
+        "shift_plan_selection_get",
+        "attendance_print_preview",
+    }
 )
 ADMIN_WRITE_TOOLS = frozenset(
     {
         "attendance_month_lock_set",
+        "attendance_breaks_add",
+        "attendance_batch_fill",
+        "shift_plan_selection_set",
+        "employment_group_update",
         "employment_group_create",
         "employment_group_rename",
         "employment_group_members_set",
         "employment_group_delete",
     }
 )
+TEMPLATE_TOOLS = frozenset({"attendance_email_templates_get", "attendance_email_template_set"})
+PREFERENCE_TOOLS = frozenset({"attendance_email_preference_get", "attendance_email_preference_set"})
+EMAIL_TOOLS = TEMPLATE_TOOLS | PREFERENCE_TOOLS
+Revision = Annotated[int, Field(strict=True, ge=0, le=2**31 - 2)]
 Year = Annotated[int, Field(strict=True, ge=2000, le=2100)]
 Month = Annotated[int, Field(strict=True, ge=1, le=12)]
 Identifier = Annotated[int, Field(strict=True, ge=1, le=2**31 - 1)]
@@ -108,6 +130,24 @@ EditedMemberIds = Annotated[list[Identifier], Field(min_length=1, max_length=200
 Result = TypeVar("Result")
 
 
+class BatchTarget(BaseModel):
+    model_config = {"extra": "forbid"}
+    operation_id: UUID4
+    employment_id: Identifier
+    day: date
+
+
+class BatchResult(BatchTarget):
+    completed: bool
+    verified: bool
+    error: str | None = None
+
+
+class BatchOut(BaseModel):
+    items: list[BatchResult]
+    verified_count: int
+
+
 @dataclass(frozen=True)
 class Principal:
     subject: str
@@ -116,6 +156,7 @@ class Principal:
     employment_ids: frozenset[int] | None = None
     writer: bool = False
     oauth_digest: str | None = None
+    email_scope: dict[str, Any] | None = None
 
 
 principal: ContextVar[Principal | None] = ContextVar("attendance_mcp_principal", default=None)
@@ -146,8 +187,17 @@ async def _scope_catalog(
         hidden.update(MANAGE_TOOLS | ADMIN_WRITE_TOOLS)
     if actor is None or not actor.manager:
         hidden.update(ADMIN_READ_TOOLS | ADMIN_WRITE_TOOLS)
+    email_catalog = None
+    if actor is not None and actor.email_scope is not None:
+        email_catalog = (
+            TEMPLATE_TOOLS if actor.email_scope["area"] == "settings" else PREFERENCE_TOOLS
+        )
+    else:
+        hidden.update(EMAIL_TOOLS)
     visible = []
     for tool in result["tools"]:
+        if email_catalog is not None and tool["name"] not in email_catalog:
+            continue
         if tool["name"] in hidden:
             continue
         schemas = {
@@ -159,8 +209,22 @@ async def _scope_catalog(
     return {**result, "tools": visible}
 
 
+def _tool_error(error: HTTPException) -> ToolError:
+    detail: Any = error.detail
+    if isinstance(detail, dict) and "code" in detail and "message" in detail:
+        return ToolError(f"{detail['code']}: {detail['message']}")
+    return ToolError(detail if isinstance(detail, str) else "attendance_request_failed")
+
+
 class AttendanceMCP:
-    def __init__(self, sessions: Callable[[], Session], origin: str = ORIGIN) -> None:
+    def __init__(
+        self,
+        sessions: Callable[[], Session],
+        origin: str = ORIGIN,
+        *,
+        version_info: Callable[[], tuple[str, str]] | None = None,
+    ) -> None:
+        self.version_info = version_info
         self.origin = origin
         self.resource = origin + "/mcp"
         self.issuer = origin + ISSUER_PATH
@@ -178,6 +242,8 @@ class AttendanceMCP:
         self._register_write_tools()
         self._register_group_tools()
         self._register_export_tools()
+        self._register_ui_tools()
+        self._register_email_tools()
         self.transport = self.server.streamable_http_app(
             streamable_http_path="/mcp",
             stateless_http=True,
@@ -312,7 +378,9 @@ class AttendanceMCP:
             return
         state = scope.get("state", {})
         claims = state.get("cml_web_claims")
-        if claims is not None:
+        if claims is not None and state.get("cml_email_scope") is not None:
+            actor = Principal(claims["sub"], False, email_scope=state["cml_email_scope"])
+        elif claims is not None:
             actor = Principal(
                 claims["sub"],
                 isinstance(state.get("cml_admin"), AdminSession),
@@ -376,13 +444,7 @@ class AttendanceMCP:
             try:
                 return operation(db, self._reader(db, actor))
             except HTTPException as error:
-                detail: Any = error.detail
-                message = (
-                    f"{detail['code']}: {detail['message']}"
-                    if isinstance(detail, dict)
-                    else str(detail)
-                )
-                raise ToolError(message) from None
+                raise _tool_error(error) from None
 
     def _writer(self) -> Principal:
         actor = principal.get()
@@ -396,7 +458,7 @@ class AttendanceMCP:
         action: str,
         employment_id: int | None,
         arguments: dict[str, Any],
-        mutate: Callable[[Session, reads.AttendanceReader, str], None],
+        mutate: Callable[[Session, reads.AttendanceReader, str], object],
     ) -> AttendanceOperationOut:
         actor = self._writer()
         if (employment_id is None or action in ADMIN_WRITE_TOOLS) and not actor.manager:
@@ -432,7 +494,11 @@ class AttendanceMCP:
             if actor.oauth_digest is not None and not has_manage_access(db, actor.oauth_digest):
                 raise ToolError("attendance_manage_required")
             receipt = operation_status(db, actor.subject, str(operation_id))
-            if receipt.group_id is not None and not actor.manager:
+            if receipt.action in EMAIL_TOOLS:
+                raise ToolError("attendance_email_scope_required")
+            if (
+                receipt.group_id is not None or receipt.action in ADMIN_WRITE_TOOLS
+            ) and not actor.manager:
                 raise ToolError("attendance_admin_required")
             if receipt.employment_id is not None:
                 writes.require_employment(db, reader, receipt.employment_id)
@@ -544,14 +610,18 @@ class AttendanceMCP:
             employment_id: Identifier,
             occurred_at: AwareDatetime,
             paired_occurred_at: AwareDatetime | None = None,
+            only_if_empty: bool = False,
         ) -> AttendanceOperationOut:
-            """Přidej průchod nebo dvojici průchodů s časovým pásmem."""
+            """Přidej průchod nebo pár s pásmem. Správce může omezit zápis na prázdný den."""
+            if only_if_empty and not self._writer().manager:
+                raise ToolError("attendance_admin_required")
             return await run_in_threadpool(
                 self._write,
                 operation_id,
                 "attendance_event_create",
                 employment_id,
                 {
+                    **({"only_if_empty": True} if only_if_empty else {}),
                     "occurred_at": occurred_at.isoformat(),
                     "paired_occurred_at": paired_occurred_at.isoformat()
                     if paired_occurred_at
@@ -564,6 +634,7 @@ class AttendanceMCP:
                     employment_id,
                     occurred_at,
                     paired_occurred_at,
+                    only_if_empty,
                 ),
             )
 
@@ -622,7 +693,7 @@ class AttendanceMCP:
             year: Year,
             month: Month,
             lock_type: LockType,
-            locked: bool,
+            locked: StrictBool,
         ) -> AttendanceOperationOut:
             """Správce zamkne (true) či odemkne (false) docházku nebo plán služeb úvazku."""
             return await run_in_threadpool(
@@ -675,14 +746,18 @@ class AttendanceMCP:
             departure_time: WallTime | None,
             status: writes.PlanStatus | None,
             confirm_delete_conflicts: bool = False,
+            only_if_empty: bool = False,
         ) -> AttendanceOperationOut:
             """Nastav plán dne v HH:MM. Tři null smažou plán. Konflikty maž jen se souhlasem."""
+            if only_if_empty and not self._writer().manager:
+                raise ToolError("attendance_admin_required")
             return await run_in_threadpool(
                 self._write,
                 operation_id,
                 "shift_plan_update",
                 employment_id,
                 {
+                    **({"only_if_empty": True} if only_if_empty else {}),
                     "day": day.isoformat(),
                     "arrival_time": arrival_time,
                     "departure_time": departure_time,
@@ -698,6 +773,7 @@ class AttendanceMCP:
                     departure_time,
                     status,
                     confirm_delete_conflicts,
+                    only_if_empty,
                 ),
             )
 
@@ -831,6 +907,24 @@ class AttendanceMCP:
 
     def _register_export_tools(self) -> None:
         @self.server.tool(meta={"hcasc.cz/applicationVersion": __version__}, annotations=READ)
+        async def attendance_print_export(
+            year: Year,
+            month: Month,
+            employment_ids: Annotated[list[Identifier], Field(min_length=1, max_length=100)],
+            variant: Literal["detail", "summary"],
+            locale: Literal["cs", "en", "sk", "de"] = "cs",
+        ) -> exports.AttendanceExportOut:
+            """Připrav PDF docházky, jeden list na úvazek. Při více než 8 průchodech použij CSV."""
+            from app.services.attendance_pdf import render_attendance
+
+            def export(db: Session, actor: str) -> exports.AttendanceExportOut:
+                content = render_attendance(db, year, month, employment_ids, variant, locale)
+                filename = f"dochazka_{year}-{month:02d}_{variant}.pdf"
+                return exports.store(db, actor, filename, "application/pdf", content)
+
+            return await run_in_threadpool(self._read_admin, export)
+
+        @self.server.tool(meta={"hcasc.cz/applicationVersion": __version__}, annotations=READ)
         async def attendance_report_export(
             year: Year,
             month: Month,
@@ -872,3 +966,357 @@ class AttendanceMCP:
                 return exports.store(db, actor, filename, "application/pdf", content)
 
             return await run_in_threadpool(self._read_admin, export)
+
+    def _register_ui_tools(self) -> None:
+        @self.server.tool(meta={"hcasc.cz/applicationVersion": __version__}, annotations=READ)
+        async def attendance_sheet_get(
+            employment_id: Identifier,
+            year: Year,
+            month: Month,
+            after_day: Annotated[int, Field(strict=True, ge=0, le=30)] = 0,
+            limit: PageSize = 7,
+        ) -> reads.SheetPage:
+            """List úvazku se všemi průchody, plánem, stavy a metrikami. Pokračuj next_after_day."""
+            return await run_in_threadpool(
+                self._read,
+                lambda db, reader: reads.sheet_page(
+                    db, reader, employment_id, year, month, after_day, limit
+                ),
+            )
+
+        @self.server.tool(meta={"hcasc.cz/applicationVersion": __version__}, annotations=READ)
+        async def shift_plan_month_get(
+            employment_id: Identifier,
+            year: Year,
+            month: Month,
+            day: date | None = None,
+        ) -> reads.PersonalPlan:
+            """Načti plán úvazku i mimo skupinu. Rozliš plánovaný stav od převzaté nepřítomnosti."""
+            return await run_in_threadpool(
+                self._read,
+                lambda db, reader: reads.personal_plan(db, reader, employment_id, year, month, day),
+            )
+
+        @self.server.tool(meta={"hcasc.cz/applicationVersion": __version__}, annotations=READ)
+        async def attendance_activity_list(
+            cursor: Annotated[str, Field(pattern=r"^[1-9][0-9]{0,18}$")] | None = None,
+        ) -> dict[str, Any]:
+            """Moje potvrzené změny docházky, až 100 záznamů. Další stránku načti s hodnotou next."""
+            actor = principal.get()
+            if actor is None or actor.email_scope is not None:
+                raise ToolError("attendance_scope_denied")
+            before = int(cursor) if cursor is not None else None
+            if before is not None and before >= 2**63:
+                raise ToolError("invalid_cursor")
+            return await run_in_threadpool(
+                self._read, lambda db, reader: activity_page(db, actor.subject, before)
+            )
+
+        @self.server.tool(meta={"hcasc.cz/applicationVersion": __version__}, annotations=READ)
+        async def attendance_integration_guide() -> reads.IntegrationGuide:
+            """Přečti přehled integračního API, cest, oprávnění a chyb. Nepřijímá tokeny."""
+            return await run_in_threadpool(self._read, lambda db, reader: reads.integration_guide())
+
+        @self.server.tool(meta={"hcasc.cz/applicationVersion": __version__}, annotations=READ)
+        async def attendance_overview_get() -> reads.Overview:
+            """Provozní přehled správce. Nepovolené počty uživatelů jsou null."""
+
+            def load(db: Session, actor: str) -> reads.Overview:
+                environment, tag = self.version_info() if self.version_info else (None, None)
+                return reads.overview(db, owner=actor == OWNER, environment=environment, tag=tag)
+
+            return await run_in_threadpool(self._read_admin, load)
+
+        @self.server.tool(meta={"hcasc.cz/applicationVersion": __version__}, annotations=READ)
+        async def attendance_print_preview(
+            employment_id: Identifier,
+            year: Year,
+            month: Month,
+            variant: Literal["detail", "summary", "plan"],
+            after_day: Annotated[int, Field(strict=True, ge=0, le=30)] = 0,
+            limit: PageSize = 7,
+        ) -> reads.Preview:
+            """Podklady náhledu tisku za úvazek. Detail stránkuj přes next_after_day. PDF plánu vrací shift_plan_export."""
+            return await run_in_threadpool(
+                self._read_admin,
+                lambda db, actor: reads.print_preview(
+                    db, employment_id, year, month, variant, after_day, limit
+                ),
+            )
+
+        @self.server.tool(meta={"hcasc.cz/applicationVersion": __version__}, annotations=READ)
+        async def shift_plan_selection_get(year: Year, month: Month) -> reads.Selection:
+            """Zjisti uložený výběr úvazků v měsíčním plánu správce."""
+            return await run_in_threadpool(
+                self._read_admin,
+                lambda db, actor: reads.Selection(
+                    year=year,
+                    month=month,
+                    employment_ids=admin_shift_plan.plan_selection(db, year, month),
+                ),
+            )
+
+        @self.server.tool(meta={"hcasc.cz/applicationVersion": __version__}, annotations=UPDATE)
+        async def shift_plan_selection_set(
+            operation_id: UUID4,
+            year: Year,
+            month: Month,
+            employment_ids: Annotated[list[Identifier], Field(max_length=2000)],
+        ) -> AttendanceOperationOut:
+            """Ulož výběr úvazků pro měsíc. Prázdný seznam výběr zruší. Směny zůstanou zachované."""
+            selection = admin_shift_plan.ShiftPlanSelectionIn(
+                year=year, month=month, employment_ids=employment_ids
+            )
+            return await run_in_threadpool(
+                self._write,
+                operation_id,
+                "shift_plan_selection_set",
+                None,
+                selection.model_dump(),
+                lambda db, reader, actor: admin_shift_plan._admin_set_shift_plan_selection_impl(
+                    db, selection
+                ),
+            )
+
+        @self.server.tool(meta={"hcasc.cz/applicationVersion": __version__}, annotations=UPDATE)
+        async def attendance_breaks_add(
+            operation_id: UUID4,
+            employment_id: Identifier,
+            year: Year,
+            month: Month,
+            confirmed: StrictBool,
+        ) -> AttendanceOperationOut:
+            """Doplň chybějící pauzy v měsíci po potvrzení správcem. Účtenka obsahuje počty."""
+            return await run_in_threadpool(
+                self._write,
+                operation_id,
+                "attendance_breaks_add",
+                employment_id,
+                {"year": year, "month": month, "confirmed": confirmed},
+                lambda db, reader, actor: admin_attendance.add_missing_breaks(
+                    admin_attendance.AddBreaksIn(
+                        employment_id=employment_id, year=year, month=month, confirmed=confirmed
+                    ),
+                    _admin=AdminSession(actor, 0),
+                    _=None,
+                    db=db,
+                    activity_actor=actor,
+                ),
+            )
+
+        @self.server.tool(meta={"hcasc.cz/applicationVersion": __version__}, annotations=UPDATE)
+        async def employment_group_update(
+            operation_id: UUID4,
+            group_id: Identifier,
+            name: GroupName,
+            employment_ids: MemberIds,
+            expected_name: GroupName,
+            expected_membership_version: MembershipVersion,
+        ) -> AttendanceOperationOut:
+            """Ulož název a úplné členství společně. Původní jméno a verzi načti přes employment_group_get."""
+            edit = admin_employment_groups.EmploymentGroupEditIn(
+                name=name,
+                employment_ids=sorted(employment_ids),
+                expected_name=expected_name,
+                expected_membership_version=expected_membership_version,
+            )
+            return await run_in_threadpool(
+                self._write,
+                operation_id,
+                "employment_group_update",
+                None,
+                {"group_id": group_id, **edit.model_dump()},
+                lambda db, reader, actor: admin_employment_groups.admin_update_employment_group(
+                    group_id,
+                    edit,
+                    _admin=AdminSession(actor, 0),
+                    _=None,
+                    db=db,
+                ),
+            )
+
+        @self.server.tool(meta={"hcasc.cz/applicationVersion": __version__}, annotations=WRITE)
+        async def attendance_batch_fill(
+            target: Literal["attendance", "plan"],
+            entries: Annotated[list[BatchTarget], Field(min_length=1, max_length=62)],
+            arrival_time: WallTime,
+            departure_time: WallTime,
+        ) -> BatchOut:
+            """Vyplň jen prázdné dny ve stejném měsíci pražskými časy. Pro každý den a úvazek uchovej vlastní operation_id."""
+            if not self._writer().manager:
+                raise ToolError("attendance_admin_required")
+            if (
+                departure_time <= arrival_time
+                or len({entry.operation_id for entry in entries}) != len(entries)
+                or len({(entry.day, entry.employment_id) for entry in entries}) != len(entries)
+                or len({(entry.day.year, entry.day.month) for entry in entries}) != 1
+                or not 2000 <= entries[0].day.year <= 2100
+            ):
+                raise ToolError("invalid_batch")
+            return await run_in_threadpool(
+                self._batch_fill, target, entries, arrival_time, departure_time
+            )
+
+    def _batch_fill(
+        self, target: str, entries: list[BatchTarget], start: str, end: str
+    ) -> BatchOut:
+        items = []
+        for entry in entries:
+
+            def save(
+                db: Session, reader: reads.AttendanceReader, actor: str, item: BatchTarget = entry
+            ) -> None:
+                if target == "plan":
+                    writes.update_shift_plan(
+                        db,
+                        reader,
+                        item.employment_id,
+                        item.day,
+                        start,
+                        end,
+                        None,
+                        False,
+                        only_if_empty=True,
+                    )
+                else:
+                    writes.create_event(
+                        db,
+                        reader,
+                        actor,
+                        item.employment_id,
+                        combine_prague_hhmm(item.day, start),
+                        combine_prague_hhmm(item.day, end),
+                        only_if_empty=True,
+                    )
+
+            result = BatchResult(**entry.model_dump(), completed=False, verified=False)
+            try:
+                self._write(
+                    entry.operation_id,
+                    "attendance_batch_fill",
+                    entry.employment_id,
+                    {"target": target, "day": entry.day.isoformat(), "start": start, "end": end},
+                    save,
+                )
+                result.completed = True
+            except ToolError as error:
+                result.error = str(error)
+            items.append(result)
+
+        # A previous receipt proves a commit, not that the current value is unchanged.
+        reports: dict[int, reads.AttendanceMonthOut] = {}
+        for result in items:
+            if not result.completed:
+                continue
+            key, day = result.employment_id, result.day
+            try:
+                if key not in reports:
+                    reports[key] = self._read(
+                        partial(
+                            reads.month_report, employment_id=key, year=day.year, month=day.month
+                        )
+                    )
+                row = reports[key].days[day.day - 1]
+                if target == "plan":
+                    result.verified = (row.planned_arrival_time, row.planned_departure_time) == (
+                        start,
+                        end,
+                    )
+                else:
+                    times = {event.occurred_at[11:16] for event in row.events}
+                    result.verified = {start, end} <= times
+                if not result.verified:
+                    result.error = "read_back_mismatch"
+            except ToolError as error:
+                result.error = str(error)
+        return BatchOut(items=items, verified_count=sum(item.verified for item in items))
+
+    def _email_actor(self, templates: bool) -> tuple[str, dict[str, Any]]:
+        actor = principal.get()
+        if actor is None or actor.email_scope is None:
+            raise ToolError("attendance_email_scope_required")
+        if (actor.email_scope["area"] == "settings") != templates:
+            raise ToolError("attendance_email_scope_denied")
+        return actor.subject, actor.email_scope
+
+    def _email_read(self, templates: bool) -> dict[str, Any]:
+        actor, scope = self._email_actor(templates)
+        with self.sessions() as db:
+            return attendance_email.update(db, scope, actor, b"")[0]
+
+    def _email_write(
+        self, operation_id: UUID4, action: str, payload: dict[str, Any]
+    ) -> AttendanceOperationOut:
+        templates = action in TEMPLATE_TOOLS
+        actor, scope = self._email_actor(templates)
+        with self.sessions() as db:
+
+            def save() -> None:
+                result, status = attendance_email.update(
+                    db, scope, actor, json.dumps(payload, ensure_ascii=False).encode()
+                )
+                if status != 200:
+                    raise ToolError(result["error"])
+
+            try:
+                return invoke_operation(
+                    db,
+                    actor=actor,
+                    operation_id=str(operation_id),
+                    action=action,
+                    arguments={"scope": scope, "payload": payload},
+                    employment_id=None,
+                    check_authority=lambda session: self._check_email_actor(
+                        templates, actor, scope
+                    ),
+                    mutate=save,
+                )
+            except HTTPException as error:
+                raise _tool_error(error) from None
+
+    def _check_email_actor(self, templates: bool, actor: str, scope: dict[str, Any]) -> None:
+        if self._email_actor(templates) != (actor, scope):
+            raise ToolError("attendance_email_scope_denied")
+
+    def _register_email_tools(self) -> None:
+        @self.server.tool(meta={"hcasc.cz/applicationVersion": __version__}, annotations=READ)
+        async def attendance_email_templates_get() -> dict[str, Any]:
+            """Správa nastavení CML. Načti tři texty připomínek včetně revizí."""
+            return await run_in_threadpool(self._email_read, True)
+
+        @self.server.tool(meta={"hcasc.cz/applicationVersion": __version__}, annotations=UPDATE)
+        async def attendance_email_template_set(
+            operation_id: UUID4,
+            revision: Revision,
+            kind: Literal[
+                "missing_arrival", "missing_departure_after_shift", "missing_departure_previous_day"
+            ],
+            subject: Annotated[str, Field(min_length=1, max_length=200)],
+            body: Annotated[str, Field(min_length=1, max_length=10000)],
+        ) -> AttendanceOperationOut:
+            """Uprav předmět a prostý text jedné připomínky v dané revizi. Nic neodesílá."""
+            return await run_in_threadpool(
+                self._email_write,
+                operation_id,
+                "attendance_email_template_set",
+                {"type": kind, "revision": revision, "subject": subject, "body": body},
+            )
+
+        @self.server.tool(meta={"hcasc.cz/applicationVersion": __version__}, annotations=READ)
+        async def attendance_email_preference_get() -> dict[str, Any]:
+            """Přečti režim připomínek pro účet podepsaný v CML."""
+            return await run_in_threadpool(self._email_read, False)
+
+        @self.server.tool(meta={"hcasc.cz/applicationVersion": __version__}, annotations=UPDATE)
+        async def attendance_email_preference_set(
+            operation_id: UUID4,
+            revision: Revision,
+            mode: Literal["on", "off", "required"],
+        ) -> AttendanceOperationOut:
+            """Změň připomínky pro účet podepsaný v CML. Povinný režim řídí pouze správa účtů."""
+            return await run_in_threadpool(
+                self._email_write,
+                operation_id,
+                "attendance_email_preference_set",
+                {"mode": mode, "revision": revision},
+            )

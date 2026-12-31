@@ -1,6 +1,6 @@
-# KájovoDagmar
+# KájovoDocházka
 
-Produkční monorepozitář docházkového systému KájovoDagmar pro `https://dagmar.hcasc.cz`.
+Web KájovoDocházka a backend KájovoDagmar pro `https://dagmar.hcasc.cz`.
 
 ## Zdroj pravdy
 
@@ -14,10 +14,11 @@ Strojově čitelný manifest je v [docs/current-state-manifest.yaml](docs/curren
 - `alembic/` Alembic migrace
 - `tests/` backendové a repozitářové regresní kontroly
 - `scripts/` validační, generační a provozní skripty
-- `web/` Vite, React a TypeScript frontend
+- `app/web_ui/` web integrovaný do CML a distribuovaný v balíčku backendu
+- `web/` regresní klient a lokální prohlížečové testy
 - `web/tests/` frontendové unit a E2E testy
 - `docs/` aktuální technická a provozní dokumentace
-- `.github/workflows/` GitHub CI/CD a produkční deploy
+- `.github/workflows/` podklad místních kontrol, vzdálené workflow vypnuté
 - `ops/` Nginx a systemd konfigurace
 
 ## Runtime invarianty
@@ -27,21 +28,27 @@ Strojově čitelný manifest je v [docs/current-state-manifest.yaml](docs/curren
 - backend bind: `127.0.0.1:8101`
 - PostgreSQL publish address: `127.0.0.1:5433`
 - admin autentizace používá podepsanou roli a CSRF. Přechod na šifrování v2 popisuje [postup vydání](docs/CML3.md).
-- Serverové PDF plánu vyžaduje systémové Cairo a DejaVu Sans.
+- Serverové PDF docházky a plánu vyžaduje systémové Cairo a DejaVu Sans.
 - zaměstnanecká autentizace: bearer token
 - integrační autentizace: samostatný `dgi_` bearer token
 - Docházka MCP na `https://dagmar.hcasc.cz/mcp` s čtecím OAuth, samostatně schvalovaným zápisem průchodů a směn, správou skupin a souborovými exporty pro správce
 - docházka, plán služeb, zámky a exporty jsou vedené podle `employment_id`
 - časová autorita: `Europe/Prague`
 - úvazky používají pouze `WORK_CONTRACT`, `DPP_DPC`, `TASK_SHIFT_BASED` a `EXTERNAL_HOURLY`; profil je uložený na konkrétním `Employment`
-- docházka používá neomezené chronologické `IN`/`OUT` průchody a automatické přestávky jsou fyzické, neretroaktivní eventy
+- docházka používá neomezené chronologické průchody bez směru a automatické přestávky jsou fyzické, neretroaktivní eventy
 - backend je jedinou autoritou časových intervalů a kategorií; denní desetiny se matematicky zaokrouhlují a měsíce sčítají z denních desetin
 - viditelné hodinové sloupce dodává backend v `display_metrics` podle aktuálního profilu konkrétního úvazku; frontend, tisk, CSV, ZIP a PDF pouze interpretují dodaná čísla
 - celodenní dovolená, nemoc a paragraf dodává backend odděleně v `status_metrics` jako 8:00 na hodinovém úvazku; volno a úkolový/směnový úvazek hodinový kredit nemají
 - zaměstnanec i admin vybírají ve zvoleném měsíci jen úvazky platné podle `start_date`/`end_date` u aktivních uživatelů s překryvem období; docházka a plán mají samostatné zámky
-- administrátor může potvrzenou idempotentní akcí „Přidej pauzy“ fyzicky doplnit chybějící `OUT`/`IN` eventy do historické docházky
-- docházkový tisk jednotlivého úvazku používá jeden A4 list na výšku podle schválené předlohy; náhled i browserové PDF sdílejí stejnou kompozici
+- administrátor může potvrzenou idempotentní akcí „Přidej pauzy“ fyzicky doplnit chybějící dvojice průchodů do historické docházky
+- detail docházky používá jeden list A4 na šířku pro každý úvazek, při překročení osmi průchodů za den použij úplný CSV export
 - neexistuje pracovní fond ani bilanční porovnávání s fondem nebo plánem
+
+## Rozhraní pro asistenty
+
+[Kontrakt MCP](docs/backend-api-contract.md#nástroje-mcp-pro-web-kájovodocházka)
+popisuje nástroje pro 13 obrazovek a oddělené oprávnění k e-mailovým připomínkám.
+Migrace `2026_12_31_0037` zachovává i výslovně prázdný výběr úvazků v plánu.
 
 ## Lokální ověření
 

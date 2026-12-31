@@ -210,6 +210,10 @@ def test_owner_oauth_mcp_pkce_audience_and_revocation(
                         MANAGE_TOOLS | ADMIN_WRITE_TOOLS if manage else set()
                     ) | {
                         "attendance_employments_list",
+                        "attendance_sheet_get",
+                        "shift_plan_month_get",
+                        "attendance_integration_guide",
+                        "attendance_activity_list",
                         "attendance_month_get",
                         "shift_groups_list",
                         "shift_group_month_get",
@@ -638,10 +642,14 @@ def test_signed_owner_group_administration_and_private_file_download(tmp_path, m
                 empty = await sdk.call_tool("shift_plan_export", {**period, "employment_ids": []})
                 assert empty.is_error
                 pdf = await result("shift_plan_export", {**period, "employment_ids": [own.id]})
+                attendance_pdf = await result(
+                    "attendance_print_export", {**period, "employment_ids": [own.id], "variant": "detail"}
+                )
                 csv_path = download_path(csv)
                 for info, path, signature in (
                     (csv, csv_path, b""),
                     (pdf, download_path(pdf), b"%PDF-"),
+                    (attendance_pdf, download_path(attendance_pdf), b"%PDF-"),
                 ):
                     data = await http.get(path)
                     assert data.status_code == 200

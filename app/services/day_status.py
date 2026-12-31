@@ -7,8 +7,9 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.db.models import Attendance, AttendanceEvent, Employment, ShiftPlan
-from app.services.prague_time import PRAGUE_TIMEZONE, prague_now
-from app.services.time_intervals import pair_event_rows, shift_plan_months
+from app.services.attendance_events import events_for_days
+from app.services.prague_time import PRAGUE_TIMEZONE
+from app.services.time_intervals import shift_plan_months
 
 DAY_STATUS_HOLIDAY = "HOLIDAY"
 DAY_STATUS_OFF = "OFF"
@@ -132,26 +133,7 @@ def conflicting_shift_plan_months(
 def _conflicting_attendance_events(
     db: Session, *, employment_id: int, day: date
 ) -> list[AttendanceEvent]:
-    """Return event facts whose interval or timestamp overlaps one calendar day."""
-    day_start = datetime.combine(day, time.min, tzinfo=PRAGUE_TIMEZONE)
-    day_end = datetime.combine(day + timedelta(days=1), time.min, tzinfo=PRAGUE_TIMEZONE)
-    events = list(
-        db.execute(
-            select(AttendanceEvent)
-            .where(AttendanceEvent.employment_id == employment_id)
-            .order_by(AttendanceEvent.occurred_at, AttendanceEvent.id)
-        ).scalars()
-    )
-    conflicting = {
-        event.id: event for event in events if day_start <= prague_now(event.occurred_at) < day_end
-    }
-    for start_event, end_event in pair_event_rows(events):
-        interval_start = prague_now(start_event.occurred_at)
-        interval_end = prague_now(end_event.occurred_at)
-        if interval_start < day_end and interval_end > day_start:
-            conflicting[start_event.id] = start_event
-            conflicting[end_event.id] = end_event
-    return list(conflicting.values())
+    return events_for_days(db, employment_id, day)
 
 
 def get_attendance_day(db: Session, *, employment_id: int, day: date) -> Attendance | None:

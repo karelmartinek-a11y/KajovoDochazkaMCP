@@ -2,25 +2,26 @@
 from __future__ import annotations
 
 import datetime as dt
-from types import SimpleNamespace
 
 from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import BaseModel, Field
-from sqlalchemy import delete, select
-from sqlalchemy.exc import SQLAlchemyError
+from sqlalchemy import delete, literal, select
+from sqlalchemy.dialects.postgresql import insert as pg_insert
+from sqlalchemy.dialects.sqlite import insert as sqlite_insert
 from sqlalchemy.orm import Session, joinedload
 
 from app.api.deps import require_admin
 from app.api.errors import raise_api_error
 from app.api.v1.attendance import MetricOut, _metric_out, _metrics_out, _status_metrics_out
 from app.db.models import (
-    AttendanceEvent,
     Employment,
     ShiftPlan,
     ShiftPlanMonthInstance,
+    ShiftPlanSelection,
 )
 from app.db.session import get_db
 from app.security.csrf import require_csrf
+from app.services.attendance_events import events_for_days
 from app.services.attendance_mcp_operations import commit_attendance_mutation
 from app.services.attendance_mutations import (
     changed_event_days,
@@ -244,6 +245,29 @@ def admin_get_shift_plan_month(
     return _admin_get_shift_plan_month_impl(db=db, year=year, month=month)
 
 
+def _selected_ids(db: Session, year: int, month: int, defaults: list[int]) -> list[int]:
+    """Read the explicit empty marker and the saved IDs in a single snapshot."""
+    saved = ShiftPlanMonthInstance
+    marker = ShiftPlanSelection
+    entries = select(saved.employment_id, saved.id).where(saved.year == year, saved.month == month)
+    empty = select(literal(0), literal(0)).where(marker.year == year, marker.month == month, marker.empty.is_(True))
+    choices = entries.union_all(empty).subquery()
+    ids = list(db.scalars(select(choices.c.employment_id).order_by(choices.c.id)))
+    if 0 in ids:
+        return []
+    active = set(defaults)
+    return [value for value in ids if value in active] or defaults
+
+
+def plan_selection(db: Session, year: int, month: int) -> list[int]:
+    start, end = _month_range(year, month)
+    defaults = [
+        item.id for item in _load_available_employment_rows(db, start, end)
+        if _employment_is_active_in_month(item, start, end)
+    ]
+    return _selected_ids(db, year, month, defaults)
+
+
 def _admin_get_shift_plan_month_impl(db: Session, *, year: int, month: int) -> ShiftPlanMonthOut:
     start, end = _month_range(year, month)
     available_employments = [
@@ -258,29 +282,7 @@ def _admin_get_shift_plan_month_impl(db: Session, *, year: int, month: int) -> S
         if _employment_is_active_in_month(item, start, end)
     ]
 
-    try:
-        selected = (
-            db.execute(
-                select(ShiftPlanMonthInstance)
-                .where(ShiftPlanMonthInstance.year == year)
-                .where(ShiftPlanMonthInstance.month == month)
-                .order_by(ShiftPlanMonthInstance.id.asc())
-            )
-            .scalars()
-            .all()
-        )
-        selected_ids = [row.employment_id for row in selected]
-    except SQLAlchemyError:
-        # Na starších produkčních datech může selhat pouze tabulka výběru měsíce.
-        # Pro samotné zobrazení plánu je bezpečné spadnout zpět na všechny dostupné úvazky.
-        selected_ids = []
-    if not selected_ids:
-        selected_ids = active_default_ids
-    selected_ids = [
-        employment_id for employment_id in selected_ids if employment_id in active_default_ids
-    ]
-    if not selected_ids:
-        selected_ids = active_default_ids
+    selected_ids = _selected_ids(db, year, month, active_default_ids)
     if not selected_ids:
         return ShiftPlanMonthOut(
             year=year,
@@ -290,34 +292,6 @@ def _admin_get_shift_plan_month_impl(db: Session, *, year: int, month: int) -> S
             rows=[],
         )
 
-    shift_plan_table = ShiftPlan.__table__
-    plan_rows = (
-        db.execute(
-            select(
-                shift_plan_table.c.employment_id,
-                shift_plan_table.c.date,
-                shift_plan_table.c.arrival_time,
-                shift_plan_table.c.departure_time,
-                shift_plan_table.c.status,
-            )
-            .where(shift_plan_table.c.employment_id.in_(selected_ids))
-            .where(shift_plan_table.c.date >= start)
-            .where(shift_plan_table.c.date < end)
-            .order_by(shift_plan_table.c.date.asc())
-        )
-        .mappings()
-        .all()
-    )
-    plan_map: dict[tuple[int, dt.date], SimpleNamespace] = {
-        (int(row["employment_id"]), row["date"]): SimpleNamespace(
-            employment_id=int(row["employment_id"]),
-            date=row["date"],
-            arrival_time=row["arrival_time"],
-            departure_time=row["departure_time"],
-            status=row["status"],
-        )
-        for row in plan_rows
-    }
     shift_plan_locked_ids = load_locked_employment_ids(
         db,
         lock_type=LockType.SHIFT_PLAN,
@@ -332,7 +306,8 @@ def _admin_get_shift_plan_month_impl(db: Session, *, year: int, month: int) -> S
         year=year,
         month=month,
     )
-    selected_employments = [item for item in available_employments if item.id in selected_ids]
+    selected_set = set(selected_ids)
+    selected_employments = [item for item in available_employments if item.id in selected_set]
     summaries = build_month_summaries(
         db, employments=selected_employments, year=year, month=month, use_persisted=False
     )
@@ -348,8 +323,8 @@ def _admin_get_shift_plan_month_impl(db: Session, *, year: int, month: int) -> S
         holiday_days = 0
         off_days = 0
         while cur < end:
-            direct_row = plan_map.get((employment_id, cur))
             day_summary = day_summaries[cur]
+            direct_row = day_summary.plan
             day_planned_minutes = day_summary.planned_minutes
             planned_minutes += day_planned_minutes
             scheduled_days += int(
@@ -529,7 +504,9 @@ def _admin_upsert_shift_plan_impl(
             status=body.status,
         )
     )
-    other_plans_query = select(ShiftPlan).where(ShiftPlan.employment_id == employment.id)
+    other_plans_query = select(ShiftPlan).where(
+        ShiftPlan.employment_id == employment.id, ShiftPlan.date == day
+    )
     if existing is not None:
         other_plans_query = other_plans_query.where(ShiftPlan.id != existing.id)
     other_plans = list(db.execute(other_plans_query).scalars())
@@ -656,11 +633,7 @@ def admin_upsert_day_status(
                 month=month,
             )
 
-    before_events = list(
-        db.execute(
-            select(AttendanceEvent).where(AttendanceEvent.employment_id == employment.id)
-        ).scalars()
-    )
+    before_events = events_for_days(db, employment.id, day)
     before_intervals = interval_signatures(before_events)
     conflicts = replace_day_status(
         db,
@@ -677,11 +650,7 @@ def admin_upsert_day_status(
         )
 
     db.flush()
-    after_events = list(
-        db.execute(
-            select(AttendanceEvent).where(AttendanceEvent.employment_id == employment.id)
-        ).scalars()
-    )
+    after_events = events_for_days(db, employment.id, day)
     changed_days = changed_event_days(
         before_intervals,
         interval_signatures(after_events),
@@ -714,21 +683,27 @@ def admin_set_shift_plan_selection(
 
 def _admin_set_shift_plan_selection_impl(db: Session, body: ShiftPlanSelectionIn) -> OkOut:
     month_start, month_end = _month_range(body.year, body.month)
-    uniq: list[int] = []
-    seen: set[int] = set()
-    for employment_id in body.employment_ids:
-        if employment_id in seen:
-            continue
-        employment = _get_employment(employment_id, db)
-        if not _employment_is_active_in_month(employment, month_start, month_end):
+    uniq = list(dict.fromkeys(body.employment_ids))
+    if uniq:
+        rows = list(db.scalars(
+            select(Employment).options(joinedload(Employment.user))
+            .where(Employment.id.in_(uniq)).order_by(Employment.id)
+            .with_for_update(of=Employment).execution_options(populate_existing=True)
+        ))
+        if len(rows) != len(uniq):
+            raise_api_error(404, "employment_not_found", "Úvazek nebyl nalezen.")
+        if any(not _employment_is_active_in_month(row, month_start, month_end) for row in rows):
             raise_api_error(
-                409,
-                "employment_not_active_in_month",
-                "Úvazek není ve zvoleném měsíci aktivní.",
+                409, "employment_not_active_in_month", "Úvazek není ve zvoleném měsíci aktivní."
             )
-        seen.add(employment_id)
-        uniq.append(employment_id)
 
+    # Upserting the same month serializes replacements even if there were no rows.
+    insert = sqlite_insert if db.get_bind().dialect.name == "sqlite" else pg_insert
+    db.execute(
+        insert(ShiftPlanSelection)
+        .values(year=body.year, month=body.month, empty=not uniq)
+        .on_conflict_do_update(index_elements=["year", "month"], set_={"empty": not uniq})
+    )
     db.execute(
         delete(ShiftPlanMonthInstance).where(
             ShiftPlanMonthInstance.year == body.year,
@@ -739,5 +714,5 @@ def _admin_set_shift_plan_selection_impl(db: Session, body: ShiftPlanSelectionIn
         db.add(
             ShiftPlanMonthInstance(year=body.year, month=body.month, employment_id=employment_id)
         )
-    db.commit()
+    commit_attendance_mutation(db)
     return OkOut(ok=True)

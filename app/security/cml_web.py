@@ -124,7 +124,14 @@ class CmlWebBoundary:
                 }
                 await JSONResponse(view, headers={'Cache-Control': 'no-store'})(scope, receive, send)
                 return
-            if grant is not None:
+            if suffix == 'api/attendance-email/mcp':
+                if self.audience != 'dochazka' or self.attendance_oauth is None or grant is None:
+                    raise AssertionDenied('email_mcp_denied')
+                # Only a purpose-bound email grant reaches this catalog. Never inherit
+                # an attendance administrator identity from the subject's name.
+                suffix = 'mcp'
+                identity = {'public': {'admin': False}, 'state': {'cml_email_scope': grant}}
+            elif grant is not None:
                 if scope['method'] == 'POST' and (not body or len(body) > 65536):
                     raise AssertionDenied('email_payload_denied')
                 result, status = await asyncio.to_thread(

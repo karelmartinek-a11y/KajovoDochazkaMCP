@@ -2,14 +2,32 @@
 
 from __future__ import annotations
 
-from datetime import datetime
+from datetime import date, datetime, timedelta
 
-from sqlalchemy import select
+from sqlalchemy import or_, select
 from sqlalchemy.orm import Session
 
 from app.db.models import AttendanceEvent, Employment
-from app.services.prague_time import prague_now
+from app.services.prague_time import combine_prague, prague_now
 from app.services.time_intervals import automatic_break_events
+
+
+def events_for_days(db: Session, employment_id: int, *days: date) -> list[AttendanceEvent]:
+    """Pairing is local to one Prague day, including when a time moves across months."""
+    if not days:
+        return []
+    windows = [
+        (AttendanceEvent.occurred_at >= combine_prague(day, 0, 0))
+        & (AttendanceEvent.occurred_at < combine_prague(day + timedelta(days=1), 0, 0))
+        for day in sorted(set(days))
+    ]
+    return list(
+        db.scalars(
+            select(AttendanceEvent)
+            .where(AttendanceEvent.employment_id == employment_id, or_(*windows))
+            .order_by(AttendanceEvent.occurred_at, AttendanceEvent.id)
+        )
+    )
 
 
 def add_closed_interval_with_breaks(
@@ -53,27 +71,15 @@ def add_closed_interval_with_breaks(
 def add_event_with_breaks(
     db: Session, *, employment: Employment, event: AttendanceEvent
 ) -> list[AttendanceEvent]:
-    existing = list(
-        db.execute(
-            select(AttendanceEvent)
-            .where(AttendanceEvent.employment_id == employment.id)
-            .order_by(AttendanceEvent.occurred_at, AttendanceEvent.id)
-        ).scalars()
-    )
     event_time = prague_now(event.occurred_at)
-    same_day = [
-        item for item in existing if prague_now(item.occurred_at).date() == event_time.date()
-    ]
+    same_day = events_for_days(db, employment.id, event_time.date())
     ordered_day = sorted(
         [*same_day, event], key=lambda item: (prague_now(item.occurred_at), item.id or 0)
     )
     event_index = ordered_day.index(event)
     previous = ordered_day[event_index - 1] if event_index % 2 == 1 else None
     additions = [event]
-    if (
-        previous is not None
-        and employment.automatic_breaks_enabled
-    ):
+    if previous is not None and employment.automatic_breaks_enabled:
         for occurred_at in automatic_break_events(
             prague_now(previous.occurred_at), prague_now(event.occurred_at)
         ):

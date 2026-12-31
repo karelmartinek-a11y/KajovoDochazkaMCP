@@ -17,7 +17,7 @@ def _revision_engine(revision: str):
 
 
 def test_packaged_repository_has_exactly_one_alembic_head() -> None:
-    assert packaged_alembic_head() == "2026_12_26_0036"
+    assert packaged_alembic_head() == "2026_12_31_0037"
 
 
 def test_readiness_requires_exact_packaged_revision() -> None:

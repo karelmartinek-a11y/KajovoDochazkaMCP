@@ -28,6 +28,7 @@ class AttendanceOperationOut(BaseModel):
     event_id: int | None = None
     group_id: int | None = None
     at: datetime | None = None
+    counts: dict[str, int] | None = None
 
 
 @dataclass
@@ -48,6 +49,7 @@ def _completed(row: AttendanceMCPOperation) -> AttendanceOperationOut:
         event_id=row.result.get("event_id"),
         group_id=row.result.get("group_id"),
         at=row.completed_at,
+        counts=row.result.get("counts"),
     )
 
 
@@ -118,6 +120,7 @@ def commit_attendance_mutation(
     event_id: int | None = None,
     group_id: int | None = None,
     only_receipt: bool = False,
+    counts: dict[str, int] | None = None,
 ) -> None:
     receipt = db.info.get(_PAYLOAD_KEY)
     if isinstance(receipt, Completion):
@@ -126,6 +129,7 @@ def commit_attendance_mutation(
             "employment_id": receipt.employment_id,
             "event_id": event_id,
             "group_id": group_id,
+            "counts": counts,
         }
         receipt.row.completed_at = datetime.now(UTC)
     elif only_receipt:

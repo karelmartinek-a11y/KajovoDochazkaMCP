@@ -57,3 +57,58 @@ Výpočet metrik používá aktuální chronologicky seřazené časy a páruje 
 Podepsané `GET /cml-web/api/personal-activity` vrací historii skutečně potvrzených webových změn aktuálního CML účtu. Potvrzení vzniká v transakci se zápisem průchodu, časového intervalu, stavu dne nebo vložených přestávek. Platný podpis a aktuální nativní přístup se ověřují při každém čtení.
 
 Výpis obsahuje pouze sekvenci, datum potvrzení, druh operace a stav. Neobsahuje zaměstnance, čas směny, úvazek ani nastavenou docházkovou hodnotu. Volitelný kurzor `cursor` pokračuje v témže účtu. Starší docházkové položky bez potvrzeného aktéra a změny z jiných vstupů se zpětně nepřiřazují.
+
+## Nástroje MCP pro web KájovoDocházka
+
+Veřejný Streamable HTTP endpoint `https://dagmar.hcasc.cz/mcp` má pro vlastníka
+15 nástrojů s OAuth `attendance:read` a 31 při schválení `attendance:manage`.
+Podepsaný `/cml-web/mcp` respektuje aktuální CML roli. Člen má 15 nástrojů
+s omezením na přidělené úvazky a čtení sdíleného plánu podle členství.
+Členská sada zahrnuje vlastní editace. Veřejná čtecí sada zahrnuje správcovská
+čtení. Kontrola oprávnění probíhá při výpisu i provedení.
+
+| Funkce | Nástroje |
+|---|---|
+| Úvazky, měsíční i denní docházka a vlastní historie | `attendance_employments_list`, `attendance_month_get`, `attendance_sheet_get`, `attendance_activity_list` |
+| Úprava průchodů a stavů | `attendance_event_create`, `attendance_event_update`, `attendance_event_delete`, `attendance_day_status_set` |
+| Osobní plán, čas směny a nepřítomnost | `shift_plan_month_get`, `shift_plan_update`, `shift_plan_day_status_set` |
+| Skupinový plán | `shift_groups_list`, `shift_group_month_get` |
+| Přehled správce a dokumentace integračních rozhraní | `attendance_overview_get`, `attendance_integration_guide` |
+| Správa skupin | `employment_group_get`, `employment_group_create`, `employment_group_update`, `employment_group_rename`, `employment_group_members_set`, `employment_group_delete` |
+| Uložený výběr plánu | `shift_plan_selection_get`, `shift_plan_selection_set` |
+| Zámky, pauzy a hromadné vyplnění | `attendance_month_lock_set`, `attendance_breaks_add`, `attendance_batch_fill` |
+| Náhled detailu, souhrnu a plánu, PDF, CSV a ZIP | `attendance_print_preview`, `attendance_print_export`, `shift_plan_export`, `attendance_report_export` |
+| Potvrzení změny | `attendance_operation_get` |
+
+Při změně uchovej UUIDv4 `operation_id`. Po výpadku ověř účtenku nebo opakuj
+stejný požadavek s původním ID. Změna obsahu pod stejným ID je konflikt.
+Hromadné vyplnění přijímá nejvýše 62 dvojic úvazku a dne z jednoho měsíce,
+každou s vlastním ID. Vyplní pouze prázdné dny. U každé položky rozlišuje
+potvrzení transakce a shodu při následném čtení. Úspěšné dny zůstávají uložené
+i při konfliktu jiného dne. Doplnění pauz vyžaduje `confirmed=true`.
+
+Úprava názvu a členů skupiny používá jednu transakci. V MCP i při
+`PUT /api/v1/admin/employment-groups/{group_id}` posílej `name`, `employment_ids`,
+`expected_name` a `expected_membership_version` z posledního čtení skupiny.
+Při konfliktu obnov členství včetně úvazků mimo zobrazený měsíc. Původní
+samostatná změna názvu zůstává dostupná. Výběr plánu přijímá také prázdné pole.
+
+Detail listuj pomocí `next_after_day`. Náhled vrací `overflow_days` za celý
+měsíc i na první stránce. Serverová PDF podporují cs, en, sk a de. Export vrací
+odkaz pro stejného uživatele s platností 10 minut, velikost souboru a SHA-256.
+CSV zachová všechny průchody, jména a názvy s úvodním znakem vzorce zapisuje
+jako text. ZIP rozlišuje shodná jména souborů pomocí ID úvazku.
+
+### E-mailové připomínky
+
+Podepsaný vstup `/cml-web/api/attendance-email/mcp` vyžaduje `attendance-email/1`.
+Oblast `settings` zpřístupňuje `attendance_email_templates_get` a
+`attendance_email_template_set`. Oblasti `self` a `users` poskytují
+`attendance_email_preference_get` a `attendance_email_preference_set`.
+Cílový účet stanovuje podpis CML. Zápis předává aktuální revizi a ID operace.
+Samoobsluha nemůže změnit povinný režim. Po výpadku zopakuj stejný požadavek
+a ověř aktuální revizi čtením ve stejné oblasti.
+
+Místní ovládání zobrazení, navigace, jazyk prohlížeče, systémový dialog tisku
+a udělení OAuth souhlasu zůstávají v rukou uživatele. Správa účtů a oprávnění
+patří centrálnímu CML. Docházkový souhlas k těmto úkonům neopravňuje.

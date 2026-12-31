@@ -756,6 +756,25 @@ def test_admin_break_backfill_is_physical_and_idempotent() -> None:
         ]
 
 
+def test_long_shift_breaks_use_the_same_blocks_on_every_pass() -> None:
+    engine = create_engine("sqlite+pysqlite:///:memory:")
+    Base.metadata.create_all(engine)
+    with Session(engine) as db:
+        employment = _employment(db, EmploymentType.DPP_DPC)
+        db.add_all([
+            _event(employment.id, datetime(2026, 8, 5, 0)),
+            _event(employment.id, datetime(2026, 8, 5, 18, 59)),
+        ])
+        db.commit()
+        body = AddBreaksIn(employment_id=employment.id, year=2026, month=8, confirmed=True)
+        assert add_missing_breaks(body, db=db, activity_actor=None).inserted_pairs == 2
+        assert add_missing_breaks(body, db=db, activity_actor=None).inserted_pairs == 0
+        events = db.scalars(select(AttendanceEvent).order_by(AttendanceEvent.occurred_at))
+        assert [row.occurred_at.strftime("%H:%M") for row in events] == [
+            "00:00", "06:00", "06:30", "12:30", "13:00", "18:59",
+        ]
+
+
 def test_admin_break_backfill_anchors_malformed_history_per_day() -> None:
     engine = create_engine("sqlite+pysqlite:///:memory:")
     Base.metadata.create_all(engine)
@@ -1772,6 +1791,7 @@ def test_shift_plan_dtos_contain_only_same_day_boundaries() -> None:
                 ),
             ]
         )
+        db.add(Attendance(employment_id=employment.id, date=date(2026, 8, 2), status="SICKNESS"))
         db.commit()
 
         attendance = _build_month(db, employment, 2026, 8)
@@ -1796,6 +1816,9 @@ def test_shift_plan_dtos_contain_only_same_day_boundaries() -> None:
         assert "is_carryover" not in admin.rows[0].days[0].model_dump()
         assert "carryover_departure_time" not in admin.rows[0].days[0].model_dump()
         assert admin.rows[0].summary.scheduled_days == 1
+        assert attendance.days[1].effective_status == "SICKNESS"
+        assert grouped.rows[0].days[1].effective_status is None
+        assert grouped.rows[0].days[1].status_metrics["sickness"] is None
         assert grouped.rows[0].days[0].arrival_time == "08:00"
         assert "is_carryover" not in grouped.rows[0].days[0].model_dump()
         assert "carryover_departure_time" not in grouped.rows[0].days[0].model_dump()

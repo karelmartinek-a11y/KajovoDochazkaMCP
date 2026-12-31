@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import hashlib
 from collections.abc import Iterable
 
 from sqlalchemy import func, select
@@ -12,6 +13,12 @@ class EmploymentGroupError(ValueError):
     def __init__(self, code: str, message: str) -> None:
         self.code = code
         super().__init__(message)
+
+
+def membership_version(group: EmploymentGroup) -> str:
+    ids = sorted(member.employment_id for member in group.members)
+    identifier = f"{group.id}:" + ",".join(map(str, ids))
+    return hashlib.sha256(identifier.encode()).hexdigest()
 
 
 def normalize_group_name(value: str) -> str:
@@ -56,7 +63,7 @@ def get_group(db: Session, group_id: int, *, lock: bool = False) -> EmploymentGr
         .where(EmploymentGroup.id == group_id)
     )
     if lock:
-        query = query.with_for_update()
+        query = query.with_for_update().execution_options(populate_existing=True)
     return db.execute(query).scalars().first()
 
 
@@ -102,7 +109,7 @@ def create_group(db: Session, *, name: str, member_ids: Iterable[int]) -> Employ
 
 def replace_members(
     db: Session, *, group_id: int, member_ids: Iterable[int]
-) -> EmploymentGroup | None:
+) -> EmploymentGroup:
     ids = normalize_member_ids(member_ids)
     group = get_group(db, group_id, lock=True)
     if group is None:
@@ -131,14 +138,14 @@ def rename_group(db: Session, *, group_id: int, name: str) -> EmploymentGroup:
 
 
 def remove_members(db: Session, *, group_id: int, member_ids: Iterable[int]) -> bool:
-    ids = list(member_ids)
+    ids = set(member_ids)
     group = get_group(db, group_id, lock=True)
     if group is None:
         raise EmploymentGroupError("group_not_found", "Skupina nebyla nalezena.")
     current = {member.employment_id for member in group.members}
-    if not set(ids).issubset(current):
+    if not ids.issubset(current):
         raise EmploymentGroupError("group_member_not_found", "Úvazek není členem této skupiny.")
-    group.members = [member for member in group.members if member.employment_id not in set(ids)]
+    group.members = [member for member in group.members if member.employment_id not in ids]
     db.flush()
     remaining = len(group.members)
     if remaining < 2:

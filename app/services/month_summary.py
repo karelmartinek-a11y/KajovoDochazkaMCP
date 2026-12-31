@@ -2,8 +2,9 @@
 
 from __future__ import annotations
 
+from collections import defaultdict
 from dataclasses import dataclass
-from datetime import date, timedelta
+from datetime import date, datetime, time, timedelta
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -17,7 +18,7 @@ from app.db.models import (
     ShiftPlan,
 )
 from app.services.czech_holidays import is_czech_public_holiday
-from app.services.prague_time import prague_now
+from app.services.prague_time import PRAGUE_TIMEZONE, prague_now
 from app.services.time_intervals import (
     pair_events,
     paired_event_ids,
@@ -40,6 +41,7 @@ from app.services.time_metrics import (
 class DaySummary:
     date: date
     attendance: Attendance | None
+    events: list[AttendanceEvent]
     plan: ShiftPlan | None
     effective_status: str | None
     worked: DailyMetrics | None
@@ -127,60 +129,70 @@ def build_month_summaries(
 ) -> dict[int, MonthSummary]:
     start, end = _month_range(year, month)
     result: dict[int, MonthSummary] = {}
-    for employment in employments:
-        events = list(
-            db.execute(
-                select(AttendanceEvent)
-                .where(AttendanceEvent.employment_id == employment.id)
-                .order_by(AttendanceEvent.occurred_at, AttendanceEvent.id)
-            ).scalars()
-        ) if include_attendance else []
-        intervals = pair_events(events) if events else []
-        closed_event_ids = paired_event_ids(events)
-        attendance = {
-            row.date: row
-            for row in db.execute(
+    if not employments:
+        return result
+
+    # Pairing never crosses a Prague day. Load the requested month once for all
+    # rows, and keep group-only views completely independent of actual attendance.
+    ids = [item.id for item in employments]
+    events_by_day: dict[tuple[int, date], list[AttendanceEvent]] = defaultdict(list)
+    attendance_by_day: dict[tuple[int, date], Attendance] = {}
+    if include_attendance:
+        for event in db.scalars(
+            select(AttendanceEvent)
+            .where(
+                AttendanceEvent.employment_id.in_(ids),
+                AttendanceEvent.occurred_at >= datetime.combine(start, time.min, PRAGUE_TIMEZONE),
+                AttendanceEvent.occurred_at < datetime.combine(end, time.min, PRAGUE_TIMEZONE),
+            )
+            .order_by(
+                AttendanceEvent.employment_id, AttendanceEvent.occurred_at, AttendanceEvent.id
+            )
+        ):
+            events_by_day[event.employment_id, prague_now(event.occurred_at).date()].append(event)
+        attendance_by_day = {
+            (row.employment_id, row.date): row
+            for row in db.scalars(
                 select(Attendance).where(
-                    Attendance.employment_id == employment.id,
+                    Attendance.employment_id.in_(ids),
                     Attendance.date >= start,
                     Attendance.date < end,
                 )
-            ).scalars()
-        } if include_attendance else {}
-        plan_rows = list(
-            db.execute(
-                select(ShiftPlan).where(
-                    ShiftPlan.employment_id == employment.id,
-                    ShiftPlan.date >= start,
-                    ShiftPlan.date < end,
+            )
+        }
+    plans = {
+        (row.employment_id, row.date): row
+        for row in db.scalars(
+            select(ShiftPlan).where(
+                ShiftPlan.employment_id.in_(ids), ShiftPlan.date >= start, ShiftPlan.date < end
+            )
+        )
+    }
+    stored = (
+        {
+            (row.employment_id, row.metric_date, row.source): row
+            for row in db.scalars(
+                select(EmploymentDailyTimeMetric).where(
+                    EmploymentDailyTimeMetric.employment_id.in_(ids),
+                    EmploymentDailyTimeMetric.metric_date >= start,
+                    EmploymentDailyTimeMetric.metric_date < end,
                 )
-            ).scalars()
-        )
-        plans = {row.date: row for row in plan_rows if row.date >= start}
-        planned_intervals = shift_plan_intervals(plan_rows)
-        stored = (
-            {
-                (row.metric_date, row.source): row
-                for row in db.execute(
-                    select(EmploymentDailyTimeMetric).where(
-                        EmploymentDailyTimeMetric.employment_id == employment.id,
-                        EmploymentDailyTimeMetric.metric_date >= start,
-                        EmploymentDailyTimeMetric.metric_date < end,
-                    )
-                ).scalars()
-            }
-            if use_persisted
-            else {}
-        )
+            )
+        }
+        if use_persisted
+        else {}
+    )
+    for employment in employments:
         days: list[DaySummary] = []
         worked_values: list[DailyMetrics] = []
         planned_values: list[DailyMetrics] = []
         status_values: list[DayStatusMetrics] = []
         for offset in range((end - start).days):
             day = start + timedelta(days=offset)
-            day_events = [event for event in events if prague_now(event.occurred_at).date() == day]
-            attendance_row = attendance.get(day)
-            plan_row = plans.get(day)
+            day_events = events_by_day.get((employment.id, day), [])
+            closed_event_ids = paired_event_ids(day_events) if day_events else set()
+            attendance_row = attendance_by_day.get((employment.id, day))
+            plan_row = plans.get((employment.id, day))
             effective_status = (
                 attendance_row.status
                 if attendance_row is not None and attendance_row.status
@@ -192,14 +204,20 @@ def build_month_summaries(
             worked = None
             if include_attendance:
                 worked = (
-                    _stored_metrics(stored.get((day, DailyMetricSource.ATTENDANCE)), employment)
+                    _stored_metrics(
+                        stored.get((employment.id, day, DailyMetricSource.ATTENDANCE)), employment
+                    )
                     if use_persisted
-                    else calculate_daily_metrics(employment, day, intervals)
+                    else calculate_daily_metrics(employment, day, pair_events(day_events))
                 )
             planned = (
-                _stored_metrics(stored.get((day, DailyMetricSource.SHIFT_PLAN)), employment)
+                _stored_metrics(
+                    stored.get((employment.id, day, DailyMetricSource.SHIFT_PLAN)), employment
+                )
                 if use_persisted
-                else calculate_daily_metrics(employment, day, planned_intervals)
+                else calculate_daily_metrics(
+                    employment, day, shift_plan_intervals([plan_row]) if plan_row else []
+                )
             )
             if worked is not None:
                 worked_values.append(worked)
@@ -217,6 +235,7 @@ def build_month_summaries(
                 DaySummary(
                     day,
                     attendance_row,
+                    day_events,
                     plan_row,
                     effective_status,
                     worked,
